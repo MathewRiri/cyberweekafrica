@@ -6,6 +6,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 class AgendaModelsTest {
     private fun session(
@@ -52,5 +54,22 @@ class AgendaModelsTest {
         assertTrue(hasTimeOverlap(session("overlap", 1, "10:30", "11:30", "Overlap"), listOf(saved)))
         assertFalse(hasTimeOverlap(session("adjacent", 1, "11:00", "11:30", "Adjacent"), listOf(saved)))
         assertFalse(hasTimeOverlap(session("other-day", 2, "10:30", "11:30", "Different day"), listOf(saved)))
+    }
+
+    @Test
+    fun programmeStatusUsesPublishedDateAndTimes() {
+        val session = session("featured", 1, "08:00", "08:45", "Arrival")
+        val zone = ZoneId.of("Africa/Nairobi")
+        assertEquals(ProgrammeStatus.UPCOMING, programmeStatus(session, ZonedDateTime.parse("2026-10-27T07:59:00+03:00[$zone]")))
+        assertEquals(ProgrammeStatus.ONGOING, programmeStatus(session, ZonedDateTime.parse("2026-10-27T08:00:00+03:00[$zone]")))
+        assertEquals(ProgrammeStatus.PAST, programmeStatus(session, ZonedDateTime.parse("2026-10-27T08:45:00+03:00[$zone]")))
+        assertEquals(ProgrammeStatus.PAST, programmeStatus(session, ZonedDateTime.parse("2026-12-03T12:00:00+03:00[$zone]")))
+    }
+
+    @Test
+    fun untimedProgrammeOnCurrentDayDoesNotInventAStatus() {
+        val untimed = session("tbc", 1, "08:00", "08:45", "Arrival").copy(start = null, end = null)
+        val now = ZonedDateTime.parse("2026-10-27T12:00:00+03:00[Africa/Nairobi]")
+        assertEquals(ProgrammeStatus.TIME_UNSPECIFIED, programmeStatus(untimed, now))
     }
 }

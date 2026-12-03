@@ -101,3 +101,25 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 
 - The source transcription's own note flags incomplete descriptions and uncertain speaker-directory captions. Schedule attributions are displayed as printed; no individual speaker profiles or guessed per-session pillar mappings are generated.
 - Day-one's apparent gap, day-two's ten-minute gap, day-three's overlap, and day-four's out-of-order and overlapping rows are recorded in the validation report. A corrected programme requires confirmation from the event organizer.
+
+## Phase 4 — Speaker directory and Home featured programme
+
+### Implemented
+
+- Imported 47 page 4 directory names into `cyberweek_2026_speakers.json` and added a `SpeakerDirectorySource` reader plus profile data fields for source caption, optional bio/portrait references, and related programme IDs.
+- Added a searchable speaker directory and profile view nested under Agenda. It uses the existing Inter / warm-paper / forest-green theme and Phosphor search icon. Missing portrait assets render initials; absent biography fields are omitted. The directory is reachable from Home and Agenda without adding a bottom-navigation destination.
+- Added 40 explicit speaker-to-session references across 26 programme rows. The links use names printed in the agenda title or attribution and resolve to existing session IDs.
+- Replaced the Home unpublished programme preview with a featured card selected from the shared agenda asset. The Day 1 item resolves to `p7-22`, shows its published date, time, and Secretariat attribution, and opens that session in Agenda's existing detail sheet. Status is calculated from date/time in Africa/Nairobi rather than hardcoded.
+- Added speaker source validation notes, including page 4 caption uncertainty, absence of bios and standalone portrait files, and the limits on speaker/session links.
+
+### Verification
+
+- Added tests for the programme status boundary cases, source speaker count/search/profile navigation, portrait fallback, linked session IDs, Home session-detail routing, and preservation of the five bottom-navigation destinations.
+- `./gradlew.bat testDebugUnitTest connectedDebugAndroidTest assembleDebug` completed with a Gradle `BUILD SUCCESSFUL` result, and the unit-test task ran. The connected test runner did **not** execute instrumentation tests: it found a connected CPH1909 Android 8.1 device, then failed to install the debug APK because `com.cyberweekcompanion.app` was already installed (`INSTALL_FAILED_ALREADY_EXISTS`). The generated connected-test report contains 0 tests. The debug APK was assembled successfully.
+- `git diff --check` passed. No emulator screenshot was inspected in this milestone.
+- No commit or push was made.
+
+### Source limits
+
+- Data was imported from the supplied Markdown transcription. The extraction note says page 4 portrait/caption alignment should be verified with the source owner; the page image was not independently rendered during this pass.
+- No biographies or individual portrait assets are present in the supplied data/project. Three captions have specific legibility gaps described in `SPEAKER_SOURCE_VALIDATION.md`.

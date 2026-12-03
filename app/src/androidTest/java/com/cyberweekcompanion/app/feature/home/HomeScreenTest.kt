@@ -19,15 +19,18 @@ class HomeScreenTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun programmeAndAnnouncementsUseUnpublishedStates() {
+    fun featuredProgrammeUsesPublishedEntryAndAnnouncementsRemainEmpty() {
         composeRule.setContent {
             CyberweekCompanionTheme {
                 HomeScreen(onNavigate = {}, onUnavailableAction = {})
             }
         }
 
-        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Programme coming soon"))
-        composeRule.onNodeWithText("Programme coming soon").assertIsDisplayed()
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Arrival, Registration & Executive Networking"))
+        composeRule.onNodeWithText("Arrival, Registration & Executive Networking").assertIsDisplayed()
+        composeRule.onNodeWithText("Tuesday, 27 October 2026").assertIsDisplayed()
+        composeRule.onNodeWithText("08:00–08:45").assertIsDisplayed()
+        composeRule.onNodeWithText("Secretariat").assertIsDisplayed()
         composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("No announcements yet"))
         composeRule.onNodeWithText("No announcements yet").assertIsDisplayed()
     }
@@ -44,6 +47,37 @@ class HomeScreenTest {
         composeRule.onNodeWithText("Explore programme").performClick()
 
         assertEquals(AppDestination.AGENDA, destination)
+    }
+
+    @Test
+    fun featuredProgrammeOpensTheExistingAgendaSessionId() {
+        var sessionId: String? = null
+        composeRule.setContent {
+            CyberweekCompanionTheme {
+                HomeScreen(
+                    onNavigate = {},
+                    onUnavailableAction = {},
+                    onOpenProgrammeSession = { sessionId = it }
+                )
+            }
+        }
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Arrival, Registration & Executive Networking"))
+        composeRule.onNodeWithTag("home-featured-programme").performClick()
+        assertEquals("p7-22", sessionId)
+    }
+
+    @Test
+    fun homeLinksToSpeakerDirectoryWithoutAddingANavDestination() {
+        var opened = false
+        composeRule.setContent {
+            CyberweekCompanionTheme {
+                HomeScreen(onNavigate = {}, onUnavailableAction = {}, onOpenSpeakers = { opened = true })
+            }
+        }
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Browse speakers"))
+        composeRule.onNodeWithText("Browse speakers").performClick()
+        assertEquals(true, opened)
+        assertEquals(listOf("Home", "Agenda", "Assistant", "Questions", "Social"), AppDestination.entries.map { it.label })
     }
 
     @Test

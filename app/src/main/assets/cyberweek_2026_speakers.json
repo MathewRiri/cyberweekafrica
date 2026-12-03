@@ -1,0 +1,630 @@
+[
+    {
+        "id":  "speaker-01",
+        "fullName":  "H.E Hon. William Kabogo, EGH",
+        "professionalTitle":  "CS",
+        "organisation":  "MICDE",
+        "sourceCaption":  "CS, MICDE",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p7-27"
+                              ]
+    },
+    {
+        "id":  "speaker-02",
+        "fullName":  "Hon. Kipchumba Murkomen, EGH",
+        "professionalTitle":  "CS",
+        "organisation":  "MINA",
+        "sourceCaption":  "CS, MINA",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p15-37",
+                                  "p15-45"
+                              ]
+    },
+    {
+        "id":  "speaker-03",
+        "fullName":  "Eng. John Tanui, CBS",
+        "professionalTitle":  "PS",
+        "organisation":  "MICDE",
+        "sourceCaption":  "PS - MICDE",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p10-2",
+                                  "p7-26"
+                              ]
+    },
+    {
+        "id":  "speaker-04",
+        "fullName":  "Dr. Raymond Omolo, PhD, CBS",
+        "professionalTitle":  "PS",
+        "organisation":  "MINC",
+        "sourceCaption":  "PS-MINC",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-05",
+        "fullName":  "Prof. Nura Mohamed, PhD, EBS",
+        "professionalTitle":  "Director General",
+        "organisation":  "KSG",
+        "sourceCaption":  "Director General - KSG",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-06",
+        "fullName":  "John Mutunga",
+        "professionalTitle":  "Founder and CEO",
+        "organisation":  "Cyberpro",
+        "sourceCaption":  "Founder and CEO Cyberpro",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-07",
+        "fullName":  "Mr. Emmanuel Kimeu",
+        "professionalTitle":  null,
+        "organisation":  null,
+        "sourceCaption":  "MIDCE, ICT Security \u0026 Audit Control",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-08",
+        "fullName":  "Washington Okoth",
+        "professionalTitle":  "Secretary ICT Infrastructure",
+        "organisation":  "MICDE",
+        "sourceCaption":  "MICDE, Secretary ICT Infrastructure",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-09",
+        "fullName":  "Dr. Prisca Oluoch",
+        "professionalTitle":  "Director \u0026 Conference Chair",
+        "organisation":  "KSG",
+        "sourceCaption":  "Director at KSG \u0026 Conference Chair",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p8-17",
+                                  "p7-23"
+                              ]
+    },
+    {
+        "id":  "speaker-10",
+        "fullName":  "Col (Dr) James Kimuyu",
+        "professionalTitle":  "Director",
+        "organisation":  "NC4",
+        "sourceCaption":  "Director - NC4",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p8-17"
+                              ]
+    },
+    {
+        "id":  "speaker-11",
+        "fullName":  "Dr Martin Koyabe",
+        "professionalTitle":  "Chairman",
+        "organisation":  "NCSA",
+        "sourceCaption":  "Chairman NCSA",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p8-17",
+                                  "p7-32"
+                              ]
+    },
+    {
+        "id":  "speaker-12",
+        "fullName":  "Boniface Asiligwa",
+        "professionalTitle":  "President",
+        "organisation":  "ISACA Kenya",
+        "sourceCaption":  "ISACA Kenya President",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p13-56"
+                              ]
+    },
+    {
+        "id":  "speaker-13",
+        "fullName":  "Katherine Getao",
+        "professionalTitle":  "Cyber Hygiene \u0026 Governance Consultant",
+        "organisation":  null,
+        "sourceCaption":  "Cyber Hygiene \u0026 Governance Consultant",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-14",
+        "fullName":  "Stephen Mutie",
+        "professionalTitle":  "Senior Cybersecurity Analyst",
+        "organisation":  "MICDE",
+        "sourceCaption":  "Senior Cybersecurity Analyst, MICDE",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-15",
+        "fullName":  "Peter Ejiofor",
+        "professionalTitle":  "CEO",
+        "organisation":  "Ethnos Cyber Limited",
+        "sourceCaption":  "CEO Ethnos Cyber Limited",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p14-47",
+                                  "p14-49"
+                              ]
+    },
+    {
+        "id":  "speaker-16",
+        "fullName":  "Dr Josephine Mwanzia",
+        "professionalTitle":  "Snr. Director",
+        "organisation":  "KSG",
+        "sourceCaption":  "Snr. Director at KSG",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-17",
+        "fullName":  "Dr. Lior Tabansky",
+        "professionalTitle":  null,
+        "organisation":  "Tel-Aviv University",
+        "sourceCaption":  "Tel-Aviv University",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-18",
+        "fullName":  "Haider Chaudhry",
+        "professionalTitle":  "Enterprise Solutions Architect",
+        "organisation":  null,
+        "sourceCaption":  "Enterprise Solutions Architect",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-19",
+        "fullName":  "Sarah Ahura",
+        "professionalTitle":  "Risk Analyst",
+        "organisation":  "NITA - Uganda",
+        "sourceCaption":  "Risk Analyst at NITA - Uganda",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p10-10",
+                                  "p11-70",
+                                  "p11-71"
+                              ]
+    },
+    {
+        "id":  "speaker-20",
+        "fullName":  "Biyi Adeniran",
+        "professionalTitle":  "Principal Consultant",
+        "organisation":  "ISSEC Inc",
+        "sourceCaption":  "Principal Consultant of ISSEC Inc",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p11-69"
+                              ]
+    },
+    {
+        "id":  "speaker-21",
+        "fullName":  "Dr. Divine Selase Agbeti",
+        "professionalTitle":  null,
+        "organisation":  null,
+        "sourceCaption":  null,
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p8-17",
+                                  "p13-63"
+                              ],
+        "sourceReviewNote":  "Caption is partly garbled in the supplied extraction; visible fragment: Director … Cyber Security Network – Ghana."
+    },
+    {
+        "id":  "speaker-22",
+        "fullName":  "Peter Moehring",
+        "professionalTitle":  null,
+        "organisation":  null,
+        "sourceCaption":  "Managing Director at Munich",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ],
+        "sourceReviewNote":  "Caption is unclear in the supplied extraction."
+    },
+    {
+        "id":  "speaker-23",
+        "fullName":  "James Yogo",
+        "professionalTitle":  "Deputy Director of CyberSecurity",
+        "organisation":  "CBK",
+        "sourceCaption":  "Deputy Director of CyberSecurity, CBK",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-24",
+        "fullName":  "Dr. Bright Gameli",
+        "professionalTitle":  "Cybersecurity and Blockchain leader",
+        "organisation":  "the UoN",
+        "sourceCaption":  "Cybersecurity and Blockchain leader at the UoN",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-25",
+        "fullName":  "Andy Chadwick",
+        "professionalTitle":  null,
+        "organisation":  null,
+        "sourceCaption":  "Shadowserver intelligence Director for Africa",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p10-6",
+                                  "p10-11"
+                              ]
+    },
+    {
+        "id":  "speaker-26",
+        "fullName":  "Mercy Omolo",
+        "professionalTitle":  "Former President",
+        "organisation":  "ISACA Kenya",
+        "sourceCaption":  "ISACA Kenya, Former President",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p13-68"
+                              ]
+    },
+    {
+        "id":  "speaker-27",
+        "fullName":  "Theophilus Lumor",
+        "professionalTitle":  "Network Security",
+        "organisation":  "Parliament of Ghana",
+        "sourceCaption":  "Network Security, Parliament of Ghana",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-28",
+        "fullName":  "Gideon Kipyakwai",
+        "professionalTitle":  "Group CEO",
+        "organisation":  "Metropol Corparation Ltd",
+        "sourceCaption":  "Group CEO at Metropol Corparation Ltd",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p10-10",
+                                  "p14-49"
+                              ]
+    },
+    {
+        "id":  "speaker-29",
+        "fullName":  "Prof. Andrew Kahonge",
+        "professionalTitle":  "Associate Professor of Computer Science",
+        "organisation":  null,
+        "sourceCaption":  "Associate Professor of Computer Science",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-30",
+        "fullName":  "Haron Oichoe",
+        "professionalTitle":  "CEO",
+        "organisation":  "Cybersecurity Information Bureau",
+        "sourceCaption":  "CEO Cybersecurity Information Bureau",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-31",
+        "fullName":  "Dr. Cordell Robinson, PhD",
+        "professionalTitle":  "CEO",
+        "organisation":  "Brownstone Consulting Firm",
+        "sourceCaption":  "CEO Brownstone Consulting Firm",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p8-17"
+                              ]
+    },
+    {
+        "id":  "speaker-32",
+        "fullName":  "Joylynn Kirui",
+        "professionalTitle":  null,
+        "organisation":  null,
+        "sourceCaption":  null,
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ],
+        "sourceReviewNote":  "No caption was legible in the supplied extraction."
+    },
+    {
+        "id":  "speaker-33",
+        "fullName":  "Dr. David Njoga",
+        "professionalTitle":  "Senior Cloud Security Consultant",
+        "organisation":  null,
+        "sourceCaption":  "Senior Cloud Security Consultant",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p10-15"
+                              ]
+    },
+    {
+        "id":  "speaker-34",
+        "fullName":  "Dr. Jane Kimathi",
+        "professionalTitle":  "Dean School of Science, Engineering \u0026 Health ICT",
+        "organisation":  "Daystar University",
+        "sourceCaption":  "Dean School of Science, Engineering \u0026 Health ICT, Daystar University",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p13-58"
+                              ]
+    },
+    {
+        "id":  "speaker-35",
+        "fullName":  "Ahmed Haji Issack",
+        "professionalTitle":  "General Manager ICT",
+        "organisation":  "KenGen",
+        "sourceCaption":  "General Manager ICT, KenGen",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-36",
+        "fullName":  "Madinah Ali",
+        "professionalTitle":  "President \u0026 Co-Founder",
+        "organisation":  "Safe PC Solutions",
+        "sourceCaption":  "President \u0026 Co-Founder of Safe PC Solutions",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-37",
+        "fullName":  "Tony Muiyuro",
+        "professionalTitle":  "AI \u0026 Cybersecurity Strategist",
+        "organisation":  null,
+        "sourceCaption":  "AI \u0026 Cybersecurity Strategist",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-38",
+        "fullName":  "Dr Joseph Ikhalia",
+        "professionalTitle":  "Founder",
+        "organisation":  "Dr Ikhalia Cyber Bootcamp",
+        "sourceCaption":  "Founder, Dr Ikhalia Cyber Bootcamp",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p15-39"
+                              ]
+    },
+    {
+        "id":  "speaker-39",
+        "fullName":  "Mr. Dickson Gisiora",
+        "professionalTitle":  "Director ICT",
+        "organisation":  "State Department for MSME",
+        "sourceCaption":  "Director ICT State Department for MSME",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p14-51"
+                              ]
+    },
+    {
+        "id":  "speaker-40",
+        "fullName":  "Rebecca Keli",
+        "professionalTitle":  "Director - ICT",
+        "organisation":  "State Department for Roads",
+        "sourceCaption":  "Director - ICT, State Department for Roads",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+
+                              ]
+    },
+    {
+        "id":  "speaker-41",
+        "fullName":  "Shiphrah Wairima",
+        "professionalTitle":  "Vice President",
+        "organisation":  "Global Council for Responsible AI - Kenya",
+        "sourceCaption":  "Vice President Global Council for Responsible AI - Kenya",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p15-39",
+                                  "p14-49"
+                              ]
+    },
+    {
+        "id":  "speaker-42",
+        "fullName":  "Julius Kamau",
+        "professionalTitle":  "Chief Operating \u0026 Digital Officer",
+        "organisation":  "ABSA Bank",
+        "sourceCaption":  "Chief Operating \u0026 Digital Officer, ABSA Bank",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p10-5",
+                                  "p10-6"
+                              ]
+    },
+    {
+        "id":  "speaker-43",
+        "fullName":  "Maurine Onyango",
+        "professionalTitle":  "Chief Officer ICT \u0026 PST",
+        "organisation":  "County Government of Siaya",
+        "sourceCaption":  "Chief Officer ICT \u0026 PST County Government of Siaya",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p11-72"
+                              ]
+    },
+    {
+        "id":  "speaker-44",
+        "fullName":  "Michael Etale",
+        "professionalTitle":  "Chief Information Security Officer",
+        "organisation":  "ABSA Bank East Africa",
+        "sourceCaption":  "Chief Information Security Officer, ABSA Bank East Africa",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p10-10",
+                                  "p10-12"
+                              ]
+    },
+    {
+        "id":  "speaker-45",
+        "fullName":  "Alex Oguda",
+        "professionalTitle":  "CDPSE | Manager - IT Advisory",
+        "organisation":  "Grant Thornton",
+        "sourceCaption":  "CDPSE | Manager - IT Advisory, Grant Thornton",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p10-6",
+                                  "p11-71"
+                              ]
+    },
+    {
+        "id":  "speaker-46",
+        "fullName":  "Dr. Timothy Kinyanjui",
+        "professionalTitle":  "Head of Data Science",
+        "organisation":  "ABSA Bank",
+        "sourceCaption":  "Head of Data Science, ABSA Bank",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p11-71"
+                              ]
+    },
+    {
+        "id":  "speaker-47",
+        "fullName":  "Nusu Mwamanzi",
+        "professionalTitle":  null,
+        "organisation":  null,
+        "sourceCaption":  "State Department for Labour and Skills Development",
+        "biography":  null,
+        "portraitReference":  null,
+        "portraitAvailability":  "Brochure grid only; no standalone portrait asset is bundled.",
+        "relatedSessionIds":  [
+                                  "p15-39"
+                              ]
+    }
+]

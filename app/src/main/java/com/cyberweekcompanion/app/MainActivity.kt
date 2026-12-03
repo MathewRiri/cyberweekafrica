@@ -62,6 +62,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun CyberWeekAppFoundation() {
     var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME.name) }
+    var pendingAgendaSessionId by rememberSaveable { mutableStateOf<String?>(null) }
+    var openSpeakerDirectory by rememberSaveable { mutableStateOf(false) }
     val destination = AppDestination.valueOf(selectedDestination)
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
@@ -80,6 +82,14 @@ private fun CyberWeekAppFoundation() {
         when (destination) {
             AppDestination.HOME -> HomeScreen(
                 onNavigate = { selectedDestination = it.name },
+                onOpenSpeakers = {
+                    openSpeakerDirectory = true
+                    selectedDestination = AppDestination.AGENDA.name
+                },
+                onOpenProgrammeSession = { sessionId ->
+                    pendingAgendaSessionId = sessionId
+                    selectedDestination = AppDestination.AGENDA.name
+                },
                 onUnavailableAction = { action ->
                     coroutineScope.launch {
                         snackbarHostState.showSnackbar("$action isn't available yet.")
@@ -89,6 +99,12 @@ private fun CyberWeekAppFoundation() {
             )
             AppDestination.AGENDA -> AgendaScreen(
                 onMessage = { message -> coroutineScope.launch { snackbarHostState.showSnackbar(message) } },
+                initialSessionId = pendingAgendaSessionId,
+                openSpeakerDirectoryOnStart = openSpeakerDirectory,
+                onInitialNavigationConsumed = {
+                    pendingAgendaSessionId = null
+                    openSpeakerDirectory = false
+                },
                 modifier = Modifier.fillMaxSize().padding(contentPadding)
             )
             else -> FoundationPlaceholder(

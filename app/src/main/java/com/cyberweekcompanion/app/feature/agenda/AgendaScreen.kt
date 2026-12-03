@@ -61,12 +61,14 @@ import com.adamglin.phosphoricons.regular.X
 import com.cyberweekcompanion.app.data.local.AgendaProgramSource
 import com.cyberweekcompanion.app.data.local.MyAgendaDatabase
 import com.cyberweekcompanion.app.data.local.SavedAgendaSession
+import com.cyberweekcompanion.app.data.local.SpeakerDirectorySource
 import com.cyberweekcompanion.app.data.model.AgendaFilters
 import com.cyberweekcompanion.app.data.model.AgendaSession
 import com.cyberweekcompanion.app.data.model.SessionType
 import com.cyberweekcompanion.app.data.model.cyberWeek2026Days
 import com.cyberweekcompanion.app.data.model.filterAgendaSessions
 import com.cyberweekcompanion.app.data.model.hasTimeOverlap
+import com.cyberweekcompanion.app.feature.speakers.SpeakerDirectoryScreen
 import com.cyberweekcompanion.app.ui.components.SearchField
 import com.cyberweekcompanion.app.ui.theme.CyberWeekCorners
 import com.cyberweekcompanion.app.ui.theme.CyberWeekPalette
@@ -79,11 +81,15 @@ import java.time.format.DateTimeFormatter
 @OptIn(ExperimentalMaterial3Api::class)
 fun AgendaScreen(
     onMessage: (String) -> Unit = {},
+    initialSessionId: String? = null,
+    openSpeakerDirectoryOnStart: Boolean = false,
+    onInitialNavigationConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val database = remember(context) { MyAgendaDatabase.get(context) }
     val allSessions = remember(context) { AgendaProgramSource.load(context) }
+    val speakers = remember(context) { SpeakerDirectorySource.load(context) }
     val scope = rememberCoroutineScope()
     var savedRows by remember { mutableStateOf(emptyList<SavedAgendaSession>()) }
     var selectedDay by rememberSaveable { mutableStateOf(1) }
@@ -95,6 +101,28 @@ fun AgendaScreen(
     var savedOnly by rememberSaveable { mutableStateOf(false) }
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var selectedSession by remember { mutableStateOf<AgendaSession?>(null) }
+    var showingSpeakers by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(initialSessionId, openSpeakerDirectoryOnStart, allSessions) {
+        if (initialSessionId != null) {
+            allSessions.firstOrNull { it.id == initialSessionId }?.let { session ->
+                selectedDay = session.dayIndex
+                filterDay = session.dayIndex
+                allDays = false
+                query = ""
+                filterPillar = null
+                filterType = null
+                savedOnly = false
+                showingSpeakers = false
+                selectedSession = session
+            }
+            onInitialNavigationConsumed()
+        } else if (openSpeakerDirectoryOnStart) {
+            selectedSession = null
+            showingSpeakers = true
+            onInitialNavigationConsumed()
+        }
+    }
 
     LaunchedEffect(database) { database.savedSessions().observeSaved().collect { savedRows = it } }
     val savedIds = remember(savedRows) { savedRows.mapTo(mutableSetOf()) { it.sessionId } }
@@ -116,7 +144,27 @@ fun AgendaScreen(
         )
     }
 
-    Scaffold(modifier = modifier.fillMaxSize(), containerColor = MaterialTheme.colorScheme.background) { padding ->
+    if (showingSpeakers) {
+        SpeakerDirectoryScreen(
+            speakers = speakers,
+            sessions = allSessions,
+            onBackToAgenda = { showingSpeakers = false },
+            onOpenSession = { sessionId ->
+                allSessions.firstOrNull { it.id == sessionId }?.let { session ->
+                    showingSpeakers = false
+                    selectedDay = session.dayIndex
+                    filterDay = session.dayIndex
+                    allDays = false
+                    query = ""
+                    filterPillar = null
+                    filterType = null
+                    savedOnly = false
+                    selectedSession = session
+                }
+            },
+            modifier = modifier
+        )
+    } else Scaffold(modifier = modifier.fillMaxSize(), containerColor = MaterialTheme.colorScheme.background) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding).testTag("agenda-session-list"),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -129,6 +177,9 @@ fun AgendaScreen(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(PhosphorIcons.Regular.CalendarBlank, null, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.primary)
                         Text("27–30 October 2026", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                    TextButton(onClick = { showingSpeakers = true }, modifier = Modifier.height(48.dp)) {
+                        Text("Browse speakers", style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }

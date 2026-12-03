@@ -17,7 +17,18 @@ enum class SessionType(val label: String) {
     BREAK("Break"), Q_AND_A("Q&A"), CEREMONY("Opening / closing")
 }
 
-data class AgendaSpeaker(val name: String, val affiliation: String? = null, val role: String? = null)
+data class AgendaSpeaker(
+    val id: String,
+    val fullName: String,
+    val professionalTitle: String?,
+    val organisation: String?,
+    val sourceCaption: String?,
+    val sourceReviewNote: String? = null,
+    val biography: String? = null,
+    val portraitReference: String? = null,
+    val portraitAvailability: String,
+    val relatedSessionIds: List<String> = emptyList()
+)
 
 data class AgendaSession(
     val id: String,
@@ -32,6 +43,26 @@ data class AgendaSession(
     val pillar: AgendaPillar,
     val type: SessionType?
 )
+
+enum class ProgrammeStatus(val label: String) {
+    UPCOMING("Upcoming"), ONGOING("In progress"), PAST("Past"), TIME_UNSPECIFIED("Time not specified")
+}
+
+fun programmeStatus(
+    session: AgendaSession,
+    now: java.time.ZonedDateTime = java.time.ZonedDateTime.now(java.time.ZoneId.of("Africa/Nairobi"))
+): ProgrammeStatus {
+    val eventZone = java.time.ZoneId.of("Africa/Nairobi")
+    val today = now.withZoneSameInstant(eventZone)
+    if (session.date.isBefore(today.toLocalDate())) return ProgrammeStatus.PAST
+    if (session.date.isAfter(today.toLocalDate())) return ProgrammeStatus.UPCOMING
+    val start = session.start ?: return ProgrammeStatus.TIME_UNSPECIFIED
+    val startsAt = session.date.atTime(start).atZone(eventZone)
+    if (today.isBefore(startsAt)) return ProgrammeStatus.UPCOMING
+    val endsAt = session.end?.let { session.date.atTime(it).atZone(eventZone) }
+        ?: session.date.plusDays(1).atStartOfDay(eventZone)
+    return if (today.isBefore(endsAt)) ProgrammeStatus.ONGOING else ProgrammeStatus.PAST
+}
 
 val cyberWeek2026Days = listOf(
     EventDay(1, LocalDate.parse("2026-10-27"), "Tuesday", AgendaPillar("Governance, National Security & Resilient Infrastructure")),

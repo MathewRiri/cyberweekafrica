@@ -12,8 +12,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.adamglin.PhosphorIcons
@@ -24,17 +26,28 @@ import com.cyberweekcompanion.app.feature.home.components.HomeHeroCard
 import com.cyberweekcompanion.app.feature.home.components.PartnersPreview
 import com.cyberweekcompanion.app.feature.home.components.ProgrammePreview
 import com.cyberweekcompanion.app.feature.home.components.QuickAccessGrid
+import com.cyberweekcompanion.app.data.local.AgendaProgramSource
+import com.cyberweekcompanion.app.data.model.AgendaSession
 import com.cyberweekcompanion.app.ui.components.IconButton
 import com.cyberweekcompanion.app.ui.components.SectionHeader
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
 import com.cyberweekcompanion.app.ui.theme.CyberWeekSpacing
+import java.time.LocalTime
 
 @Composable
 fun HomeScreen(
     onNavigate: (AppDestination) -> Unit,
     onUnavailableAction: (String) -> Unit,
+    onOpenSpeakers: () -> Unit = {},
+    onOpenProgrammeSession: (String) -> Unit = { onNavigate(AppDestination.AGENDA) },
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val featuredProgramme: AgendaSession? = remember(context) {
+        AgendaProgramSource.load(context)
+            .filter { it.dayIndex == 1 }
+            .minByOrNull { it.start ?: LocalTime.MAX }
+    }
     LazyColumn(
         modifier = modifier.fillMaxSize().testTag("home-screen-list"),
         contentPadding = PaddingValues(
@@ -54,7 +67,17 @@ fun HomeScreen(
                 onAction = { onNavigate(AppDestination.AGENDA) }
             )
         }
-        item(key = "programme-preview") { ProgrammePreview() }
+        item(key = "programme-preview") {
+            ProgrammePreview(session = featuredProgramme, onOpenSession = onOpenProgrammeSession)
+        }
+        item(key = "speakers-heading") {
+            SectionHeader(
+                title = "Speakers",
+                subtitle = "Published 2026 speaker directory",
+                actionLabel = "Browse speakers",
+                onAction = onOpenSpeakers
+            )
+        }
         item(key = "partners-heading") {
             SectionHeader(title = "Partners & Sponsors", subtitle = "Partner and exhibitor listings")
         }
