@@ -77,3 +77,27 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 - The reference shows a named greeting, speaker image/session, dated agenda items, and different navigation labels. Those details were not carried over because they are not verified app content and the agreed five destinations remain unchanged.
 - `./gradlew.bat assembleDebug connectedDebugAndroidTest` succeeded on the API 37 medium-phone emulator. Tests cover unpublished states, Agenda navigation, all quick-access actions, notifications, and the five bottom destinations.
 - Inspected light/dark emulator screenshots and layouts at simulated 360 dp and 450 dp widths. `git diff --check` passed. No commits or pushes were made.
+
+## Phase 3 — Agenda, programme data, and My Agenda
+
+### Implemented
+
+- Added the dedicated `feature/agenda` screen and connected it to the existing Agenda destination. The bottom navigation remains exactly Home, Agenda, Assistant, Questions, and Social; the Assistant control and five-item layout remain unchanged.
+- Bundled 74 timetable rows transcribed from the supplied source-content Markdown: 19 Tuesday, 22 Wednesday, 23 Thursday, and 10 Friday. Each entry retains its original time label, source page, title, and schedule attribution. The screen presents timed items in chronological order and does not fill source gaps or overlaps.
+- Added typed event-day/session/theme/format/filter models, a local source-asset reader, four day selectors, search over all four days, combined day/theme/type filters, a reset action, session detail sheets, and a saved-only My Agenda view.
+- Added local Room saved-session storage. Primary-key inserts prevent duplicate saves; timed same-day overlaps are rejected with an explanatory message; saved entries can be removed and persist locally.
+- Added the original brochure, the supplied transcription, and its extraction note under `docs/source/`, and created `docs/AGENDA_SOURCE_VALIDATION.md` describing counts, classification limits, and entries requiring organizer review.
+- Updated `docs/APP_ARCHITECTURE.md` and `docs/DEVELOPMENT_ROADMAP.md` to match the actual Agenda and storage implementation.
+- Added Room and KSP using new version-catalog entries without changing existing AGP, Kotlin, SDK, or Compose BOM versions. Enabled the AGP compatibility setting needed for KSP-generated sources with this project's built-in Kotlin configuration.
+
+### Verification
+
+- `./gradlew.bat assembleDebug` succeeded after adding the Material 3 bottom-sheet opt-in.
+- Added JVM tests for four-day coverage, combined search/filter behavior, and overlap detection, plus Android Compose tests for day switching, all-days search, session details, and light/dark composition. A Room instrumentation test covers duplicate prevention, persistence across database reopen, and removal.
+- `./gradlew.bat testDebugUnitTest` succeeded. `./gradlew.bat connectedDebugAndroidTest` succeeded on the API 37 Medium Phone emulator (12 instrumentation tests passed). The explicit final `./gradlew.bat assembleDebug` also succeeded.
+- Inspected actual Agenda screenshots from the API 37 Medium Phone emulator in light and dark modes. The four day selectors, search/filter controls, timeline cards, theme contrast, and floating five-item navigation rendered as expected. Screenshots were kept in the temporary directory, not the repository. No commit or push was made.
+
+### Source limits
+
+- The source transcription's own note flags incomplete descriptions and uncertain speaker-directory captions. Schedule attributions are displayed as printed; no individual speaker profiles or guessed per-session pillar mappings are generated.
+- Day-one's apparent gap, day-two's ten-minute gap, day-three's overlap, and day-four's out-of-order and overlapping rows are recorded in the validation report. A corrected programme requires confirmation from the event organizer.

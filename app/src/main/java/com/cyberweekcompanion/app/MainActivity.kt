@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cyberweekcompanion.app.feature.home.HomeScreen
+import com.cyberweekcompanion.app.feature.agenda.AgendaScreen
 import com.cyberweekcompanion.app.ui.navigation.AppBottomNavigation
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
 import com.cyberweekcompanion.app.ui.theme.CyberweekCompanionTheme
@@ -76,8 +77,8 @@ private fun CyberWeekAppFoundation() {
             )
         }
     ) { contentPadding ->
-        if (destination == AppDestination.HOME) {
-            HomeScreen(
+        when (destination) {
+            AppDestination.HOME -> HomeScreen(
                 onNavigate = { selectedDestination = it.name },
                 onUnavailableAction = { action ->
                     coroutineScope.launch {
@@ -86,8 +87,11 @@ private fun CyberWeekAppFoundation() {
                 },
                 modifier = Modifier.fillMaxSize().padding(contentPadding)
             )
-        } else {
-            FoundationPlaceholder(
+            AppDestination.AGENDA -> AgendaScreen(
+                onMessage = { message -> coroutineScope.launch { snackbarHostState.showSnackbar(message) } },
+                modifier = Modifier.fillMaxSize().padding(contentPadding)
+            )
+            else -> FoundationPlaceholder(
                 destination = destination,
                 modifier = Modifier.fillMaxSize().padding(contentPadding)
             )

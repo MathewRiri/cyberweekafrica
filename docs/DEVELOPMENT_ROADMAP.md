@@ -1,25 +1,24 @@
 # Development roadmap
 
-This roadmap reflects the inspected project on 3 December 2026. It describes next development steps; it does not claim that unfinished functionality is implemented. No CyberWeek Africa event details are included because no trusted event source was supplied in the project.
+This roadmap reflects the implementation after the Agenda milestone on 3 December 2026. It distinguishes shipped app behavior from work that still needs product or source-owner input.
 
 ## Current status
 
-- **Project foundation:** single Android app module using Kotlin, Jetpack Compose, and Material 3.
-- **Design foundation:** explicit warm-paper/forest light and dark themes, Inter typography, shared layout tokens, Phosphor icons, reusable components, and system-default theme selection.
-- **Navigation foundation:** five selectable bottom destinations (Home, Agenda, Assistant, Questions, Social) with a raised Assistant control and generic placeholders.
-- **Home screen:** implemented with a forest-green hero, unpublished programme and partner states, interactive quick-access list, raised Assistant navigation, and announcements empty state.
-- **Agenda, Assistant, Questions, Social screens:** not implemented; existing destinations continue to use generic placeholders.
-- **Official event content:** no verified sessions or announcements are bundled.
-- **Data/backend:** none; no backend or authentication has been introduced.
-- **Verification:** debug build and Home instrumentation tests succeed. The PDF-inspired layout was reviewed on the API 37 emulator in light/dark modes and at simulated 360 dp and 450 dp widths. Tests cover each quick-access action and the five navigation destinations.
+- **Project and design foundation:** single Android module, Jetpack Compose / Material 3, Inter, warm-paper / forest-green tokens, explicit light and dark themes, reusable components, and Phosphor icons.
+- **Navigation:** five existing destinations (Home, Agenda, Assistant, Questions, Social) and raised Assistant control. Agenda is connected; the other feature destinations remain placeholders.
+- **Home:** implemented with verified-content empty states and navigation actions.
+- **Agenda:** implemented using the supplied CyberWeek Africa 2026 source transcription. It has four day selectors, a chronological list, all-days search, combined day/theme/type filtering, session detail sheets, and a saved-only My Agenda view.
+- **Programme content:** 74 rows from the four detailed day tables are included in the bundled local programme asset (19, 22, 23, and 10 rows by day). Day-level themes and explicit title classifications are used. Unclear speaker-directory mappings and per-session pillar relationships are not guessed.
+- **My Agenda:** local Room persistence with duplicate prevention, chronological observation, removal, and same-day overlap rejection for timed entries.
+- **Reference source:** the official brochure PDF and supplied Markdown transcription and extraction note are under `docs/source/`.
+- **Backend/authentication:** none.
 
 ## Recommended next steps
 
-1. **Review the Home screen on devices.** Check Home layout, accessibility, and light/dark rendering across small and large Android screens. Adjust screen-specific layout based on review.
-2. **Confirm programme content and source.** Agree on an authoritative source and publishing status before implementing Agenda entries. Do not fill gaps with invented dates, venues, speakers, sponsors, schedules, or exhibitors.
-3. **Implement the Agenda flow.** Define agenda browsing and My Agenda behavior, including empty/loading/error states. My Agenda remains accessible through relevant screens, not a sixth bottom destination.
-4. **Confirm scope for remaining destinations.** Define Assistant, Questions, Social, Networking, Exhibition Centre, and Sponsors/Exhibitors behavior before replacing their temporary unavailable states.
-5. **Decide data handling from requirements.** Establish source of truth, freshness, and offline needs first. Add local storage or a backend only if the approved product flow requires it.
-6. **Add behavior-focused tests.** Continue replacing or supplementing template tests with checks for implemented user behavior and important state transitions.
-7. **Review release configuration.** Validate release optimization and keep rules with a release build and CI before delivery. Keep dependency versions stable absent a compatibility or security reason to change them.
-8. **Keep documentation current.** Update architecture and development records when implemented screens, data flows, navigation behavior, or build requirements change.
+1. **Resolve source-review flags with the event organizer.** Confirm the missing day-one interval, day-three overlapping entries, day-four out-of-order and overlapping 11:15 rows, untimed closing activities, and ambiguous speaker attributions. Update the source-validation report and data only from a corrected/confirmed source.
+2. **Confirm row-to-pillar mappings.** The brochure has a pillar matrix and day-level themes but does not map all individual sessions to a pillar. Add per-session pillar filters only after an authoritative mapping is available.
+3. **Review the Agenda on devices.** Check narrow-screen density, scroll behavior, detail sheets, light/dark contrast, and touch targets on physical or emulated phones.
+4. **Review saved-agenda behavior.** Confirm whether overlapping entries should be blocked or saved with a conflict warning; the current implementation blocks and reports them. Confirm whether saved entries should sync across devices in a future scope.
+5. **Implement remaining features only after their content and behavior are defined.** Assistant, Questions, Social, Networking, Exhibition Centre, and Sponsors/Exhibitors remain unimplemented. Do not substitute fabricated event data.
+6. **Plan programme updates.** The bundled schedule is a static snapshot. Decide how future verified programme changes should be distributed before implementing a remote source or backend.
+7. **Maintain tests and release checks.** Run local unit and Compose/Android tests on the intended SDK/emulator, and verify both debug and release builds when release packaging is in scope.
