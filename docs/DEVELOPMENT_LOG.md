@@ -25,3 +25,27 @@ Implemented on 3 December 2026.
 - The app has no visual reference file in the repository; the task's lavender/purple direction informed the new token set.
 - The bottom bar is a selection shell rather than a navigation graph. Screens, back stack, deep links, preferences UI, event data, and feature behavior are outside this task.
 - Device-level visual checks across screen sizes and system theme settings require an emulator or physical device; build verification alone does not confirm rendered appearance.
+
+## Task 04 — Home screen
+
+Implemented on 3 December 2026.
+
+### Delivered
+
+- Added the scrollable Home screen at `ui/feature/home/HomeScreen.kt`, using the existing Manrope typography, theme tokens, shared components, and five-item navigation.
+- Added a text-only CyberWeek Africa wordmark because the repository contains no official logo asset; the available launcher artwork is generated Android template art.
+- Added the approved hero copy and programme CTA, a verified-programme unpublished state, quick-access tiles, FAQ Assistant shortcut, notifications action, and announcements empty state.
+- Connected programme/My Agenda actions to the existing Agenda destination and Assistant shortcut to Assistant. Networking, Exhibition Centre, Sponsors and Exhibitors, and notifications show snackbar unavailable states.
+- Added Compose instrumentation tests covering empty states, Agenda actions, unavailable actions, and the exact five-item navigation destinations.
+
+### Verification
+
+- `./gradlew.bat assembleDebug` succeeded.
+- `./gradlew.bat connectedDebugAndroidTest` succeeded on the API 37 medium-phone emulator; all Home and navigation tests passed.
+- Reviewed emulator screenshots in light and dark themes and at a simulated 360 dp viewport width. The screen scrolls and the lower sections remain reachable; no emulator screenshots are committed.
+
+### Known limits
+
+- Agenda, Assistant, Questions, and Social remain generic placeholder destinations; this task did not implement those screens.
+- No official programme data, announcements, or logo asset were present, so the Home screen uses deliberate unpublished/empty states and a typographic brand treatment.
+- The 360 dp check used display-size emulation on the available API 37 AVD, not a separate physical device.

@@ -49,9 +49,9 @@ Task 02 retained these versions and the existing single-module configuration. It
 
 ## Application state
 
-`MainActivity` is the launcher and hosts an edge-to-edge Compose app shell. The shell has a custom five-item bottom navigation bar: Home, Agenda, Assistant, Questions, Social. The Assistant control is raised. Selecting a destination changes selected state and displays a generic placeholder. No full feature screen, navigation graph, back stack, deep links, event data, backend, authentication, or persistence is implemented.
+`MainActivity` is the launcher and hosts an edge-to-edge Compose app shell. Home is implemented as a scrollable screen with an event identity hero, programme unpublished state, quick-access grid, FAQ assistant shortcut, and announcements empty state. No verified event programme or announcements are present. The shell has a custom five-item bottom navigation bar: Home, Agenda, Assistant, Questions, Social. The Assistant control is raised. Agenda actions select the existing Agenda placeholder; Assistant actions select its placeholder. Unimplemented quick-access and notification actions show a snackbar. There is no navigation graph, back stack, deep links, backend, authentication, or persistence.
 
-Reusable components are in `ui/components/DesignComponents.kt`: primary/secondary buttons, icon button, event card, section header, filter chip, search field, and empty/loading/error states. The event card is a data-driven presentation component; no event entries are included.
+Reusable components are in `ui/components/DesignComponents.kt`: primary/secondary buttons, icon button, event card, section header, filter chip, search field, and empty/loading/error states. Home UI is in `ui/feature/home/HomeScreen.kt`. The event card is a data-driven presentation component; no event entries are included.
 
 ## Design foundation and assets
 

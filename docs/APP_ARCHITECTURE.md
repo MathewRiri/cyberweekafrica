@@ -8,6 +8,8 @@ The project remains a single Android app module with namespace and application I
 app/src/main/java/com/cyberweekcompanion/app/
 ├── MainActivity.kt                    # launcher and app shell
 └── ui/
+    ├── feature/home/HomeScreen.kt      # Home composition, welcome, top bar, assistant shortcut
+    │   └── components/                 # HomeHeroCard, ProgrammePreview, QuickAccessGrid, AnnouncementsSection
     ├── components/DesignComponents.kt  # reusable presentation components
     ├── navigation/AppNavigation.kt    # five destinations and bottom bar
     └── theme/
@@ -18,9 +20,11 @@ app/src/main/java/com/cyberweekcompanion/app/
 
 ## Application host and navigation
 
-`MainActivity` remains the manifest launcher, enables edge-to-edge rendering, and hosts `CyberWeekAppFoundation` in Compose. The app shell uses a Material 3 `Scaffold` and a custom bottom bar. The bar contains exactly five destinations in order: Home, Agenda, Assistant, Questions, Social. The Assistant item has a raised circular treatment. Selection is held with saveable Compose state.
+`MainActivity` remains the manifest launcher, enables edge-to-edge rendering, and hosts `CyberWeekAppFoundation` in Compose. Home is the initial destination and is rendered by `feature.home.HomeScreen`. Other currently unimplemented destinations use the existing generic section placeholder. The app shell uses a Material 3 `Scaffold` and a custom bottom bar. The bar contains exactly five destinations in order: Home, Agenda, Assistant, Questions, Social. The Assistant item has a raised circular treatment. Selection is held with saveable Compose state.
 
-This is a navigation foundation, not a navigation graph: selecting an item changes the selected destination and a generic “being prepared” placeholder. There is no Navigation Compose dependency, deep link handling, back stack, or feature screen implementation. My Agenda is not a bottom navigation destination.
+This is a navigation foundation, not a navigation graph: selecting an item changes the selected destination. Agenda, Assistant, Questions, and Social feature screens are not implemented yet. Home actions route to Agenda or Assistant where applicable; unfinished notifications and quick-access destinations display a snackbar state. There is no Navigation Compose dependency, deep link handling, or back stack. My Agenda is available from Home and routes to Agenda; it is not a bottom navigation destination.
+
+The Home screen is a scrollable composition with a typographic brand header, welcome section, event identity hero, unpublished programme state, quick-access grid, Assistant shortcut, and unannounced updates state. No event programme entries or announcements are bundled.
 
 ## UI components
 

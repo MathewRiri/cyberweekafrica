@@ -14,21 +14,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cyberweekcompanion.app.feature.home.HomeScreen
 import com.cyberweekcompanion.app.ui.navigation.AppBottomNavigation
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
 import com.cyberweekcompanion.app.ui.theme.CyberweekCompanionTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,10 +52,13 @@ class MainActivity : ComponentActivity() {
 private fun CyberWeekAppFoundation() {
     var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME.name) }
     val destination = AppDestination.valueOf(selectedDestination)
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             AppBottomNavigation(
                 selectedDestination = destination,
@@ -57,10 +66,22 @@ private fun CyberWeekAppFoundation() {
             )
         }
     ) { contentPadding ->
-        FoundationPlaceholder(
-            destination = destination,
-            modifier = Modifier.fillMaxSize().padding(contentPadding)
-        )
+        if (destination == AppDestination.HOME) {
+            HomeScreen(
+                onNavigate = { selectedDestination = it.name },
+                onUnavailableAction = { action ->
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar("$action isn't available yet.")
+                    }
+                },
+                modifier = Modifier.fillMaxSize().padding(contentPadding)
+            )
+        } else {
+            FoundationPlaceholder(
+                destination = destination,
+                modifier = Modifier.fillMaxSize().padding(contentPadding)
+            )
+        }
     }
 }
 
