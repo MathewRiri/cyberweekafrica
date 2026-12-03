@@ -2,7 +2,6 @@ package com.cyberweekcompanion.app.ui.navigation
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.cyberweekcompanion.app.ui.theme.CyberweekCompanionTheme
 import org.junit.Assert.assertEquals
@@ -29,7 +28,7 @@ class AppBottomNavigationTest {
             }
         }
 
-        composeRule.onNodeWithText("Agenda").performClick()
+        composeRule.onNodeWithContentDescription("Agenda").performClick()
         assertEquals(AppDestination.AGENDA, selectedDestination)
 
         composeRule.onNodeWithContentDescription("Assistant").performClick()

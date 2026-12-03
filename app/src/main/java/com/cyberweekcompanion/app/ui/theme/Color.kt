@@ -2,34 +2,43 @@ package com.cyberweekcompanion.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-/** CyberWeek Africa brand and state tokens. Components should read colors from MaterialTheme. */
+/** Warm paper and forest-green tokens from docs/DESIGN_RULES.md. */
 object CyberWeekPalette {
-    val Primary = Color(0xFF6741A5)
-    val PrimaryDark = Color(0xFFCFB8FF)
-    val Secondary = Color(0xFF51466B)
-    val SecondaryDark = Color(0xFFD0C2EB)
-    val Lavender = Color(0xFFEDE4FF)
-    val LavenderDark = Color(0xFF342B46)
+    val Canvas = Color(0xFFF5F1EA)
+    val CanvasAlt = Color(0xFFEFEAE1)
+    val Surface = Color(0xFFFBF8F2)
+    val OnSurface = Color(0xFF1F2A24)
+    val OnSurfaceVariant = Color(0xFF5A6460)
+    val OnSurfaceMuted = Color(0xFF8A938E)
+    val Primary = Color(0xFF1F4A3A)
+    val PrimarySoft = Color(0xFF2E6B54)
+    val OnPrimary = Color(0xFFF5F1EA)
+    val Warning = Color(0xFFC89B3C)
+    val Error = Color(0xFFB85A42)
+    val NavInk = Color(0xF01F2A24)
+    val NavSelection = Color(0x1FF5F1EA)
+    val NavInactive = Color(0x99F5F1EA)
+    val ForestTint = Color(0x1A1F4A3A)
+    val ForestTintSoft = Color(0x121F4A3A)
+    val Avatar = Color(0xFFE4DED3)
+    val Shadow = Color(0x0A1F2A24)
 
-    val Background = Color(0xFFFAF8FD)
-    val BackgroundDark = Color(0xFF14121A)
-    val Surface = Color(0xFFFFFFFF)
-    val SurfaceDark = Color(0xFF201D26)
-    val ElevatedSurface = Color(0xFFF3EFF8)
-    val ElevatedSurfaceDark = Color(0xFF2B2732)
-    val TextPrimary = Color(0xFF1D1A22)
-    val TextPrimaryDark = Color(0xFFE9E1EF)
-    val TextSecondary = Color(0xFF625D68)
-    val TextSecondaryDark = Color(0xFFCAC2D1)
-    val Border = Color(0xFFE4DEE9)
-    val BorderDark = Color(0xFF48434F)
-
-    val Success = Color(0xFF256B48)
-    val SuccessDark = Color(0xFF8BD5AC)
-    val Warning = Color(0xFF805600)
-    val WarningDark = Color(0xFFFFD27A)
-    val Error = Color(0xFFB3261E)
-    val ErrorDark = Color(0xFFFFB4AB)
+    // Warm, low-contrast dark-mode equivalents retain the same forest accent.
+    val CanvasDark = Color(0xFF171D19)
+    val CanvasAltDark = Color(0xFF202822)
+    val SurfaceDark = Color(0xFF242C26)
+    val OnSurfaceDark = Color(0xFFECE9E0)
+    val OnSurfaceVariantDark = Color(0xFFBDC4BC)
+    val OnSurfaceMutedDark = Color(0xFF9BA69D)
+    val PrimaryDark = Color(0xFFA2C8AE)
+    val PrimarySoftDark = Color(0xFF8CB59A)
+    val OnPrimaryDark = Color(0xFF183629)
+    val WarningDark = Color(0xFFE3BD67)
+    val ErrorDark = Color(0xFFE08D75)
+    val ForestTintDark = Color(0x333D7054)
+    val ForestTintSoftDark = Color(0x1F3D7054)
+    val AvatarDark = Color(0xFF454940)
+    val ShadowDark = Color(0x14000000)
 }
 
 object CyberWeekSpacing {
@@ -39,12 +48,14 @@ object CyberWeekSpacing {
     val md = 16
     val lg = 24
     val xl = 32
-    val xxl = 48
+    val gutter = 24
+    val cardPadding = 20
+    val sectionGap = 24
 }
 
 object CyberWeekCorners {
-    val small = 12
-    val medium = 18
-    val large = 24
-    val pill = 50
+    val small = 6
+    val medium = 12
+    val large = 20
+    val pill = 9999
 }

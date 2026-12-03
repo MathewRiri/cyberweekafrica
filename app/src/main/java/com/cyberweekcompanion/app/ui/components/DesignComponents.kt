@@ -1,6 +1,5 @@
 package com.cyberweekcompanion.app.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,20 +8,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.draw.shadow
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton as MaterialIconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.cyberweekcompanion.app.ui.theme.CyberWeekCorners
+import com.cyberweekcompanion.app.ui.theme.CyberWeekPalette
 import com.cyberweekcompanion.app.ui.theme.CyberWeekSpacing
 import com.cyberweekcompanion.app.ui.theme.LocalCyberWeekStatusColors
 
@@ -52,7 +54,7 @@ fun PrimaryButton(
         modifier = modifier.heightIn(min = 48.dp),
         enabled = enabled,
         shape = shape(CyberWeekCorners.medium),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 12.dp)
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
     ) {
         if (leadingIcon != null) {
             Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -70,13 +72,16 @@ fun SecondaryButton(
     enabled: Boolean = true,
     leadingIcon: ImageVector? = null
 ) {
-    OutlinedButton(
+    FilledTonalButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp),
         enabled = enabled,
         shape = shape(CyberWeekCorners.medium),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 12.dp)
+        colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+        ),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
     ) {
         if (leadingIcon != null) {
             Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -100,7 +105,15 @@ fun IconButton(
         modifier = modifier.size(48.dp),
         enabled = enabled
     ) {
-        Icon(imageVector, contentDescription = contentDescription, tint = tint)
+        Surface(
+            modifier = Modifier.size(40.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(imageVector, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(18.dp))
+            }
+        }
     }
 }
 
@@ -115,16 +128,23 @@ fun EventCard(
     leadingContent: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
+    val cardShape = shape(CyberWeekCorners.large)
     Surface(
-        modifier = modifier.fillMaxWidth().then(
+        modifier = modifier.fillMaxWidth()
+            .shadow(
+                elevation = 1.dp,
+                shape = cardShape,
+                ambientColor = CyberWeekPalette.Shadow,
+                spotColor = CyberWeekPalette.Shadow
+            ).then(
             if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier
         ),
-        shape = shape(CyberWeekCorners.large),
+        shape = cardShape,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        shadowElevation = 0.dp
     ) {
         Row(
-            modifier = Modifier.padding(CyberWeekSpacing.md.dp),
+            modifier = Modifier.padding(CyberWeekSpacing.cardPadding.dp),
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(CyberWeekSpacing.md.dp)
         ) {
@@ -188,8 +208,7 @@ fun FilterChip(
             onClick = onClick
         ),
         shape = CircleShape,
-        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
-        border = if (selected) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
@@ -200,7 +219,7 @@ fun FilterChip(
             Text(
                 label,
                 style = MaterialTheme.typography.labelLarge,
-                color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
+                color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -216,12 +235,18 @@ fun SearchField(
     trailingIcon: ImageVector? = null,
     onTrailingIconClick: (() -> Unit)? = null
 ) {
-    OutlinedTextField(
+    TextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
         singleLine = true,
         shape = shape(CyberWeekCorners.medium),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent
+        ),
         placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyLarge) },
         leadingIcon = leadingIcon?.let { icon ->
             { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -247,14 +272,18 @@ fun EmptyState(
     onAction: (() -> Unit)? = null
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(CyberWeekSpacing.xl.dp),
+        modifier = modifier.fillMaxWidth().padding(CyberWeekSpacing.cardPadding.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(CyberWeekSpacing.sm.dp)
     ) {
         if (icon != null) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                Box(Modifier.padding(16.dp)) {
-                    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+            Surface(
+                modifier = Modifier.size(40.dp),
+                shape = shape(CyberWeekCorners.medium),
+                color = MaterialTheme.colorScheme.primaryContainer
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -270,7 +299,7 @@ fun LoadingState(
     message: String? = null
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(CyberWeekSpacing.xl.dp),
+        modifier = modifier.fillMaxWidth().padding(CyberWeekSpacing.cardPadding.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(CyberWeekSpacing.md.dp)
     ) {
@@ -289,7 +318,7 @@ fun ErrorState(
 ) {
     val statusColors = LocalCyberWeekStatusColors.current
     Column(
-        modifier = modifier.fillMaxWidth().padding(CyberWeekSpacing.xl.dp),
+        modifier = modifier.fillMaxWidth().padding(CyberWeekSpacing.cardPadding.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(CyberWeekSpacing.sm.dp)
     ) {

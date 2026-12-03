@@ -80,5 +80,26 @@ class HomeScreenTest {
         composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Networking"))
         composeRule.onNodeWithText("Networking").performClick()
         assertEquals("Networking", unavailableAction)
+
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Exhibition Centre"))
+        composeRule.onNodeWithText("Exhibition Centre").performClick()
+        assertEquals("Exhibition Centre", unavailableAction)
+
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Sponsors and Exhibitors"))
+        composeRule.onNodeWithText("Sponsors and Exhibitors").performClick()
+        assertEquals("Sponsors and Exhibitors", unavailableAction)
+    }
+
+    @Test
+    fun welcomeIsGenericAndPartnerAreaShowsUnpublishedState() {
+        composeRule.setContent {
+            CyberweekCompanionTheme {
+                HomeScreen(onNavigate = {}, onUnavailableAction = {})
+            }
+        }
+
+        composeRule.onNodeWithText("Welcome to your conference companion").assertIsDisplayed()
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Partner listings coming soon"))
+        composeRule.onNodeWithText("Partner listings coming soon").assertIsDisplayed()
     }
 }

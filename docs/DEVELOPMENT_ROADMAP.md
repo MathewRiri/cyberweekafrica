@@ -5,13 +5,13 @@ This roadmap reflects the inspected project on 3 December 2026. It describes nex
 ## Current status
 
 - **Project foundation:** single Android app module using Kotlin, Jetpack Compose, and Material 3.
-- **Design foundation:** explicit light/dark lavender and purple themes, Manrope typography, shared layout tokens, reusable components, and system-default theme selection.
+- **Design foundation:** explicit warm-paper/forest light and dark themes, Inter typography, shared layout tokens, Phosphor icons, reusable components, and system-default theme selection.
 - **Navigation foundation:** five selectable bottom destinations (Home, Agenda, Assistant, Questions, Social) with a raised Assistant control and generic placeholders.
-- **Home screen:** implemented with hero, programme unpublished state, quick access, Assistant shortcut, and announcements empty state.
+- **Home screen:** implemented with a forest-green hero, unpublished programme and partner states, interactive quick-access list, raised Assistant navigation, and announcements empty state.
 - **Agenda, Assistant, Questions, Social screens:** not implemented; existing destinations continue to use generic placeholders.
 - **Official event content:** no verified sessions or announcements are bundled.
 - **Data/backend:** none; no backend or authentication has been introduced.
-- **Verification:** debug build and Home instrumentation tests succeed. Light/dark Home screenshots were reviewed on API 37; the Home layout was also inspected at a simulated 360 dp width.
+- **Verification:** debug build and Home instrumentation tests succeed. The PDF-inspired layout was reviewed on the API 37 emulator in light/dark modes and at simulated 360 dp and 450 dp widths. Tests cover each quick-access action and the five navigation destinations.
 
 ## Recommended next steps
 

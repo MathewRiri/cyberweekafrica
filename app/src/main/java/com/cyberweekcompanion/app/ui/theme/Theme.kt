@@ -11,15 +11,11 @@ import androidx.compose.ui.graphics.Color
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
-data class CyberWeekStatusColors(
-    val success: Color,
-    val warning: Color,
-    val error: Color
-)
+data class CyberWeekStatusColors(val success: Color, val warning: Color, val error: Color)
 
 val LocalCyberWeekStatusColors = staticCompositionLocalOf {
     CyberWeekStatusColors(
-        success = CyberWeekPalette.Success,
+        success = CyberWeekPalette.PrimarySoft,
         warning = CyberWeekPalette.Warning,
         error = CyberWeekPalette.Error
     )
@@ -27,57 +23,57 @@ val LocalCyberWeekStatusColors = staticCompositionLocalOf {
 
 private val LightColorScheme = lightColorScheme(
     primary = CyberWeekPalette.Primary,
-    onPrimary = Color.White,
-    primaryContainer = CyberWeekPalette.Lavender,
-    onPrimaryContainer = Color(0xFF24113F),
-    secondary = CyberWeekPalette.Secondary,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFEAE2F4),
-    onSecondaryContainer = Color(0xFF211A2B),
-    tertiary = Color(0xFF70558C),
-    onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFF2DAFF),
-    onTertiaryContainer = Color(0xFF29113D),
+    onPrimary = CyberWeekPalette.OnPrimary,
+    primaryContainer = Color(0xFFE5ECE6),
+    onPrimaryContainer = CyberWeekPalette.Primary,
+    secondary = CyberWeekPalette.PrimarySoft,
+    onSecondary = CyberWeekPalette.OnPrimary,
+    secondaryContainer = Color(0xFFEEF2EE),
+    onSecondaryContainer = CyberWeekPalette.OnSurface,
+    tertiary = CyberWeekPalette.PrimarySoft,
+    onTertiary = CyberWeekPalette.OnPrimary,
+    tertiaryContainer = Color(0xFFEEF2EE),
+    onTertiaryContainer = CyberWeekPalette.OnSurface,
     error = CyberWeekPalette.Error,
-    onError = Color.White,
-    background = CyberWeekPalette.Background,
-    onBackground = CyberWeekPalette.TextPrimary,
+    onError = CyberWeekPalette.OnPrimary,
+    background = CyberWeekPalette.Canvas,
+    onBackground = CyberWeekPalette.OnSurface,
     surface = CyberWeekPalette.Surface,
-    onSurface = CyberWeekPalette.TextPrimary,
-    surfaceVariant = CyberWeekPalette.ElevatedSurface,
-    onSurfaceVariant = CyberWeekPalette.TextSecondary,
-    outline = Color(0xFF79727F),
-    outlineVariant = CyberWeekPalette.Border,
-    inverseSurface = Color(0xFF322F37),
-    inverseOnSurface = Color(0xFFF4EFF7),
-    inversePrimary = CyberWeekPalette.PrimaryDark
+    onSurface = CyberWeekPalette.OnSurface,
+    surfaceVariant = CyberWeekPalette.CanvasAlt,
+    onSurfaceVariant = CyberWeekPalette.OnSurfaceVariant,
+    outline = CyberWeekPalette.OnSurfaceMuted,
+    outlineVariant = CyberWeekPalette.ForestTint,
+    inverseSurface = CyberWeekPalette.NavInk,
+    inverseOnSurface = CyberWeekPalette.OnPrimary,
+    inversePrimary = CyberWeekPalette.PrimarySoft
 )
 
 private val DarkColorScheme = darkColorScheme(
     primary = CyberWeekPalette.PrimaryDark,
-    onPrimary = Color(0xFF39205F),
-    primaryContainer = CyberWeekPalette.LavenderDark,
-    onPrimaryContainer = Color(0xFFE9DDFF),
-    secondary = CyberWeekPalette.SecondaryDark,
-    onSecondary = Color(0xFF352B4A),
-    secondaryContainer = Color(0xFF3D334F),
-    onSecondaryContainer = Color(0xFFEAE0F7),
-    tertiary = Color(0xFFD7B9F0),
-    onTertiary = Color(0xFF3D2853),
-    tertiaryContainer = Color(0xFF513D68),
-    onTertiaryContainer = Color(0xFFF0DBFF),
+    onPrimary = CyberWeekPalette.OnPrimaryDark,
+    primaryContainer = Color(0xFF293B30),
+    onPrimaryContainer = CyberWeekPalette.PrimaryDark,
+    secondary = CyberWeekPalette.PrimarySoftDark,
+    onSecondary = CyberWeekPalette.OnPrimaryDark,
+    secondaryContainer = Color(0xFF2A342D),
+    onSecondaryContainer = CyberWeekPalette.OnSurfaceDark,
+    tertiary = CyberWeekPalette.PrimarySoftDark,
+    onTertiary = CyberWeekPalette.OnPrimaryDark,
+    tertiaryContainer = Color(0xFF2A342D),
+    onTertiaryContainer = CyberWeekPalette.OnSurfaceDark,
     error = CyberWeekPalette.ErrorDark,
-    onError = Color(0xFF690005),
-    background = CyberWeekPalette.BackgroundDark,
-    onBackground = CyberWeekPalette.TextPrimaryDark,
+    onError = Color(0xFF3D160E),
+    background = CyberWeekPalette.CanvasDark,
+    onBackground = CyberWeekPalette.OnSurfaceDark,
     surface = CyberWeekPalette.SurfaceDark,
-    onSurface = CyberWeekPalette.TextPrimaryDark,
-    surfaceVariant = CyberWeekPalette.ElevatedSurfaceDark,
-    onSurfaceVariant = CyberWeekPalette.TextSecondaryDark,
-    outline = Color(0xFF938B99),
-    outlineVariant = CyberWeekPalette.BorderDark,
-    inverseSurface = Color(0xFFE9E1EF),
-    inverseOnSurface = Color(0xFF322F37),
+    onSurface = CyberWeekPalette.OnSurfaceDark,
+    surfaceVariant = CyberWeekPalette.CanvasAltDark,
+    onSurfaceVariant = CyberWeekPalette.OnSurfaceVariantDark,
+    outline = CyberWeekPalette.OnSurfaceMutedDark,
+    outlineVariant = CyberWeekPalette.ForestTintDark,
+    inverseSurface = CyberWeekPalette.Canvas,
+    inverseOnSurface = CyberWeekPalette.OnSurface,
     inversePrimary = CyberWeekPalette.Primary
 )
 
@@ -91,16 +87,15 @@ fun CyberweekCompanionTheme(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val scheme = if (darkTheme) DarkColorScheme else LightColorScheme
     val statusColors = if (darkTheme) {
         CyberWeekStatusColors(
-            success = CyberWeekPalette.SuccessDark,
+            success = CyberWeekPalette.PrimaryDark,
             warning = CyberWeekPalette.WarningDark,
             error = CyberWeekPalette.ErrorDark
         )
     } else {
         CyberWeekStatusColors(
-            success = CyberWeekPalette.Success,
+            success = CyberWeekPalette.PrimarySoft,
             warning = CyberWeekPalette.Warning,
             error = CyberWeekPalette.Error
         )
@@ -108,7 +103,7 @@ fun CyberweekCompanionTheme(
 
     CompositionLocalProvider(LocalCyberWeekStatusColors provides statusColors) {
         MaterialTheme(
-            colorScheme = scheme,
+            colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
             typography = CyberWeekTypography,
             content = content
         )

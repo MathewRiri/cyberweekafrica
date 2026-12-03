@@ -2,7 +2,7 @@
 
 ## Task 02 — Design system and application foundation
 
-Implemented on 3 December 2026.
+Implemented on 3 December 2026, initially using the prior Manrope/purple system. The visual system was subsequently updated to the supplied design rules below.
 
 ### Delivered
 
@@ -49,3 +49,31 @@ Implemented on 3 December 2026.
 - Agenda, Assistant, Questions, and Social remain generic placeholder destinations; this task did not implement those screens.
 - No official programme data, announcements, or logo asset were present, so the Home screen uses deliberate unpublished/empty states and a typographic brand treatment.
 - The 360 dp check used display-size emulation on the available API 37 AVD, not a separate physical device.
+
+## Supplied design-rule update
+
+Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, as the current visual source of truth. Updated the app palette to warm paper and forest green, switched typography from Manrope to bundled Inter with tabular/lining numerals, adopted Phosphor icon weights, adjusted shared component shapes/surfaces, and restyled navigation as a floating icon-only pill. Replaced unused starter purple/teal color resources with matching paper, ink, forest, and semantic status resources. The five existing destinations and raised Assistant treatment are preserved.
+
+### Verification
+
+- `./gradlew.bat assembleDebug` succeeded.
+- `./gradlew.bat connectedDebugAndroidTest` succeeded on the API 37 medium-phone emulator.
+- Inspected rendered Home screenshots in light and dark themes on the API 37 emulator. The palette, typography, card surfaces, and five-item floating bar are visible in both modes; the lower Home content is scrollable behind the floating bar.
+- `git diff --check` passed. No changes were committed or pushed.
+
+### Home screen review follow-up
+
+- Kept the Home feature screen-only, with no Agenda or Assistant feature implementation. My Agenda and programme actions select the existing Agenda destination; the raised bottom-navigation Assistant control selects Assistant; unfinished quick-access actions and notifications show an unavailable snackbar.
+- Moved the floating navigation's selected and inactive icon treatments into shared palette tokens and expanded UI tests to cover all four quick-access rows.
+- Configured transparent edge-to-edge system bars to follow system light/dark mode so status and gesture navigation icon contrast matches the active theme.
+- No official logo asset was present under `app/src/main/res`; the Home header uses a typographic CyberWeek Africa identity and does not imitate a logo.
+
+## PDF screenshot layout adaptation
+
+- Used `CWA-APP SCREENSHOTS.pdf` as a layout reference: compact brand header, editorial welcome, prominent feature card, agenda panel, partner/sponsor section, and a central raised navigation action.
+- Reworked the hero as a solid forest-green card using the design-rule tokens. No PDF speaker photo or unverified event text was copied into the app.
+- Changed the programme preview to a compact agenda row with an unpublished state, added a partner listings empty state, and changed quick access to a divided editorial list.
+- Removed the separate Assistant shortcut card; the raised Assistant destination remains the clear entry point.
+- The reference shows a named greeting, speaker image/session, dated agenda items, and different navigation labels. Those details were not carried over because they are not verified app content and the agreed five destinations remain unchanged.
+- `./gradlew.bat assembleDebug connectedDebugAndroidTest` succeeded on the API 37 medium-phone emulator. Tests cover unpublished states, Agenda navigation, all quick-access actions, notifications, and the five bottom destinations.
+- Inspected light/dark emulator screenshots and layouts at simulated 360 dp and 450 dp widths. `git diff --check` passed. No commits or pushes were made.
