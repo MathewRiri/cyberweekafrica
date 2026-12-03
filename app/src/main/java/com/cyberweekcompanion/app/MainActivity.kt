@@ -4,13 +4,30 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.cyberweekcompanion.app.ui.navigation.AppBottomNavigation
+import com.cyberweekcompanion.app.ui.navigation.AppDestination
 import com.cyberweekcompanion.app.ui.theme.CyberweekCompanionTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +36,84 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CyberweekCompanionTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                CyberWeekAppFoundation()
             }
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+private fun CyberWeekAppFoundation() {
+    var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME.name) }
+    val destination = AppDestination.valueOf(selectedDestination)
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            AppBottomNavigation(
+                selectedDestination = destination,
+                onDestinationSelected = { selectedDestination = it.name }
+            )
+        }
+    ) { contentPadding ->
+        FoundationPlaceholder(
+            destination = destination,
+            modifier = Modifier.fillMaxSize().padding(contentPadding)
+        )
+    }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+private fun FoundationPlaceholder(destination: AppDestination, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.padding(horizontal = 28.dp, vertical = 32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.Start
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Surface(
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                shape = MaterialTheme.shapes.small
+            ) {
+                Text(
+                    text = "CW",
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = "CYBERWEEK AFRICA",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        Spacer(Modifier.height(22.dp))
+        Text(
+            text = if (destination == AppDestination.HOME) "Your event companion" else destination.label,
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = if (destination == AppDestination.HOME) {
+                "The CyberWeek Africa companion experience is being prepared."
+            } else {
+                "This section is being prepared."
+            },
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "CyberWeek foundation")
+@Composable
+private fun CyberWeekFoundationPreview() {
     CyberweekCompanionTheme {
-        Greeting("Android")
+        FoundationPlaceholder(AppDestination.HOME, Modifier.fillMaxSize())
     }
 }

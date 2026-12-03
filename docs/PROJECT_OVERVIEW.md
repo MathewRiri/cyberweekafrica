@@ -1,8 +1,8 @@
 # Project overview
 
-## Inspection snapshot
+## Current snapshot
 
-This document describes the repository as inspected on 3 December 2026. The checked-out branch is `develop`, tracking `origin/develop`; its remote is the public repository `MathewRiri/cyberweekafrica`. The worktree was clean before this documentation was added.
+Inspected and updated on 3 December 2026. The working branch is `develop`, tracking `origin/develop`, for the public repository `MathewRiri/cyberweekafrica`. The project is a single-module Android application using Kotlin and Jetpack Compose.
 
 ## Project structure
 
@@ -15,56 +15,57 @@ This document describes the repository as inspected on 3 December 2026. The chec
 │       │   ├── AndroidManifest.xml
 │       │   ├── java/com/cyberweekcompanion/app/
 │       │   │   ├── MainActivity.kt
-│       │   │   └── ui/theme/{Color.kt,Theme.kt,Type.kt}
-│       │   ├── keepRules/rules.keep
+│       │   │   └── ui/
+│       │   │       ├── components/DesignComponents.kt
+│       │   │       ├── navigation/AppNavigation.kt
+│       │   │       └── theme/{Color.kt,Theme.kt,Type.kt}
 │       │   └── res/
+│       │       ├── font/manrope.ttf
 │       │       ├── drawable/                 # launcher icon vectors
-│       │       ├── mipmap-*/                  # launcher icon raster variants
+│       │       ├── mipmap-*/                  # launcher icon variants
 │       │       ├── values/{colors,strings,themes}.xml
 │       │       └── xml/{backup_rules,data_extraction_rules}.xml
 │       ├── test/java/.../ExampleUnitTest.kt
 │       └── androidTest/java/.../ExampleInstrumentedTest.kt
-├── gradle/
-│   ├── libs.versions.toml
-│   ├── gradle-daemon-jvm.properties
-│   └── wrapper/{gradle-wrapper.jar,gradle-wrapper.properties}
+├── docs/                                      # project/design docs and font license
+├── gradle/                                    # version catalog and wrapper settings
 ├── build.gradle.kts
 ├── gradle.properties
-├── settings.gradle.kts
-└── gradlew / gradlew.bat
+└── settings.gradle.kts
 ```
 
-The sole application module uses namespace and application ID `com.cyberweekcompanion.app`. Kotlin sources currently live directly under this package and its `ui.theme` child package. No feature, data, domain, navigation, or resource-specific Kotlin packages are present.
+The app namespace and application ID remain `com.cyberweekcompanion.app`.
 
-## Build and platform configuration
+## Build configuration
 
-- Android Gradle Plugin: **9.5.3** (`gradle/libs.versions.toml`).
-- Kotlin: **2.2.10**, through `org.jetbrains.kotlin.plugin.compose`; no separate Kotlin Android plugin is declared.
-- Gradle wrapper: **9.6.0**.
-- Gradle daemon JDK toolchain: **25**. Java source and bytecode compatibility are **11**.
-- `compileSdk`: **37**; `targetSdk`: **37**; `minSdk`: **24**.
-- `versionCode`: **1**; `versionName`: **1.0**.
-- Compose is enabled in `app/build.gradle.kts`, with Compose compiler plugin and Compose BOM **2026.02.01**.
-- Material 3 is supplied by `androidx.compose.material3:material3` through the Compose BOM.
-- The module has a `release` build type with optimization enabled and package-scope keep patterns for AndroidX, Kotlin and kotlinx packages.
-- Dependency repositories are Google and Maven Central, centrally configured in `settings.gradle.kts`.
+- Android Gradle Plugin **9.5.3**, Gradle wrapper **9.6.0**.
+- Kotlin **2.2.10**, with the Kotlin Compose compiler plugin.
+- Daemon JDK toolchain **25**; Java source/target compatibility **11**.
+- `compileSdk` **37**, `targetSdk` **37**, `minSdk` **24**.
+- Jetpack Compose and Material 3 use the existing Compose BOM **2026.02.01**.
+- Release optimization remains enabled as previously configured.
 
-## Dependencies
+Task 02 retained these versions and the existing single-module configuration. It added `androidx.compose.material:material-icons-extended`, aligned through the Compose BOM, for official Material icons.
 
-Runtime declarations: AndroidX Core KTX, Activity Compose, Lifecycle Runtime KTX, Compose UI, UI graphics, UI tooling preview, and Compose Material 3. Test declarations: JUnit 4, AndroidX JUnit, Espresso, Compose UI test JUnit 4, and the Compose UI test manifest. Debug declarations include Compose UI tooling and the test manifest.
+## Application state
 
-No navigation, networking, persistence, dependency injection, image loading, or analytics library is declared. The two test classes are generated samples: one checks integer addition and one checks the application package name. They do not verify product behavior.
+`MainActivity` is the launcher and hosts an edge-to-edge Compose app shell. The shell has a custom five-item bottom navigation bar: Home, Agenda, Assistant, Questions, Social. The Assistant control is raised. Selecting a destination changes selected state and displays a generic placeholder. No full feature screen, navigation graph, back stack, deep links, event data, backend, authentication, or persistence is implemented.
 
-## Current app behavior
+Reusable components are in `ui/components/DesignComponents.kt`: primary/secondary buttons, icon button, event card, section header, filter chip, search field, and empty/loading/error states. The event card is a data-driven presentation component; no event entries are included.
 
-`MainActivity` is the sole launcher activity, marked exported with MAIN/LAUNCHER intent filter. It enables edge-to-edge rendering and displays a Material 3 `Scaffold` containing `Greeting("Android")`, which renders “Hello Android!”. The app has no other implemented screen or user workflow.
+## Design foundation and assets
 
-## UI system and assets
+The theme provides explicit light and dark lavender/purple Material 3 schemes, with system theme as the default and explicit LIGHT/DARK options available through `ThemeMode`. Manrope is bundled as a variable font at `app/src/main/res/font/manrope.ttf`, with its license in `docs/MANROPE_FONT_LICENSE.txt`. Typography covers every Material 3 text role. The project retains its generated Android launcher icon vectors and mipmap variants. No `design.md` or additional reference assets were present during inspection.
 
-`CyberweekCompanionTheme` selects dynamic light/dark Material 3 colors on Android 12+ by default; elsewhere it uses the static starter palettes. `Color.kt` contains the standard purple/pink starter colors. `Type.kt` overrides only `bodyLarge` and uses the default font family. `res/values/colors.xml` contains a separate legacy purple/teal palette, while `themes.xml` selects the platform Material Light no-action-bar theme. The manifest label is “Cyberweek Companion”.
+Some original template XML color resources remain in `res/values/colors.xml`; Compose screens use the Kotlin theme tokens instead.
 
-Assets are limited to generated Android launcher icon vectors and mipmap variants, plus standard backup/data extraction rules. No app-specific illustrations, fonts, photos, or other content assets were found.
+## Tests and dependencies
 
-## Documentation status
+Existing test files remain generated samples (integer arithmetic and application package name). No product behavior tests exist yet. Runtime dependencies include AndroidX Core KTX, Activity Compose, Lifecycle Runtime KTX, Compose UI, Material 3, Material extended icons, and Compose tooling preview. There is no navigation, network, persistence, DI, or analytics library.
 
-Before this inspection, there was no `docs/` directory or project-level README. The files in this directory record the current state and suggested next steps; suggestions are not implemented features.
+## Documentation
+
+- `APP_ARCHITECTURE.md` describes implemented structure and boundaries.
+- `DESIGN_SYSTEM.md` records tokens, typography, components, and theme behavior.
+- `DEVELOPMENT_LOG.md` records the Task 02 implementation and verification.
+- `DEVELOPMENT_ROADMAP.md` remains an inspection-era roadmap and should be revisited as product scope is confirmed.

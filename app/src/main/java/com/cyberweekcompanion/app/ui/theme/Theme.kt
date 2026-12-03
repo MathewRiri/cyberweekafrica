@@ -1,58 +1,116 @@
 package com.cyberweekcompanion.app.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+data class CyberWeekStatusColors(
+    val success: Color,
+    val warning: Color,
+    val error: Color
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+val LocalCyberWeekStatusColors = staticCompositionLocalOf {
+    CyberWeekStatusColors(
+        success = CyberWeekPalette.Success,
+        warning = CyberWeekPalette.Warning,
+        error = CyberWeekPalette.Error
+    )
+}
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+private val LightColorScheme = lightColorScheme(
+    primary = CyberWeekPalette.Primary,
     onPrimary = Color.White,
+    primaryContainer = CyberWeekPalette.Lavender,
+    onPrimaryContainer = Color(0xFF24113F),
+    secondary = CyberWeekPalette.Secondary,
     onSecondary = Color.White,
+    secondaryContainer = Color(0xFFEAE2F4),
+    onSecondaryContainer = Color(0xFF211A2B),
+    tertiary = Color(0xFF70558C),
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    tertiaryContainer = Color(0xFFF2DAFF),
+    onTertiaryContainer = Color(0xFF29113D),
+    error = CyberWeekPalette.Error,
+    onError = Color.White,
+    background = CyberWeekPalette.Background,
+    onBackground = CyberWeekPalette.TextPrimary,
+    surface = CyberWeekPalette.Surface,
+    onSurface = CyberWeekPalette.TextPrimary,
+    surfaceVariant = CyberWeekPalette.ElevatedSurface,
+    onSurfaceVariant = CyberWeekPalette.TextSecondary,
+    outline = Color(0xFF79727F),
+    outlineVariant = CyberWeekPalette.Border,
+    inverseSurface = Color(0xFF322F37),
+    inverseOnSurface = Color(0xFFF4EFF7),
+    inversePrimary = CyberWeekPalette.PrimaryDark
+)
+
+private val DarkColorScheme = darkColorScheme(
+    primary = CyberWeekPalette.PrimaryDark,
+    onPrimary = Color(0xFF39205F),
+    primaryContainer = CyberWeekPalette.LavenderDark,
+    onPrimaryContainer = Color(0xFFE9DDFF),
+    secondary = CyberWeekPalette.SecondaryDark,
+    onSecondary = Color(0xFF352B4A),
+    secondaryContainer = Color(0xFF3D334F),
+    onSecondaryContainer = Color(0xFFEAE0F7),
+    tertiary = Color(0xFFD7B9F0),
+    onTertiary = Color(0xFF3D2853),
+    tertiaryContainer = Color(0xFF513D68),
+    onTertiaryContainer = Color(0xFFF0DBFF),
+    error = CyberWeekPalette.ErrorDark,
+    onError = Color(0xFF690005),
+    background = CyberWeekPalette.BackgroundDark,
+    onBackground = CyberWeekPalette.TextPrimaryDark,
+    surface = CyberWeekPalette.SurfaceDark,
+    onSurface = CyberWeekPalette.TextPrimaryDark,
+    surfaceVariant = CyberWeekPalette.ElevatedSurfaceDark,
+    onSurfaceVariant = CyberWeekPalette.TextSecondaryDark,
+    outline = Color(0xFF938B99),
+    outlineVariant = CyberWeekPalette.BorderDark,
+    inverseSurface = Color(0xFFE9E1EF),
+    inverseOnSurface = Color(0xFF322F37),
+    inversePrimary = CyberWeekPalette.Primary
 )
 
 @Composable
 fun CyberweekCompanionTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    val darkTheme = when (themeMode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+    val scheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val statusColors = if (darkTheme) {
+        CyberWeekStatusColors(
+            success = CyberWeekPalette.SuccessDark,
+            warning = CyberWeekPalette.WarningDark,
+            error = CyberWeekPalette.ErrorDark
+        )
+    } else {
+        CyberWeekStatusColors(
+            success = CyberWeekPalette.Success,
+            warning = CyberWeekPalette.Warning,
+            error = CyberWeekPalette.Error
+        )
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(LocalCyberWeekStatusColors provides statusColors) {
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = CyberWeekTypography,
+            content = content
+        )
+    }
 }

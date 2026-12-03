@@ -1,31 +1,23 @@
 # Development roadmap
 
-This roadmap is based on the repository inspected on 3 December 2026. It identifies work to decide or do next; it does not imply that any listed app capability already exists. No event details are supplied here because none were present in the inspected project.
+This roadmap reflects the inspected project on 3 December 2026. It describes next development steps; it does not claim that unfinished functionality is implemented. No CyberWeek Africa event details are included because no trusted event source was supplied in the project.
 
 ## Current status
 
-- **Foundation:** one Android app module builds around an AndroidX Activity and Jetpack Compose.
-- **Visible UI:** starter “Hello Android!” content in a Material 3 scaffold.
-- **Navigation and product features:** none found.
-- **Data/backend:** none found.
-- **Tests:** generated local arithmetic sample and application package instrumentation sample only.
-- **Documentation:** project overview, architecture snapshot, and this roadmap have now been added under `docs/`.
+- **Project foundation:** single Android app module using Kotlin, Jetpack Compose, and Material 3.
+- **Design foundation:** explicit light/dark lavender and purple themes, Manrope typography, shared layout tokens, reusable components, and system-default theme selection.
+- **Navigation foundation:** five selectable bottom destinations (Home, Agenda, Assistant, Questions, Social) with a raised Assistant control and generic placeholders.
+- **Feature screens and event content:** not implemented.
+- **Data/backend:** none; no backend or authentication has been introduced.
+- **Verification:** `./gradlew.bat assembleDebug` succeeds. Device visual checks have not been performed.
 
 ## Recommended next steps
 
-1. **Confirm product scope and trusted content.** Agree on intended audience, core tasks, required screens, and authoritative CyberWeek Africa event information before writing feature UI or event copy. Do not fill gaps with invented dates, venues, speakers, or schedules.
-2. **Define a first end-to-end flow.** Map a small, reviewable user journey and its empty/loading/error states. Decide whether it needs one screen or multiple screens before adding navigation.
-3. **Prepare the design system.** Establish approved brand colors, typography, spacing, iconography, and accessibility expectations with the product/design owner. Current colors and launcher art are starter assets.
-4. **Implement the first real screen and interaction.** Move screen UI out of `MainActivity.kt` when useful and add focused composables/state for the agreed flow. Keep the existing entry point and Compose setup until a concrete need requires a change.
-5. **Choose data handling from requirements.** Determine source of truth, freshness, offline needs, and whether local storage or a backend is necessary. Add only the dependencies and layers needed by those choices.
-6. **Replace sample tests with behavior checks.** Add UI or unit coverage for the real flow and its important states; keep test scope aligned with implemented behavior.
-7. **Revisit build configuration deliberately.** Verify the configured AGP/Gradle/JDK/SDK toolchain in CI or a machine with the required SDKs. Review release optimization and keep rules when release packaging becomes a delivery goal. Do not upgrade versions without a compatibility reason.
-8. **Maintain project documentation.** Update architecture and setup notes when actual modules, features, data flows, or build requirements change.
-
-## Inspection issues to track
-
-- The wrapper build could not be completed in this inspection environment because the Gradle 9.6.0 distribution was not locally available and the sandbox denied the network connection. This is an environment limitation, not a confirmed project build failure.
-- Configured toolchain versions are recent; confirm that Android Studio/CI has a compatible JDK and Android SDK platform 37 installed.
-- `androidx.lifecycle:lifecycle-runtime-ktx` is directly declared but no direct use appears in the current Kotlin source. Review it when dependencies are next maintained; do not remove it without checking generated/runtime needs and build behavior.
-- Several XML color resources and commented theme examples appear to be starter leftovers. No deletion is recommended as part of this inspection.
-- `rules.keep` and release optimization are configured, but their necessity and impact have not been validated by a release build.
+1. **Confirm product scope and trusted content.** Agree on intended audience, core tasks, required screens, and authoritative CyberWeek Africa information before adding screen content. Do not fill gaps with invented dates, venues, speakers, sponsors, schedules, or exhibitors.
+2. **Define the first user flow.** Map the smallest useful journey and its loading, empty, and error states. Decide what navigation/back behavior it needs before adopting a navigation library.
+3. **Review the design foundation on devices.** Inspect light and dark rendering, accessibility, and small/large Android layouts on emulator or hardware. Adjust tokens and components based on concrete review.
+4. **Implement only the agreed screen flow.** Add screen-specific UI and state while preserving the single app module and existing package. Keep My Agenda accessible through relevant screens; it is not a sixth bottom destination.
+5. **Decide data handling from requirements.** Establish source of truth, freshness, and offline needs first. Add local storage or a backend only if the approved product flow requires it.
+6. **Add behavior-focused tests.** Replace or supplement template tests with checks for actual implemented user behavior and important state transitions.
+7. **Review release configuration.** Validate release optimization and keep rules with a release build and CI before delivery. Keep dependency versions stable absent a compatibility or security reason to change them.
+8. **Keep documentation current.** Update architecture and development records when implemented screens, data flows, navigation behavior, or build requirements change.
