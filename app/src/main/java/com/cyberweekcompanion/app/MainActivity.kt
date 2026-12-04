@@ -48,6 +48,7 @@ import com.cyberweekcompanion.app.data.local.OnboardingRepository
 import com.cyberweekcompanion.app.feature.account.AccountScreen
 import com.cyberweekcompanion.app.feature.notifications.NotificationsScreen
 import com.cyberweekcompanion.app.feature.assistant.AssistantScreen
+import com.cyberweekcompanion.app.feature.assistant.QuestionsScreen
 import com.cyberweekcompanion.app.feature.assistant.AssistantAction
 import com.cyberweekcompanion.app.feature.assistant.AssistantActionType
 import com.cyberweekcompanion.app.feature.partners.PartnersSponsorsFlow
@@ -60,10 +61,12 @@ import com.cyberweekcompanion.app.feature.onboarding.ProfileIntroductionScreen
 import com.cyberweekcompanion.app.feature.networking.ProfileEditor
 import com.cyberweekcompanion.app.data.model.toEntity
 import com.cyberweekcompanion.app.data.model.shouldOfferProfileIntroduction
+import com.cyberweekcompanion.app.data.model.shouldRequireInitialProfile
 import com.cyberweekcompanion.app.ui.navigation.AppBottomNavigation
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
 import com.cyberweekcompanion.app.ui.theme.CyberweekCompanionTheme
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.map
 
 class MainActivity : ComponentActivity() {
     private val notificationSessionId = androidx.compose.runtime.mutableStateOf<String?>(null)
@@ -109,7 +112,8 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
     val notificationRepository = remember(context) { NotificationRepository.get(context) }
     val notificationState by notificationRepository.state.collectAsState()
     val onboardingState by onboardingRepository.state.collectAsState()
-    val attendeeProfile by database.networking().observeProfile().collectAsState(initial = null)
+    val attendeeProfileState by database.networking().observeProfile().map { profile -> profile to true }.collectAsState(initial = null)
+    val attendeeProfile = attendeeProfileState?.first
     var onboardingStep by rememberSaveable { mutableIntStateOf(0) }
     var editProfileIntroduction by rememberSaveable { mutableStateOf(false) }
     var openNotificationSettingsFromEducation by rememberSaveable { mutableStateOf(false) }
@@ -126,7 +130,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
         if (attendeeProfile != null && onboardingState.shouldShowProfileIntroduction) onboardingRepository.completeProfileIntroduction()
     }
 
-    if (!onboardingState.startupEvaluated) {
+    if (!onboardingState.startupEvaluated || attendeeProfileState == null) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
         return
     }
@@ -137,6 +141,23 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
             onSkip = onboardingRepository::skipOnboarding,
             onFinish = onboardingRepository::completeOnboarding,
             modifier = Modifier.fillMaxSize()
+        )
+        return
+    }
+    if (onboardingState.shouldRequireInitialProfile(profileExists = attendeeProfile != null)) {
+        ProfileEditor(
+            existing = null,
+            onBack = {},
+            onSave = { profile -> coroutineScope.launch {
+                database.networking().saveProfile(profile.toEntity())
+                onboardingRepository.completeProfileIntroduction()
+            } },
+            onDelete = {},
+            modifier = Modifier.fillMaxSize(),
+            backLabel = "",
+            allowDelete = false,
+            allowBack = false,
+            requiredForFirstUse = true
         )
         return
     }
@@ -179,7 +200,6 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
     var openAccount by rememberSaveable { mutableStateOf(false) }
     var openAccountSettings by rememberSaveable { mutableStateOf(false) }
     var openAbout by rememberSaveable { mutableStateOf(false) }
-    var showFirstUseGuidance by rememberSaveable { mutableStateOf(!onboardingState.firstUseGuidanceDismissed) }
     var notificationEntryConsumed by rememberSaveable { mutableStateOf(false) }
     val destination = AppDestination.valueOf(selectedDestination)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -284,14 +304,8 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                 partners = partnerCatalog,
                 onOpenPartners = { openPartners = true },
                 onOpenMenu = openDrawer,
-                showFirstUseGuidance = showFirstUseGuidance,
-                onDismissFirstUseGuidance = { onboardingRepository.dismissFirstUseGuidance(); showFirstUseGuidance = false },
                 onNavigate = { selectedDestination = it.name },
                 onOpenExhibition = { openExhibition = true },
-                onOpenSpeakers = {
-                    openSpeakerDirectory = true
-                    selectedDestination = AppDestination.AGENDA.name
-                },
                 onOpenProgrammeSession = { sessionId ->
                     pendingAgendaSessionId = sessionId
                     selectedDestination = AppDestination.AGENDA.name
@@ -358,12 +372,18 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
             )
             AppDestination.SOCIAL -> NetworkingScreen(
                 database = database,
-                onOpenAgendaSession = { sessionId ->
-                    pendingAgendaSessionId = sessionId
-                    selectedDestination = AppDestination.AGENDA.name
-                },
                 modifier = Modifier.fillMaxSize().padding(contentPadding)
             )
+            AppDestination.QUESTIONS -> QuestionsScreen(database = database, onAction = { action ->
+                when (action.type) {
+                    AssistantActionType.OPEN_AGENDA -> selectedDestination = AppDestination.AGENDA.name
+                    AssistantActionType.OPEN_AGENDA_SESSION -> { pendingAgendaSessionId = action.recordId; selectedDestination = AppDestination.AGENDA.name }
+                    AssistantActionType.OPEN_SPEAKER -> { pendingSpeakerId = action.recordId; openSpeakerDirectory = true; selectedDestination = AppDestination.AGENDA.name }
+                    AssistantActionType.OPEN_PARTNERS -> { openPartners = true; selectedDestination = AppDestination.HOME.name }
+                    AssistantActionType.OPEN_EXHIBITION -> { openExhibition = true; selectedDestination = AppDestination.HOME.name }
+                    AssistantActionType.OPEN_NETWORKING -> selectedDestination = AppDestination.SOCIAL.name
+                }
+            }, modifier = Modifier.fillMaxSize().padding(contentPadding))
             else -> FoundationPlaceholder(
                 destination = destination,
                 modifier = Modifier.fillMaxSize().padding(contentPadding)

@@ -1,6 +1,8 @@
 package com.cyberweekcompanion.app.feature.home
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -68,16 +70,15 @@ class HomeScreenTest {
     }
 
     @Test
-    fun homeLinksToSpeakerDirectoryWithoutAddingANavDestination() {
-        var opened = false
+    fun homeOmitsSpeakerSectionAndQuickWayCardAndKeepsFiveDestinations() {
         composeRule.setContent {
             CyberweekCompanionTheme {
-                HomeScreen(onNavigate = {}, onUnavailableAction = {}, onOpenSpeakers = { opened = true })
+                HomeScreen(onNavigate = {}, onUnavailableAction = {})
             }
         }
-        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Browse speakers"))
-        composeRule.onNodeWithText("Browse speakers").performClick()
-        assertEquals(true, opened)
+        composeRule.onAllNodesWithText("Browse speakers").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Speakers", useUnmergedTree = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText("A quick way around").assertCountEquals(0)
         assertEquals(listOf("Home", "Agenda", "Assistant", "Questions", "Social"), AppDestination.entries.map { it.label })
     }
 

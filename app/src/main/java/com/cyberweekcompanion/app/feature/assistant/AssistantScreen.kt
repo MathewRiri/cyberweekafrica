@@ -25,6 +25,7 @@ import com.cyberweekcompanion.app.data.local.ExhibitorEntity
 import com.cyberweekcompanion.app.data.model.toModel
 import com.cyberweekcompanion.app.ui.components.FilterChip
 import com.cyberweekcompanion.app.ui.components.PrimaryButton
+import com.cyberweekcompanion.app.feature.onboarding.ContextualGuidance
 import com.cyberweekcompanion.app.ui.theme.CyberWeekCorners
 import com.cyberweekcompanion.app.ui.theme.CyberWeekSpacing
 import kotlinx.coroutines.flow.collect
@@ -76,6 +77,7 @@ fun AssistantScreen(
             TextButton(onClick = { turns.clear(); question = ""; scope.launch { listState.animateScrollToItem(0) } }) { Text("New conversation") }
         }
         Text("Answers come from the published event information and app directories. This assistant is not generative AI and does not send your questions anywhere.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        ContextualGuidance("assistant", "Ask about published event details. Answers show their source; unavailable details are identified clearly.")
 
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),

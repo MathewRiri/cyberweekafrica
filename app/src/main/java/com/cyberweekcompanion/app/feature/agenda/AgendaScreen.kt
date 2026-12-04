@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -73,6 +74,7 @@ import com.cyberweekcompanion.app.data.model.cyberWeek2026Days
 import com.cyberweekcompanion.app.data.model.filterAgendaSessions
 import com.cyberweekcompanion.app.data.model.hasTimeOverlap
 import com.cyberweekcompanion.app.feature.speakers.SpeakerDirectoryScreen
+import com.cyberweekcompanion.app.feature.onboarding.ContextualGuidance
 import com.cyberweekcompanion.app.ui.components.SearchField
 import com.cyberweekcompanion.app.ui.theme.CyberWeekCorners
 import com.cyberweekcompanion.app.ui.theme.CyberWeekPalette
@@ -107,6 +109,7 @@ fun AgendaScreen(
     var filterType by rememberSaveable { mutableStateOf<SessionType?>(null) }
     var savedOnly by rememberSaveable { mutableStateOf(false) }
     var showFilters by rememberSaveable { mutableStateOf(false) }
+    var searchExpanded by rememberSaveable { mutableStateOf(false) }
     var selectedSession by remember { mutableStateOf<AgendaSession?>(null) }
     var showingSpeakers by rememberSaveable { mutableStateOf(false) }
     var selectedSpeakerProfileId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -186,16 +189,10 @@ fun AgendaScreen(
             item {
                 Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text("THE PROGRAMME", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    ContextualGuidance("agenda", "Use Filters to narrow the programme, search across sessions, or switch to My Agenda for saved sessions.")
                     Text("Agenda", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
                     Text("Four days of cybersecurity, digital trust and Africa’s digital future.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(PhosphorIcons.Regular.CalendarBlank, null, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.primary)
-                        Text("27–30 October 2026", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-                    }
-                    TextButton(onClick = { showingSpeakers = true }, modifier = Modifier.height(48.dp)) {
-                        Text("Browse speakers", style = MaterialTheme.typography.labelLarge)
-                    }
-                }
+}
             }
             item {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -228,15 +225,6 @@ fun AgendaScreen(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    SearchField(
-                        value = query,
-                        onValueChange = { query = it },
-                        placeholder = "Search the four-day programme",
-                        modifier = Modifier.testTag("agenda-search-field"),
-                        leadingIcon = PhosphorIcons.Regular.MagnifyingGlass,
-                        trailingIcon = if (query.isNotEmpty()) PhosphorIcons.Regular.X else null,
-                        onTrailingIconClick = { query = "" }
-                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedButton(onClick = { showFilters = true }, modifier = Modifier.height(44.dp).testTag("agenda-filter-button"), shape = RoundedCornerShape(CyberWeekCorners.medium.dp)) {
                             Icon(PhosphorIcons.Regular.FunnelSimple, null, Modifier.size(17.dp)); Spacer(Modifier.width(7.dp)); Text("Filters")
@@ -247,10 +235,12 @@ fun AgendaScreen(
                             leadingIcon = { Icon(PhosphorIcons.Regular.BookmarkSimple, null, Modifier.size(16.dp)) },
                             shape = CircleShape
                         )
-                        if (query.isNotBlank() || filterDay != null || allDays || filterPillar != null || filterType != null || savedOnly) {
-                            TextButton(onClick = { query = ""; filterDay = null; allDays = false; filterPillar = null; filterType = null; savedOnly = false }) { Text("Reset") }
-                        }
+                        androidx.compose.material3.IconButton(onClick = { searchExpanded = !searchExpanded }, modifier = Modifier.size(48.dp).testTag("agenda-search-toggle")) { Icon(if (searchExpanded) PhosphorIcons.Regular.X else PhosphorIcons.Regular.MagnifyingGlass, if (searchExpanded) "Close search" else "Search agenda") }
                     }
+                    if (query.isNotBlank() || filterDay != null || allDays || filterPillar != null || filterType != null || savedOnly) {
+                        TextButton(onClick = { query = ""; filterDay = null; allDays = false; filterPillar = null; filterType = null; savedOnly = false }, modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp)) { Text("Reset") }
+                    }
+                    if (searchExpanded) SearchField(value = query, onValueChange = { query = it }, placeholder = "Search the four-day programme", modifier = Modifier.testTag("agenda-search-field"), leadingIcon = PhosphorIcons.Regular.MagnifyingGlass, trailingIcon = if (query.isNotEmpty()) PhosphorIcons.Regular.X else null, onTrailingIconClick = { query = "" })
                 }
             }
             if (query.isNotBlank() && filterDay == null && !savedOnly) {

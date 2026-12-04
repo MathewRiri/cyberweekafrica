@@ -4,11 +4,11 @@
 
 ## Visual direction
 
-Use the warm-paper and forest-green palette, literary Inter typography, tonal card surfaces, restrained elevation, and Phosphor icons defined in `DESIGN_RULES.md`. Forest is the only decorative accent. Ochre and terracotta are reserved for warning and error states. Avoid pure white/black, gradients, decorative shadows, and card outlines.
+Use the warm-paper and near-black primary ink palette, literary Inter typography, tonal card surfaces, restrained elevation, and Phosphor icons. Ochre and terracotta remain reserved for warning and error states. In dark mode, the primary becomes warm light ink against dark surfaces to preserve contrast. Avoid gradients, decorative shadows, and card outlines.
 
 ## Color and theme
 
-`ui/theme/Color.kt` defines the paper canvas, alternate canvas, surface, three ink levels, forest accents, semantic colors, icon tints, nav ink, and low-opacity shadow colors. `Theme.kt` maps them to explicit light and dark Material 3 color schemes. `ThemeMode.SYSTEM` is the default; LIGHT and DARK are available through the theme API. Dark mode uses warm ink/paper equivalents with a lighter forest accent.
+`ui/theme/Color.kt` defines the paper canvas, alternate canvas, surface, three ink levels, near-black primary accents, semantic colors, icon tints, nav ink, and low-opacity shadow colors. `Theme.kt` maps them to explicit light and dark Material 3 color schemes. `ThemeMode.SYSTEM` is the default; LIGHT and DARK are available through the theme API. Dark mode uses warm ink/paper equivalents and a warm light primary for readable contrast.
 
 Composables should use `MaterialTheme.colorScheme` and `LocalCyberWeekStatusColors`. Do not hardcode color values in screen components.
 
@@ -26,7 +26,7 @@ Cards use the warm surface token on the paper canvas with the specified very low
 
 ## Iconography
 
-Home and content icons use Phosphor Duotone; utility icons use Phosphor Regular. Navigation icons are Duotone when selected and Regular when inactive. Content icons use 20 dp, utility icons 18 dp, and icon tiles are 40 dp rounded squares with forest tint. The app uses the Compose Phosphor icon package in `app/build.gradle.kts`.
+Home and content icons use Phosphor Duotone; utility icons use Phosphor Regular. Navigation icons are Duotone when selected and Regular when inactive. Content icons use 20 dp, utility icons 18 dp, and icon tiles are 40 dp rounded squares with primary-ink tint. The app uses the Compose Phosphor icon package in `app/build.gradle.kts`.
 
 ## Shared components
 
@@ -34,4 +34,4 @@ Home and content icons use Phosphor Duotone; utility icons use Phosphor Regular.
 
 ## Navigation
 
-`AppBottomNavigation` is a floating 60 dp forest-ink pill with icon-only 44 dp destinations, a tokenized translucent cream selected state, quieter cream inactive icons, regular/duotone variants, and a raised cream circular Assistant control. It retains exactly five app destinations: Home, Agenda, Assistant, Questions, and Social.
+`AppBottomNavigation` is a floating 60 dp near-black ink pill with icon-only 44 dp destinations, a tokenized translucent cream selected state, quieter cream inactive icons, regular/duotone variants, and a raised cream circular Assistant control. It retains exactly five app destinations: Home, Agenda, Assistant, Questions, and Social.

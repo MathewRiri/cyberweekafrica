@@ -8,13 +8,15 @@ colors:
   on-surface: "#1F2A24"
   on-surface-variant: "#5A6460"
   on-surface-muted: "#8A938E"
-  primary: "#1F4A3A"
-  primary-soft: "#2E6B54"
+  primary: "#171916"
+  primary-soft: "#343632"
   on-primary: "#F5F1EA"
+  primary-dark: "#E8E4DB"
+  on-primary-dark: "#171916"
   warning: "#C89B3C"
   error: "#B85A42"
-  nav-ink: "rgba(31, 42, 36, 0.94)"
-  illus-forest: "#1F4A3A"
+  nav-ink: "rgba(23, 25, 22, 0.94)"
+  illus-forest: "#171916"
   illus-cream: "#F5F1EA"
 typography:
   display-xl:
@@ -161,7 +163,7 @@ components:
 
 ## Overview
 
-**Considered. Earthy. Almanac-grade.** This is a calm, literary aesthetic — the visual register of a hand-bound notebook left open on a wooden desk. The palette is warm cream and forest green, with terracotta and ochre reserved as semantic warnings. Type does the heavy lifting: large tabular Inter numerals set the rhythm, and tracked-out micro-caps label every section like field notes.
+**Considered. Earthy. Almanac-grade.** This is a calm, literary aesthetic — the visual register of a hand-bound notebook left open on a wooden desk. For this app the shared primary ink is near-black over warm cream; dark mode uses warm light ink for contrast. Terracotta and ochre remain semantic warnings. Type does the heavy lifting: large tabular Inter numerals set the rhythm, and tracked-out micro-caps label every section like field notes.
 
 Surfaces are softly elevated cards on a paper-toned canvas. Nothing is loud — even the data visualization (rings, bars, sparklines) reads as understated graphite marks rather than dashboard chrome. The implicit promise is *thoughtful pacing* over urgency. Suitable for products where the user wants to feel composed, in control, and a little bit poetic about their own life.
 

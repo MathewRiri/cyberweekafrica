@@ -2,7 +2,7 @@
 
 ## Project shape
 
-The project remains a single Android application module using the existing `com.cyberweekcompanion.app` namespace and application ID. The app uses Kotlin, Jetpack Compose, Material 3, Kotlin DSL, and the existing Inter / warm-paper / forest-green design system. No backend, authentication, or remote event data layer is present.
+The project remains a single Android application module using the existing `com.cyberweekcompanion.app` namespace and application ID. The app uses Kotlin, Jetpack Compose, Material 3, Kotlin DSL, and the existing Inter / warm-paper / near-black ink design system. No backend, authentication, or remote event data layer is present.
 
 ```text
 app/src/main/
@@ -35,7 +35,7 @@ The original PDF and the user-supplied transcription and extraction note are ret
 
 `MainActivity` remains the launcher and keeps the existing five-item floating navigation: Home, Agenda, Assistant, Questions, and Social. Agenda renders `AgendaScreen`; Social opens `NetworkingScreen`. No sixth destination was added. My Agenda is a filter/view within Agenda and saved sessions are opened from session details.
 
-`MainActivity` evaluates first-launch state before rendering the app shell. `OnboardingRepository` stores onboarding, optional profile/notification education, and first-use guidance flags in app-private SharedPreferences; it does not add Room tables. A fresh installation sees the welcome and six short onboarding pages. Package first-install/update timestamps identify an existing installation upgrade and mark the introduction skipped instead of interrupting a returning user. Account can replay the introduction without resetting other data. Optional profile setup reuses the single Networking Room profile and existing editor.
+`MainActivity` evaluates first-launch state before rendering the app shell. `OnboardingRepository` stores onboarding, optional profile/notification education, and first-use guidance flags in app-private SharedPreferences; it does not add Room tables. A fresh installation sees the branded welcome; feature guidance appears inline on first visits and can be dismissed per feature. Package first-install/update timestamps identify an existing installation upgrade and mark the introduction skipped instead of interrupting a returning user. Account can replay the introduction without resetting other data. Optional profile setup reuses the single Networking Room profile and existing editor.
 
 The existing app shell is wrapped in a Material 3 `ModalNavigationDrawer`. Home's header contains one accessible menu button; the drawer is also swipe-openable from other screens while their existing headers remain unchanged. Menu selections reuse existing screen/destination state: Account/Settings, Notifications, speaker directory, partners, exhibition, Social/Networking, the local Assistant FAQ, and About. The live unread badge observes the existing notification repository. The drawer closes before destination changes and Material drawer Back handling closes it before leaving the current destination. The five bottom destinations remain Home, Agenda, Assistant, Questions and Social.
 
@@ -53,13 +53,13 @@ Saved selection is local to the device and persists across app restarts. The off
 
 ## Networking and local connections
 
-Social hosts profile editing, personal QR, scanner, confirmation, connection search/details, and the networking programme. Networking reuses the existing `my-agenda.db` Room database. Schema version 2 adds `networking_profile` and `networking_connections` using the explicit 1→2 migration; the saved Agenda table is untouched. Profile deletion and connection deletion operate locally.
+Social hosts profile editing, personal QR, scanner, confirmation, connection search/details, and a QR-first networking landing screen. Networking reuses the existing `my-agenda.db` Room database. Schema version 2 adds `networking_profile` and `networking_connections` using the explicit 1→2 migration; the saved Agenda table is untouched. Profile deletion and connection deletion operate locally.
 
 The v1 QR payload is a JSON object with exactly `type: "cyberweek-networking"`, integer `version: 1`, and a `profile` object. The profile may contain only `fullName`, `professionalTitle`, `organisation`, `interests`, `introduction`, `email`, and `website`. Only fields selected as public are serialized. Payload length, structure, version, keys, text types, required name, and any included URL are validated before accepting a scan. A stable SHA-256-derived ID prevents duplicate insertion. Scanner results always go through a review screen; arbitrary URLs are displayed as text and never launched.
 
 Camera permission is requested only after tapping Start camera. CameraX provides the preview and ZXing decodes QR frames; users can paste a payload when camera access is unavailable. QR images are shared through a private cache FileProvider URI. There is no identity verification, backend, account, or cross-device synchronization. Local data and shared QR contents stay under attendee control.
 
-Networking programme rows are filtered from `AgendaProgramSource` by the published title containing “network”. The screen links those existing session IDs back to Agenda, so programme data is not duplicated or embellished.
+The Social landing screen no longer embeds a Networking programme list. The central Agenda records and other Agenda functionality are unchanged.
 
 ## Exhibition directory and digital stamp prototype
 
@@ -85,14 +85,14 @@ Account data actions are separate and confirmed. Clearing notification history l
 - Some source rows are untimed or marked TBC; they are retained without inferred times.
 - The source contains a day-one gap, day-three overlap, and day-four ordering/overlap issue; source validation is in `AGENDA_SOURCE_VALIDATION.md`.
 - No venue/room values, separate session descriptions, verified biographies, standalone speaker portraits, or inferred per-session agenda pillars are added.
-- Questions remains unimplemented. No official exhibitor inventory or exhibition map is available in the supplied source.
+- Questions uses the existing local Assistant answer engine. No official exhibitor inventory or exhibition map is available in the supplied source.
 - Navigation remains the existing saveable destination selector rather than a back-stack navigation graph.
 
 Account profiles are local and are not verified or synced. There is no authentication or backend.
 
 ## Onboarding, guidance and About
 
-The first-run welcome uses the supplied CyberWeek Africa logo and verified event facts only. Onboarding state and dismissed Home guidance persist in `OnboardingRepository` SharedPreferences. Profile and reminder education remain optional; onboarding does not request camera or notification permissions. The scan screen remains responsible for camera permission, and the existing notification preference flow requests notification permission only after the user enables a feature. The About screen uses PackageInfo for the app version and the brochure's event dates, venue and theme. No unverified copyright, contact or policy URLs are shown.
+The first-run welcome uses the supplied CyberWeek Africa logo and verified event facts only. Onboarding state and dismissed per-feature contextual guidance persist in `OnboardingRepository` SharedPreferences. New installations must save a local Networking profile before entering the app shell; only the name is required. System Back is consumed and no skip/back control is shown during required setup. The flag is set when first-start timestamps identify a fresh install, not an upgrade. Existing stored profiles satisfy the gate; old onboarding preference values default the new flag to false, so upgrading attendees are not forced into setup. Optional profile/reminder education otherwise remains; onboarding does not request camera or notification permissions. The About screen uses PackageInfo for the app version and brochure-verified details.
 
 ## Partners and sponsors directory
 
@@ -111,3 +111,11 @@ Android may delay inexact alarms under Doze or background limits; exact-to-the-m
 Assistant is the existing third bottom destination; no new navigation item is added. `AssistantKnowledgeSource` adapts the existing `AgendaProgramSource`, `SpeakerDirectorySource`, `PartnerCatalogSource`, and Room-backed exhibitor rows. It does not keep duplicate agenda or speaker catalogues. Event overview facts and source pages 1-2/18/19 are represented as a small local facts entry because those are not separate app entities. `AssistantRepository` delegates question matching to `AssistantMatcher`, which normalizes phrases, recognizes supported topic/day/time intents, searches existing session titles and attributions, and resolves exact speaker/partner names. Responses include a confidence level, source label/page references, optional record action, and follow-up questions. Low-confidence questions receive an explicit no-verified-match response.
 
 Assistant chat turns live only in Compose memory and are cleared by New conversation or when leaving the destination; question text is not written to Room or SharedPreferences and is not sent over the network. Navigation actions reuse the existing Agenda session IDs, speaker directory/profile route, Partners & Sponsors flow, Exhibition Centre flow, and Social destination. This is a local FAQ/search assistant, not generative AI; it makes no remote calls and does not claim to send questions to event staff.
+
+## Phase 12 implementation update
+
+Questions is implemented as a browsable common-question list and custom local question field backed by the existing `AssistantKnowledgeSource`, `AssistantRepository`, and `AssistantMatcher`; it adds no second catalogue or answer engine. Source labels/page citations and supported in-app actions are retained. Unsupported questions are explicitly unavailable from current event materials. The five bottom destinations remain Home, Agenda, Assistant, Questions, Social. Contextual callouts on Agenda, Networking, Exhibition Centre and Assistant persist per-feature dismissals in the existing onboarding SharedPreferences JSON. The branded welcome is now the only onboarding intro page; optional profile and notification education remain. Replay changes introduction progress only. Home's speaker preview and tutorial card are removed. Agenda has a compact Filters/My Agenda/search toolbar, with expandable search, and no standalone date row or Browse speakers action. See `PHASE12_IMPLEMENTATION.md` and `PHASE12_VALIDATION.md`.
+
+## Phase 13 implementation update
+
+The Social landing screen builds its QR from the latest observed Room profile, through `NetworkingProfile.toModel()` and `NetworkingQrPayload.encode()`. Only the approved `publicFields` and required name enter the payload; share-image and clipboard actions use the same current encoded profile. QR ink uses the shared near-black primary token on a warm-paper background. My Connections shows the local profile name and count, searchable saved details ordered newest first, connection date, initials derived from the saved name, and the existing local remove operation. No Networking programme rows are read from Agenda, and Agenda records remain in the same v3 Room schema. Light primary uses near-black ink; dark primary uses warm light ink against the dark surfaces for contrast. No migration or backend was added. See Phase 13 implementation and validation documents.

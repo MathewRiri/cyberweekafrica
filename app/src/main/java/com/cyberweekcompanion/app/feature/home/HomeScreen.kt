@@ -41,13 +41,10 @@ import java.time.LocalTime
 fun HomeScreen(
     onNavigate: (AppDestination) -> Unit,
     onUnavailableAction: (String) -> Unit,
-    onOpenSpeakers: () -> Unit = {},
     onOpenExhibition: () -> Unit = { onUnavailableAction("Exhibition Centre") },
     partners: PartnerCatalog = PartnerCatalog.EMPTY,
     onOpenPartners: () -> Unit = { onUnavailableAction("Sponsors and Exhibitors") },
     onOpenMenu: () -> Unit = { onUnavailableAction("App menu") },
-    showFirstUseGuidance: Boolean = false,
-    onDismissFirstUseGuidance: () -> Unit = {},
     onOpenProgrammeSession: (String) -> Unit = { onNavigate(AppDestination.AGENDA) },
     modifier: Modifier = Modifier
 ) {
@@ -67,7 +64,6 @@ fun HomeScreen(
     ) {
         item(key = "top-bar") { HomeTopBar(onOpenMenu) }
         item(key = "welcome") { WelcomeSection() }
-        if (showFirstUseGuidance) item(key = "first-use-guidance") { FirstUseGuidance(onDismissFirstUseGuidance) }
         item(key = "hero") { HomeHeroCard(onExploreProgramme = { onNavigate(AppDestination.AGENDA) }) }
         item(key = "programme-heading") {
             SectionHeader(
@@ -79,14 +75,6 @@ fun HomeScreen(
         }
         item(key = "programme-preview") {
             ProgrammePreview(session = featuredProgramme, onOpenSession = onOpenProgrammeSession)
-        }
-        item(key = "speakers-heading") {
-            SectionHeader(
-                title = "Speakers",
-                subtitle = "Published 2026 speaker directory",
-                actionLabel = "Browse speakers",
-                onAction = onOpenSpeakers
-            )
         }
         item(key = "partners-heading") {
             SectionHeader(title = "Partners & Sponsors", subtitle = "Verified event organisations", actionLabel = "View all", onAction = onOpenPartners)
@@ -135,17 +123,6 @@ private fun HomeTopBar(onMenuClick: () -> Unit) {
             onClick = onMenuClick,
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
-    }
-}
-
-@Composable
-private fun FirstUseGuidance(onDismiss: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surface, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("A quick way around", style = MaterialTheme.typography.titleSmall)
-            Text("Use the five icons below for Home, Agenda, Assistant, Questions and Social. Open the menu above for Account, Notifications, speakers and other event features. Save a session in Agenda to find it later in My Agenda.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("Got it") }
-        }
     }
 }
 

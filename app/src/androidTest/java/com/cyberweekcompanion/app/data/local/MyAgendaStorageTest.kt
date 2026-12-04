@@ -45,6 +45,8 @@ class MyAgendaStorageTest {
         try {
             val db = Room.databaseBuilder(context, MyAgendaDatabase::class.java, databaseName).allowMainThreadQueries().build()
             val dao = db.networking()
+            val agendaRow = SavedAgendaSession("networking-preserve-agenda", 1, "2026-10-27", "10:00", "10:30", "Agenda stays")
+            db.savedSessions().insert(agendaRow)
             val profile = NetworkingProfileEntity(fullName = "Test Attendee", publicFields = "fullName,organisation")
             dao.saveProfile(profile)
             assertEquals(profile, dao.getProfile())
@@ -54,6 +56,8 @@ class MyAgendaStorageTest {
             assertEquals(listOf(connection), dao.observeConnections().first())
             dao.removeConnection(connection.connectionId)
             assertEquals(emptyList<ConnectionEntity>(), dao.observeConnections().first())
+            assertEquals(profile, dao.getProfile())
+            assertEquals(listOf(agendaRow), db.savedSessions().observeSaved().first())
             db.close()
         } finally {
             context.deleteDatabase(databaseName)

@@ -1,9 +1,12 @@
 package com.cyberweekcompanion.app.feature.agenda
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -31,10 +34,26 @@ class AgendaScreenTest {
     fun searchIncludesResultsOutsideTheSelectedDay() {
         composeRule.setContent { CyberweekCompanionTheme { AgendaScreen() } }
         composeRule.onNodeWithTag("agenda-day-tab-2").performClick()
+        composeRule.onNodeWithTag("agenda-search-toggle").performClick()
         composeRule.onNodeWithTag("agenda-search-field").performClick()
         composeRule.onNodeWithTag("agenda-search-field").performTextInput("Maro")
         composeRule.onNodeWithTag("agenda-session-list").performScrollToNode(hasTestTag("agenda-session-p7-28"))
         composeRule.onNodeWithTag("agenda-session-p7-28").assertIsDisplayed()
+    }
+
+    @Test
+    fun compactToolbarKeepsFiltersAndMyAgendaAndSearchCanCollapse() {
+        composeRule.setContent { CyberweekCompanionTheme { AgendaScreen() } }
+        composeRule.onNodeWithTag("agenda-filter-button").assertIsDisplayed()
+        composeRule.onNodeWithText("My Agenda").assertIsDisplayed()
+        composeRule.onNodeWithTag("agenda-search-toggle").performClick()
+        composeRule.onNodeWithTag("agenda-search-field").assertIsDisplayed()
+        composeRule.onNodeWithTag("agenda-search-toggle").performClick()
+        composeRule.onAllNodesWithTag("agenda-search-field").assertCountEquals(0)
+        composeRule.onNodeWithTag("agenda-filter-button").assertIsDisplayed()
+        composeRule.onNodeWithText("My Agenda").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Browse speakers").assertCountEquals(0)
+        composeRule.onAllNodesWithText("27–30 October 2026").assertCountEquals(0)
     }
 
     @Test

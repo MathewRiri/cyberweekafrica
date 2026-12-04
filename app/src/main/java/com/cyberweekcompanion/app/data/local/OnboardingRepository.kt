@@ -26,7 +26,8 @@ class OnboardingRepository(private val store: OnboardingStateStore) {
                 startupEvaluated = true,
                 onboardingCompleted = isExistingInstallUpgrade,
                 onboardingSkipped = isExistingInstallUpgrade,
-                profileIntroductionSkipped = isExistingInstallUpgrade
+                profileIntroductionSkipped = isExistingInstallUpgrade,
+                initialProfileRequired = !isExistingInstallUpgrade
             )
         }
     }
@@ -39,6 +40,7 @@ class OnboardingRepository(private val store: OnboardingStateStore) {
     @Synchronized fun skipProfileIntroduction() = update { it.copy(profileIntroductionSkipped = true) }
     @Synchronized fun markNotificationEducationShown() = update { it.copy(notificationEducationShown = true) }
     @Synchronized fun dismissFirstUseGuidance() = update { it.copy(firstUseGuidanceDismissed = true) }
+    @Synchronized fun dismissGuidance(feature: String) = update { it.copy(dismissedGuidance = it.dismissedGuidance + feature) }
 
     @Synchronized fun replayOnboarding() = update {
         it.copy(onboardingCompleted = false, onboardingSkipped = false)

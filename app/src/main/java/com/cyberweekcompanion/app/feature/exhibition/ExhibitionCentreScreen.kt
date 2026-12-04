@@ -20,6 +20,7 @@ import com.cyberweekcompanion.app.data.local.*
 import com.cyberweekcompanion.app.data.model.*
 import com.cyberweekcompanion.app.ui.components.*
 import com.cyberweekcompanion.app.ui.theme.CyberWeekSpacing
+import com.cyberweekcompanion.app.feature.onboarding.ContextualGuidance
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -109,6 +110,7 @@ private fun ExhibitionHomeScreen(
             Text("A closer look at the exhibition.", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
             Text("Explore the published exhibition information and keep a personal record of your stamp journey.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        ContextualGuidance("exhibition", "Exhibitor details are shown only when present in the supplied event materials. Stamp notes are personal and unverified.")
         Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp) {
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(PhosphorIcons.Duotone.Buildings, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))

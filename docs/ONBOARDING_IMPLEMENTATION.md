@@ -4,7 +4,7 @@
 
 `OnboardingRepository` stores a compact `OnboardingState` JSON value in app-private SharedPreferences (`onboarding_state_v1`). On first startup it compares package `firstInstallTime` and `lastUpdateTime`. A difference greater than one minute marks the install as an existing-app upgrade and records onboarding as skipped, so prior users are not forced into a new introduction. A fresh install enters onboarding. Completion and Skip persist independently; unfinished onboarding resumes after restart.
 
-The flow has a branded welcome screen followed by six short pages: Discover the Event, Explore the Agenda, Connect with Attendees, Explore the Exhibition, Your Event Assistant, and Find Everything Easily. It has forward/back controls, progress marks, a global Skip action, and system Back returns to the preceding page. The supplied logo is bundled at `app/src/main/res/drawable-nodpi/cyberweek_africa_logo.png` and appears in Welcome, About and the drawer.
+Phase 12 retains the branded welcome with Skip and Continue; Continue completes the introduction directly. The six feature explanation pages have been replaced with dismissible contextual help on the relevant feature screens. The supplied logo is bundled at `app/src/main/res/drawable-nodpi/cyberweek_africa_logo.png` and appears in Welcome, About and the drawer.
 
 After a completed (not skipped) introduction, users may optionally set up a local networking profile if one does not already exist. The existing Networking `ProfileEditor`, `NetworkingDao`, Room row, field visibility controls and QR workflow are reused. Skip is persisted. The profile remains optional and is not a verified identity. If a profile exists, the profile introduction is marked complete without showing a prompt.
 
@@ -24,7 +24,7 @@ No primary bottom destination is added or removed. The bottom bar remains Home, 
 
 ## First-use guidance and replay
 
-Home shows a compact, dismissible tip explaining the five bottom destinations, hamburger menu, session saving and My Agenda. Its dismissal is persisted in `OnboardingState`. Account & Profile includes “Replay the introduction”; replay changes only onboarding progress flags. It does not reset profile, connections, Agenda, notification history/settings, theme, stamp data or catalogues. The optional profile and notification education retain their own completion state, so replay does not automatically recreate a profile or reset notification preferences.
+Home no longer shows the first-use navigation tip. Agenda, Networking, Exhibition Centre and Assistant show concise contextual help whose dismissal is persisted by feature key in `OnboardingState`. Account & Profile includes “Replay the introduction”; replay changes only onboarding progress flags. It does not reset profile, connections, Agenda, notification history/settings, theme, stamp data or catalogues. The optional profile and notification education retain their own completion state, so replay does not automatically recreate a profile or reset notification preferences.
 
 ## About information
 

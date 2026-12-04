@@ -1,6 +1,7 @@
 package com.cyberweekcompanion.app.data.local
 
 import com.cyberweekcompanion.app.data.model.shouldOfferProfileIntroduction
+import com.cyberweekcompanion.app.data.model.shouldRequireInitialProfile
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -67,5 +68,29 @@ class OnboardingRepositoryTest {
         assertTrue(restored.profileIntroductionSkipped)
         assertTrue(restored.notificationEducationShown)
         assertTrue(restored.firstUseGuidanceDismissed)
+    }
+
+    @Test fun contextualGuidanceDismissalPersistsAcrossRepositoryRestart() {
+        val store = MemoryStore()
+        val repository = OnboardingRepository(store)
+        repository.dismissGuidance("agenda")
+        val restored = OnboardingRepository(store).state.value
+        assertTrue("agenda" in restored.dismissedGuidance)
+        assertFalse("networking" in restored.dismissedGuidance)
+    }
+
+    @Test fun firstInstallRequiresProfileEvenWhenWelcomeIsSkipped() {
+        val repository = OnboardingRepository(MemoryStore())
+        repository.evaluateFirstStartup(10_000, 10_000)
+        assertTrue(repository.state.value.shouldRequireInitialProfile(profileExists = false))
+        repository.skipOnboarding()
+        assertTrue(repository.state.value.shouldRequireInitialProfile(profileExists = false))
+        assertFalse(repository.state.value.shouldRequireInitialProfile(profileExists = true))
+    }
+
+    @Test fun existingInstallUpgradeDoesNotRequireProfileCreation() {
+        val repository = OnboardingRepository(MemoryStore())
+        repository.evaluateFirstStartup(firstInstallTime = 10_000, lastUpdateTime = 900_000)
+        assertFalse(repository.state.value.shouldRequireInitialProfile(profileExists = false))
     }
 }

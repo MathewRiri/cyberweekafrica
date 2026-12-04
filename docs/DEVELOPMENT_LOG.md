@@ -1,13 +1,13 @@
 # Development log
 
-## Task 02 — Design system and application foundation
+## Task 02 â€” Design system and application foundation
 
 Implemented on 3 December 2026, initially using the prior Manrope/purple system. The visual system was subsequently updated to the supplied design rules below.
 
 ### Delivered
 
 - Added a CyberWeek purple/lavender token palette, semantic status colors, spacing and corner scales, explicit light/dark Material 3 color schemes, and a system-default theme mode.
-- Bundled the Manrope variable font and SIL Open Font License; mapped the 200–800 weights and all Material 3 typography roles to Manrope.
+- Bundled the Manrope variable font and SIL Open Font License; mapped the 200â€“800 weights and all Material 3 typography roles to Manrope.
 - Added reusable button, icon button, event card, section header, filter chip, search field, empty, loading, and error components.
 - Added the five-item bottom navigation foundation with Home, Agenda, raised Assistant, Questions, and Social. Destination selection persists through activity recreation. The shell displays generic placeholders only; it does not implement feature screens or event content.
 - Added the Compose Material extended icons dependency without changing Gradle, Kotlin, SDK, or Compose BOM versions.
@@ -26,7 +26,7 @@ Implemented on 3 December 2026, initially using the prior Manrope/purple system.
 - The bottom bar is a selection shell rather than a navigation graph. Screens, back stack, deep links, preferences UI, event data, and feature behavior are outside this task.
 - Device-level visual checks across screen sizes and system theme settings require an emulator or physical device; build verification alone does not confirm rendered appearance.
 
-## Task 04 — Home screen
+## Task 04 â€” Home screen
 
 Implemented on 3 December 2026.
 
@@ -78,7 +78,7 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 - `./gradlew.bat assembleDebug connectedDebugAndroidTest` succeeded on the API 37 medium-phone emulator. Tests cover unpublished states, Agenda navigation, all quick-access actions, notifications, and the five bottom destinations.
 - Inspected light/dark emulator screenshots and layouts at simulated 360 dp and 450 dp widths. `git diff --check` passed. No commits or pushes were made.
 
-## Phase 3 — Agenda, programme data, and My Agenda
+## Phase 3 â€” Agenda, programme data, and My Agenda
 
 ### Implemented
 
@@ -102,7 +102,7 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 - The source transcription's own note flags incomplete descriptions and uncertain speaker-directory captions. Schedule attributions are displayed as printed; no individual speaker profiles or guessed per-session pillar mappings are generated.
 - Day-one's apparent gap, day-two's ten-minute gap, day-three's overlap, and day-four's out-of-order and overlapping rows are recorded in the validation report. A corrected programme requires confirmation from the event organizer.
 
-## Phase 4 — Speaker directory and Home featured programme
+## Phase 4 â€” Speaker directory and Home featured programme
 
 ### Implemented
 
@@ -206,7 +206,7 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 - The connected instrumentation task was attempted because a device was listed. Gradle compiled Android test sources, but Android Test Runner did not execute tests: it could not install `app-debug.apk` over the existing package (`INSTALL_FAILED_ALREADY_EXISTS`) and reported an unknown test-package uninstall. No app data was uninstalled. Device UI behavior remains unverified.
 - `git diff --check` passed. No commit or push was made.
 
-## Phase 10 — Account, profile & personalisation
+## Phase 10 â€” Account, profile & personalisation
 
 ### Implemented
 
@@ -223,13 +223,13 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 - `./gradlew.bat testDebugUnitTest assembleDebug` passed: 40 JVM tests, with debug APK assembly successful. `git diff --check` passed.
 - Device/emulator availability and UI verification are recorded in `ACCOUNT_PROFILE_VALIDATION.md`.
 
-## Phase 11 — Onboarding, first launch, global menu & app guidance
+## Phase 11 â€” Onboarding, first launch, global menu & app guidance
 
 ### Implemented
 
-- Added a first-run welcome using the supplied CyberWeek Africa logo and six concise onboarding pages covering the event, Agenda/My Agenda, networking/QR privacy, exhibition prototype, local Assistant and navigation. Users can move forward/back, skip, or finish without creating an account.
+- Added a first-run welcome using the supplied CyberWeek Africa logo. Phase 12 removes the six feature pages while preserving Skip/Continue and the optional profile/notification education flows.
 - Added optional local profile introduction using the existing Networking editor and Room profile, plus optional reminder education that links to existing notification settings. Onboarding does not request notification or camera permission; those prompts remain tied to feature actions.
-- Persisted onboarding completion/skip, profile introduction outcome, notification education, and Home guidance dismissal in SharedPreferences. Existing installations bypass onboarding using install/update timestamps. Account can replay the introduction without clearing any user data.
+- Persisted onboarding completion/skip, profile introduction outcome, notification education, and feature-specific guidance dismissal in SharedPreferences. Existing installations bypass onboarding using install/update timestamps. Account can replay the introduction without clearing any user data.
 - Wrapped the app shell in a Material 3 modal drawer with Account, Explore the Event and App sections. The Home bell/profile controls were replaced with one accessible hamburger. Drawer routes reuse existing destinations/screens, including the existing speaker, partner, exhibition, Social/Networking, local Assistant FAQ and Account settings. The badge observes the current notification repository state.
 - Added About with the app version and brochure-verified dates, KICC venue and theme. No unprovided copyright owner, policy link, terms or contact detail is invented. The supplied logo is bundled as `drawable-nodpi`.
 - Preserved exactly five bottom destinations and made no database or dependency changes. Added onboarding and validation documentation.
@@ -238,3 +238,23 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 
 - Unit tests cover startup/upgrade/skip/replay states, optional profile and permission education, drawer menu structure and notification badge behavior. The required test/build command passed with 46 JVM tests.
 - `./gradlew.bat compileDebugAndroidTestKotlin` passed, compiling updated Home header, drawer selection/system-Back, onboarding and About Compose tests. `adb devices` listed no connected device or emulator, so instrumentation did not run. `git diff --check` passed.
+
+## Phase 12 — Contextual guidance, Home and Agenda refinements, Questions
+
+- Replaced the six feature explanation pages with the existing branded welcome followed by the preserved optional profile and notification education flows.
+- Added per-feature dismissal persistence in onboarding SharedPreferences and inline contextual callouts on Agenda, Networking, Exhibition Centre and Assistant.
+- Removed Home's speaker preview and “A quick way around” card and its associated logic.
+- Updated Agenda with a search toggle/inline field beside Filters and My Agenda; removed the standalone date and Browse speakers action.
+- Implemented Questions on top of the existing local Assistant knowledge adapter, matcher, repository, source attribution and actions. Unsupported questions are explicitly unavailable from current event content.
+- Kept the five bottom destinations and made no Room schema or permission changes. Added focused dismissal persistence coverage and updated fallback coverage.
+- Validation outcomes are recorded in `PHASE12_VALIDATION.md`.
+
+## Phase 13 — Networking profile & visual refinements
+
+- Added a persisted fresh-install-only profile requirement using the existing onboarding SharedPreferences state and Room `networking_profile` row. Continue and Skip from the welcome both lead to required setup if no profile exists; the editor has no Back/Skip route while required. Existing-user upgrades remain bypassed, and existing profiles satisfy the check.
+- Reused `ProfileEditor`, `NetworkingProfile`, the existing profile DAO and `publicFields`. Name remains the only required profile value. Setup explains local storage and that profile details are not verified. No Room migration or data reset was added.
+- Refreshed Social to feature the latest saved consent-filtered QR on its landing screen, with scan instructions, share-image, copy-profile, edit, QR details and scan actions. QR ink uses the shared near-black primary token.
+- Removed the Social “Networking in the programme” Agenda list. Agenda records and other Agenda behavior remain unchanged.
+- Refreshed My Connections with the local profile name/count, search, newest-first ordering, saved name/title/organisation/date, initials, existing details and removal behavior, and a local-only empty state.
+- Changed shared primary ink to near-black for light mode and warm light ink for dark-mode contrast, retaining paper surfaces and warning/error colors. Updated design documentation and added Phase 13 implementation/validation docs.
+- Validation results and device availability are recorded in `PHASE13_VALIDATION.md`.

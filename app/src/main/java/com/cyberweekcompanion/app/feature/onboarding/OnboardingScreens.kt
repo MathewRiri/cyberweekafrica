@@ -27,20 +27,8 @@ import com.cyberweekcompanion.app.R
 import com.cyberweekcompanion.app.ui.components.PrimaryButton
 import com.cyberweekcompanion.app.ui.components.SecondaryButton
 
-private data class OnboardingPage(val title: String, val body: String, val note: String)
-
-private val pages = listOf(
-    OnboardingPage("Discover the event", "Find event information, the published programme, speakers, partners and exhibition details in one companion app.", "Event details are shown from the materials currently available."),
-    OnboardingPage("Explore the Agenda", "Browse the four-day programme, open session details, save sessions and return to your choices in My Agenda.", "Saved sessions stay on this device."),
-    OnboardingPage("Connect with attendees", "Create a local networking profile and share it through your personal QR when you choose. Review a scanned profile before saving it.", "Only fields you approve are included in your QR. A local profile is not a verified identity."),
-    OnboardingPage("Explore the Exhibition", "Open the Exhibition Centre to review available information and the local stamp collection prototype.", "The prototype does not verify attendance or prize eligibility; official collection rules are not available in the current materials."),
-    OnboardingPage("Your Event Assistant", "Ask about the programme, speakers, partners, exhibition or other information in the event materials.", "Answers come from local event content. Unknown details are identified instead of guessed."),
-    OnboardingPage("Find everything easily", "Five destinations stay in the bottom bar: Home, Agenda, Assistant, Questions and Social. Tap the menu on Home for your profile, notifications, speakers, partners, exhibition, networking and app settings.", "Open the hamburger menu any time you need those additional features.")
-)
-
 @Composable
 fun OnboardingScreen(step: Int, onStep: (Int) -> Unit, onSkip: () -> Unit, onFinish: () -> Unit, modifier: Modifier = Modifier) {
-    BackHandler(enabled = step > 0) { onStep(step - 1) }
     Column(modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 12.dp), verticalArrangement = Arrangement.SpaceBetween) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text("CYBERWEEK AFRICA", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
@@ -58,30 +46,7 @@ fun OnboardingScreen(step: Int, onStep: (Int) -> Unit, onSkip: () -> Unit, onFin
                 Spacer(Modifier.height(8.dp))
                 Text("No account is required to continue.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
             }
-            PrimaryButton("Continue", { onStep(1) }, modifier = Modifier.fillMaxWidth())
-        } else {
-            val page = pages[step - 1]
-            Column(Modifier.weight(1f).fillMaxWidth().padding(vertical = 30.dp), verticalArrangement = Arrangement.Center) {
-                Text("${step} OF ${pages.size}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.height(20.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    pages.indices.forEach { index ->
-                        Surface(Modifier.size(if (index == step - 1) 24.dp else 8.dp, 8.dp), shape = CircleShape, color = if (index < step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)) {}
-                    }
-                }
-                Spacer(Modifier.height(30.dp))
-                Text(page.title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
-                Spacer(Modifier.height(16.dp))
-                Text(page.body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-                Spacer(Modifier.height(20.dp))
-                Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
-                    Text(page.note, Modifier.padding(20.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (step > 1) SecondaryButton("Back", { onStep(step - 1) }, modifier = Modifier.weight(1f))
-                PrimaryButton(if (step == pages.size) "Finish" else "Continue", { if (step == pages.size) onFinish() else onStep(step + 1) }, modifier = Modifier.weight(1f))
-            }
+            PrimaryButton("Continue", onFinish, modifier = Modifier.fillMaxWidth())
         }
     }
 }

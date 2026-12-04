@@ -88,13 +88,14 @@ class AssistantMatcherTest {
         assertEquals("Exhibition information", exhibition.sourceLabel)
         val tickets = repository.answer("How much is a ticket?")
         assertEquals(AssistantConfidence.LOW, tickets.confidence)
-        assertTrue(tickets.answer.contains("couldn't find verified information"))
+        assertTrue(tickets.answer.contains("unavailable from the event materials"))
     }
 
     @Test fun unresolvedQuestionUsesLowConfidenceFallback() {
         val response = repository.answer("Will there be free parking and lunch options?")
         assertEquals(AssistantConfidence.LOW, response.confidence)
         assertEquals("No verified match", response.sourceLabel)
+        assertTrue(response.answer.contains("unavailable from the event materials"))
     }
 
     @Test fun fridayConflictingSourceTimesAreFlaggedInsteadOfResolved() {

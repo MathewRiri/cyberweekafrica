@@ -26,3 +26,5 @@ No Room entities, version, or migrations changed. Profile and connections remain
 ## Verification and limits
 
 Focused JVM tests cover theme preference reload/fallback, profile model round-trip through the shared Networking storage model, latest saved profile values in QR encoding, exclusion of private QR fields, independent notification-history clearing, and the confirmation gate for each destructive local-data action. Full test/build/device results are recorded in `ACCOUNT_PROFILE_VALIDATION.md` and the development log.
+
+Phase 13 adds a persisted fresh-install-only requirement to save this same profile before entering the main app. It does not affect existing installations or require a migration. See `PHASE13_IMPLEMENTATION.md` for the gate, QR-first Social layout, connection refresh, and local-only behavior.

@@ -19,6 +19,15 @@ class NetworkingQrPayloadTest {
         assertEquals("", NetworkingQrPayload.decode(encoded).email)
     }
 
+    @Test fun qrGenerationUsesTheLatestEditedProfileAndItsPublicFieldSelection() {
+        val saved = NetworkingProfile("Amina Njeri", organisation = "Old organisation", email = "private@example.org", publicFields = setOf("fullName", "organisation"))
+        val latestSaved = saved.copy(fullName = "Amina Wanjiku", organisation = "New organisation")
+        val decoded = NetworkingQrPayload.decode(NetworkingQrPayload.encode(latestSaved))
+        assertEquals("Amina Wanjiku", decoded.fullName)
+        assertEquals("New organisation", decoded.organisation)
+        assertEquals("", decoded.email)
+    }
+
     @Test fun rejectsMalformedUnsupportedAndUnknownFields() {
         listOf("not json", "{\"type\":\"other\",\"version\":1,\"profile\":{\"fullName\":\"A\"}}",
             "{\"type\":\"cyberweek-networking\",\"version\":99,\"profile\":{\"fullName\":\"A\"}}",

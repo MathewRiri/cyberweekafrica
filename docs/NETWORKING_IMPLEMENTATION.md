@@ -44,3 +44,7 @@ A future service would need an explicit opt-in synchronization design, transport
 ## Verification notes
 
 Payload encoding/decoding and malformed/unsupported payload checks have JVM unit tests. Room profile/connection persistence and duplicate handling have an instrumentation test, but it could not be executed in the available environment because Gradle reported no connected devices. Camera permission UI and camera operation, as well as rendered light/dark and screen-size checks, remain unverified on a device; see the Phase 5 development log.
+
+## Phase 13 update
+
+Fresh installs now require this existing local profile before the main app shell; only Name is required. The required editor cannot be skipped or backed out of. Install/update timestamp evaluation leaves the gate off for existing upgrades, and an existing Room profile satisfies it. Deleting the profile on a fresh-install lineage returns the user to required setup; elsewhere the Networking QR view provides a create-profile path. Social displays the latest consent-filtered personal QR and provides share image, copy profile, edit, QR details and scan actions. The Networking programme list was removed while central Agenda records remain unchanged. My Connections displays the local profile name/count, filters and orders newest first, shows saved payload fields, retains detail/removal actions, and derives initials from the saved name. Room remains version 3 with no migration.

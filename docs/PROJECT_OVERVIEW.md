@@ -38,7 +38,7 @@ The floating icon-only navigation retains exactly five destinations: Home, Agend
 
 ## Design foundation
 
-The app follows the supplied warm-paper and forest-green rules in `docs/DESIGN_RULES.md`. It uses Inter with tabular/lining numerals, Phosphor icons, 20 dp card corners, tonal surfaces, and system-default light/dark themes. Inter is bundled at `app/src/main/res/font/inter.ttf`; its SIL Open Font License is in `docs/INTER_FONT_LICENSE.txt`.
+The app follows the Quiet Almanac warm-paper design rules with near-black primary ink in light mode and warm light primary ink in dark mode. It uses Inter with tabular/lining numerals, Phosphor icons, 20 dp card corners, tonal surfaces, and system-default light/dark themes. Inter is bundled at `app/src/main/res/font/inter.ttf`; its SIL Open Font License is in `docs/INTER_FONT_LICENSE.txt`.
 
 Reusable presentation components are in `ui/components/DesignComponents.kt`. Home-specific pieces are in `ui/feature/home/`. The launcher artwork is generated template art; no official CyberWeek Africa logo asset was present.
 

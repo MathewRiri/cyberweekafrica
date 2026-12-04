@@ -265,7 +265,7 @@ class AssistantMatcher(private val knowledge: AssistantKnowledge) {
     private fun isGeneralArrangementQuery(q: String) = listOf("inclusive", "inclusion", "safety", "conduct", "code of conduct", "arrangement").any(q::contains)
 
     private fun sourceUnavailable(source: String) = AssistantResponse("I couldn't load the $source data currently available on this device. Please try browsing that section directly.", AssistantConfidence.LOW, source)
-    private fun fallback() = AssistantResponse("I couldn't find verified information about that in the event materials currently available. You can check the Agenda or contact the event organisers for confirmation.", AssistantConfidence.LOW, "No verified match", action = AssistantAction(AssistantActionType.OPEN_AGENDA, label = "Open Agenda"), suggestions = listOf("When and where is CyberWeek Africa?", "What sessions are scheduled?", "Which partners are listed?"))
+    private fun fallback() = AssistantResponse("This question is unavailable from the event materials currently on this device. Check the relevant event section for published information; no answer is available here.", AssistantConfidence.LOW, "No verified match", action = AssistantAction(AssistantActionType.OPEN_AGENDA, label = "Open Agenda"), suggestions = listOf("When and where is CyberWeek Africa?", "What sessions are scheduled?", "Which partners are listed?"))
 
     private fun usefulTokens(text: String): Set<String> = normalize(text).split(' ').filter { it.length > 1 && it !in STOP_WORDS }.toSet()
     private fun normalize(text: String) = Normalizer.normalize(text.lowercase(Locale.ROOT), Normalizer.Form.NFD)
