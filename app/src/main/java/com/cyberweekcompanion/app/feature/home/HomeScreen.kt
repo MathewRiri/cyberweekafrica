@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Badge
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -22,8 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Regular
-import com.adamglin.phosphoricons.regular.Bell
-import com.adamglin.phosphoricons.regular.UserCircle
+import com.adamglin.phosphoricons.regular.List
 import com.cyberweekcompanion.app.feature.home.components.AnnouncementsSection
 import com.cyberweekcompanion.app.feature.home.components.HomeHeroCard
 import com.cyberweekcompanion.app.feature.home.components.PartnersPreview
@@ -46,9 +45,9 @@ fun HomeScreen(
     onOpenExhibition: () -> Unit = { onUnavailableAction("Exhibition Centre") },
     partners: PartnerCatalog = PartnerCatalog.EMPTY,
     onOpenPartners: () -> Unit = { onUnavailableAction("Sponsors and Exhibitors") },
-    notificationUnreadCount: Int = 0,
-    onOpenNotifications: () -> Unit = { onUnavailableAction("Notifications") },
-    onOpenAccount: () -> Unit = { onUnavailableAction("Account") },
+    onOpenMenu: () -> Unit = { onUnavailableAction("App menu") },
+    showFirstUseGuidance: Boolean = false,
+    onDismissFirstUseGuidance: () -> Unit = {},
     onOpenProgrammeSession: (String) -> Unit = { onNavigate(AppDestination.AGENDA) },
     modifier: Modifier = Modifier
 ) {
@@ -66,8 +65,9 @@ fun HomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(CyberWeekSpacing.sectionGap.dp)
     ) {
-        item(key = "top-bar") { HomeTopBar(notificationUnreadCount, onOpenNotifications, onOpenAccount) }
+        item(key = "top-bar") { HomeTopBar(onOpenMenu) }
         item(key = "welcome") { WelcomeSection() }
+        if (showFirstUseGuidance) item(key = "first-use-guidance") { FirstUseGuidance(onDismissFirstUseGuidance) }
         item(key = "hero") { HomeHeroCard(onExploreProgramme = { onNavigate(AppDestination.AGENDA) }) }
         item(key = "programme-heading") {
             SectionHeader(
@@ -111,7 +111,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeTopBar(notificationUnreadCount: Int, onNotificationsClick: () -> Unit, onAccountClick: () -> Unit) {
+private fun HomeTopBar(onMenuClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -129,21 +129,22 @@ private fun HomeTopBar(notificationUnreadCount: Int, onNotificationsClick: () ->
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            BadgedBox(badge = { if (notificationUnreadCount > 0) Badge { Text(if (notificationUnreadCount > 99) "99+" else notificationUnreadCount.toString()) } }) {
-                IconButton(
-                    imageVector = PhosphorIcons.Regular.Bell,
-                    contentDescription = if (notificationUnreadCount > 0) "Notifications, $notificationUnreadCount unread" else "Notifications",
-                    onClick = onNotificationsClick,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            IconButton(
-                imageVector = PhosphorIcons.Regular.UserCircle,
-                contentDescription = "Account and preferences",
-                onClick = onAccountClick,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        IconButton(
+            imageVector = PhosphorIcons.Regular.List,
+            contentDescription = "Open app menu",
+            onClick = onMenuClick,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun FirstUseGuidance(onDismiss: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surface, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("A quick way around", style = MaterialTheme.typography.titleSmall)
+            Text("Use the five icons below for Home, Agenda, Assistant, Questions and Social. Open the menu above for Account, Notifications, speakers and other event features. Save a session in Agenda to find it later in My Agenda.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("Got it") }
         }
     }
 }

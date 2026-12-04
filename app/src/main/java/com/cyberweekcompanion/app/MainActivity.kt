@@ -24,6 +24,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -43,12 +44,22 @@ import com.cyberweekcompanion.app.data.local.PartnerCatalogSource
 import com.cyberweekcompanion.app.data.local.NotificationRepository
 import com.cyberweekcompanion.app.data.local.LocalReminderScheduler
 import com.cyberweekcompanion.app.data.local.ThemePreferenceRepository
+import com.cyberweekcompanion.app.data.local.OnboardingRepository
 import com.cyberweekcompanion.app.feature.account.AccountScreen
 import com.cyberweekcompanion.app.feature.notifications.NotificationsScreen
 import com.cyberweekcompanion.app.feature.assistant.AssistantScreen
 import com.cyberweekcompanion.app.feature.assistant.AssistantAction
 import com.cyberweekcompanion.app.feature.assistant.AssistantActionType
 import com.cyberweekcompanion.app.feature.partners.PartnersSponsorsFlow
+import com.cyberweekcompanion.app.feature.navigation.DrawerDestination
+import com.cyberweekcompanion.app.feature.navigation.GlobalNavigationDrawer
+import com.cyberweekcompanion.app.feature.onboarding.AboutCyberWeekScreen
+import com.cyberweekcompanion.app.feature.onboarding.NotificationEducationScreen
+import com.cyberweekcompanion.app.feature.onboarding.OnboardingScreen
+import com.cyberweekcompanion.app.feature.onboarding.ProfileIntroductionScreen
+import com.cyberweekcompanion.app.feature.networking.ProfileEditor
+import com.cyberweekcompanion.app.data.model.toEntity
+import com.cyberweekcompanion.app.data.model.shouldOfferProfileIntroduction
 import com.cyberweekcompanion.app.ui.navigation.AppBottomNavigation
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
 import com.cyberweekcompanion.app.ui.theme.CyberweekCompanionTheme
@@ -74,9 +85,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             val context = LocalContext.current
             val themePreferences = remember(context) { ThemePreferenceRepository.get(context) }
+            val onboardingRepository = remember(context) { OnboardingRepository.get(context) }
             val themeMode by themePreferences.mode.collectAsState()
             CyberweekCompanionTheme(themeMode) {
-                CyberWeekAppFoundation(themePreferences, notificationSessionId.value, notificationTapToken.intValue)
+                CyberWeekAppFoundation(themePreferences, onboardingRepository, notificationSessionId.value, notificationTapToken.intValue)
             }
         }
     }
@@ -90,12 +102,73 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, initialNotificationSessionId: String? = null, notificationTapToken: Int = 0) {
+private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, onboardingRepository: OnboardingRepository, initialNotificationSessionId: String? = null, notificationTapToken: Int = 0) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val database = remember(context) { MyAgendaDatabase.get(context) }
     val partnerCatalog = remember(context) { PartnerCatalogSource.load(context) }
     val notificationRepository = remember(context) { NotificationRepository.get(context) }
     val notificationState by notificationRepository.state.collectAsState()
+    val onboardingState by onboardingRepository.state.collectAsState()
+    val attendeeProfile by database.networking().observeProfile().collectAsState(initial = null)
+    var onboardingStep by rememberSaveable { mutableIntStateOf(0) }
+    var editProfileIntroduction by rememberSaveable { mutableStateOf(false) }
+    var openNotificationSettingsFromEducation by rememberSaveable { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
+
+    val installInfo = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0) }
+    LaunchedEffect(onboardingRepository, installInfo.firstInstallTime, installInfo.lastUpdateTime) {
+        onboardingRepository.evaluateFirstStartup(installInfo.firstInstallTime, installInfo.lastUpdateTime)
+    }
+    LaunchedEffect(onboardingState.shouldShowOnboarding) {
+        if (onboardingState.shouldShowOnboarding) onboardingStep = 0
+    }
+    LaunchedEffect(attendeeProfile, onboardingState.shouldShowProfileIntroduction) {
+        if (attendeeProfile != null && onboardingState.shouldShowProfileIntroduction) onboardingRepository.completeProfileIntroduction()
+    }
+
+    if (!onboardingState.startupEvaluated) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
+        return
+    }
+    if (onboardingState.shouldShowOnboarding) {
+        OnboardingScreen(
+            step = onboardingStep,
+            onStep = { onboardingStep = it },
+            onSkip = onboardingRepository::skipOnboarding,
+            onFinish = onboardingRepository::completeOnboarding,
+            modifier = Modifier.fillMaxSize()
+        )
+        return
+    }
+    if (onboardingState.shouldOfferProfileIntroduction(profileExists = attendeeProfile != null)) {
+        if (editProfileIntroduction) {
+            ProfileEditor(
+                existing = null,
+                onBack = { editProfileIntroduction = false },
+                onSave = { profile -> coroutineScope.launch { database.networking().saveProfile(profile.toEntity()); onboardingRepository.completeProfileIntroduction() } },
+                onDelete = {},
+                modifier = Modifier.fillMaxSize(),
+                backLabel = "Introduction",
+                allowDelete = false
+            )
+        } else {
+            ProfileIntroductionScreen(
+                onCreate = { editProfileIntroduction = true },
+                onSkip = onboardingRepository::skipProfileIntroduction,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        return
+    }
+    if (onboardingState.shouldShowNotificationEducation) {
+        NotificationEducationScreen(
+            onReviewSettings = { onboardingRepository.markNotificationEducationShown(); openNotificationSettingsFromEducation = true },
+            onSkip = onboardingRepository::markNotificationEducationShown,
+            modifier = Modifier.fillMaxSize()
+        )
+        return
+    }
+
     var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME.name) }
     var pendingAgendaSessionId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingSpeakerId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -104,9 +177,18 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
     var openPartners by rememberSaveable { mutableStateOf(false) }
     var openNotifications by rememberSaveable { mutableStateOf(false) }
     var openAccount by rememberSaveable { mutableStateOf(false) }
+    var openAccountSettings by rememberSaveable { mutableStateOf(false) }
+    var openAbout by rememberSaveable { mutableStateOf(false) }
+    var showFirstUseGuidance by rememberSaveable { mutableStateOf(!onboardingState.firstUseGuidanceDismissed) }
+    var notificationEntryConsumed by rememberSaveable { mutableStateOf(false) }
     val destination = AppDestination.valueOf(selectedDestination)
     val snackbarHostState = remember { SnackbarHostState() }
-    val coroutineScope = rememberCoroutineScope()
+
+    if (openNotificationSettingsFromEducation && !notificationEntryConsumed) {
+        openNotifications = true
+        openNotificationSettingsFromEducation = false
+        notificationEntryConsumed = true
+    }
 
     LaunchedEffect(database, context) { LocalReminderScheduler.reconcile(context) }
     LaunchedEffect(initialNotificationSessionId, notificationTapToken) {
@@ -117,24 +199,56 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
         }
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = {
-            AppBottomNavigation(
-                selectedDestination = destination,
-                onDestinationSelected = { selectedDestination = it.name; openExhibition = false; openPartners = false; openNotifications = false; openAccount = false }
-            )
+    GlobalNavigationDrawer(
+        unreadCount = notificationState.unreadCount,
+        onDestinationSelected = { menuDestination ->
+            openExhibition = false
+            openPartners = false
+            openNotifications = false
+            openAccount = false
+            openAccountSettings = false
+            openAbout = false
+            openSpeakerDirectory = false
+            pendingAgendaSessionId = null
+            pendingSpeakerId = null
+            when (menuDestination) {
+                DrawerDestination.ACCOUNT -> { selectedDestination = AppDestination.HOME.name; openAccount = true }
+                DrawerDestination.NOTIFICATIONS -> { selectedDestination = AppDestination.HOME.name; openNotifications = true }
+                DrawerDestination.SPEAKERS -> { openSpeakerDirectory = true; selectedDestination = AppDestination.AGENDA.name }
+                DrawerDestination.PARTNERS -> { selectedDestination = AppDestination.HOME.name; openPartners = true }
+                DrawerDestination.EXHIBITION -> { selectedDestination = AppDestination.HOME.name; openExhibition = true }
+                DrawerDestination.NETWORKING -> selectedDestination = AppDestination.SOCIAL.name
+                DrawerDestination.FAQ -> selectedDestination = AppDestination.ASSISTANT.name
+                DrawerDestination.APP_SETTINGS -> { selectedDestination = AppDestination.HOME.name; openAccount = true; openAccountSettings = true }
+                DrawerDestination.ABOUT -> { selectedDestination = AppDestination.HOME.name; openAbout = true }
+            }
         }
-    ) { contentPadding ->
-        if (openAccount && destination == AppDestination.HOME) {
+    ) { openDrawer ->
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = MaterialTheme.colorScheme.background,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            bottomBar = {
+                AppBottomNavigation(
+                    selectedDestination = destination,
+                    onDestinationSelected = {
+                        selectedDestination = it.name
+                        openExhibition = false; openPartners = false; openNotifications = false; openAccount = false; openAccountSettings = false; openAbout = false
+                    }
+                )
+            }
+        ) { contentPadding ->
+        if (openAbout && destination == AppDestination.HOME) {
+            AboutCyberWeekScreen(installInfo.versionName ?: "Unavailable", onBack = { openAbout = false }, modifier = Modifier.fillMaxSize().padding(contentPadding))
+        } else if (openAccount && destination == AppDestination.HOME) {
             AccountScreen(
                 database = database,
                 themePreferences = themePreferences,
                 notificationRepository = notificationRepository,
-                onClose = { openAccount = false },
-                onOpenAgenda = { openAccount = false; selectedDestination = AppDestination.AGENDA.name },
+                onClose = { openAccount = false; openAccountSettings = false },
+                onOpenAgenda = { openAccount = false; openAccountSettings = false; selectedDestination = AppDestination.AGENDA.name },
+                onReplayOnboarding = { onboardingRepository.replayOnboarding(); openAccount = false; openAccountSettings = false },
+                startAtSettings = openAccountSettings,
                 modifier = Modifier.fillMaxSize().padding(contentPadding)
             )
         } else if (openNotifications && destination == AppDestination.HOME) {
@@ -169,9 +283,9 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
             AppDestination.HOME -> HomeScreen(
                 partners = partnerCatalog,
                 onOpenPartners = { openPartners = true },
-                notificationUnreadCount = notificationState.unreadCount,
-                onOpenNotifications = { openNotifications = true },
-                onOpenAccount = { openAccount = true },
+                onOpenMenu = openDrawer,
+                showFirstUseGuidance = showFirstUseGuidance,
+                onDismissFirstUseGuidance = { onboardingRepository.dismissFirstUseGuidance(); showFirstUseGuidance = false },
                 onNavigate = { selectedDestination = it.name },
                 onOpenExhibition = { openExhibition = true },
                 onOpenSpeakers = {
@@ -254,6 +368,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                 destination = destination,
                 modifier = Modifier.fillMaxSize().padding(contentPadding)
             )
+        }
         }
     }
 }

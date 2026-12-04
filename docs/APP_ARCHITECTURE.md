@@ -12,19 +12,17 @@ app/src/main/
     |-- MainActivity.kt                     # edge-to-edge host and destination switching
     |-- data/
     |   |-- model/AgendaModels.kt            # day, session, theme, format and filter types
-    |   |-- model/NetworkingModels.kt        # local networking profile and v1 QR validation
-    |   |-- model/ExhibitionModels.kt        # exhibitor filtering and personal stamp IDs/progress
-    |   `-- local/
-|       |-- AgendaProgramSource.kt       # programme JSON reader
-|       |-- SpeakerDirectorySource.kt    # speaker JSON reader
-|       `-- MyAgendaStorage.kt            # Room saved-session storage
+    |   |-- model/NetworkingModels.kt        # local profile and v1 QR validation
+    |   |-- model/ExhibitionModels.kt         # exhibitor and stamp models
+    |   |-- model/OnboardingModels.kt         # persisted first-run state
+    |   `-- local/                            # Room, catalog and preference repositories
     |-- feature/
-    |   |-- account/AccountScreen.kt       # local profile, appearance and data preferences
-|   |-- home/                            # Home and featured programme entry
-|   |-- agenda/AgendaScreen.kt           # day browsing, search, filters and details
-|   |-- speakers/SpeakerDirectoryScreen.kt # directory and profile view
-|   |-- networking/                         # Social destination, profiles, QR and connections
-|   `-- exhibition/                         # Home-linked exhibitor directory and stamp prototype
+    |   |-- account/                          # local profile and app preferences
+    |   |-- home/                             # Home and featured programme
+    |   |-- agenda/                           # programme, My Agenda and speakers
+    |   |-- networking/                       # profile, QR and connections
+    |   |-- navigation/                       # global Material drawer
+    |   `-- onboarding/                       # welcome, education and About
     `-- ui/
         |-- components/DesignComponents.kt
         |-- navigation/AppNavigation.kt       # exactly five destinations
@@ -36,6 +34,10 @@ The original PDF and the user-supplied transcription and extraction note are ret
 ## Navigation and screen responsibilities
 
 `MainActivity` remains the launcher and keeps the existing five-item floating navigation: Home, Agenda, Assistant, Questions, and Social. Agenda renders `AgendaScreen`; Social opens `NetworkingScreen`. No sixth destination was added. My Agenda is a filter/view within Agenda and saved sessions are opened from session details.
+
+`MainActivity` evaluates first-launch state before rendering the app shell. `OnboardingRepository` stores onboarding, optional profile/notification education, and first-use guidance flags in app-private SharedPreferences; it does not add Room tables. A fresh installation sees the welcome and six short onboarding pages. Package first-install/update timestamps identify an existing installation upgrade and mark the introduction skipped instead of interrupting a returning user. Account can replay the introduction without resetting other data. Optional profile setup reuses the single Networking Room profile and existing editor.
+
+The existing app shell is wrapped in a Material 3 `ModalNavigationDrawer`. Home's header contains one accessible menu button; the drawer is also swipe-openable from other screens while their existing headers remain unchanged. Menu selections reuse existing screen/destination state: Account/Settings, Notifications, speaker directory, partners, exhibition, Social/Networking, the local Assistant FAQ, and About. The live unread badge observes the existing notification repository. The drawer closes before destination changes and Material drawer Back handling closes it before leaving the current destination. The five bottom destinations remain Home, Agenda, Assistant, Questions and Social.
 
 `AgendaScreen` owns the screen state for selected day, query, day-theme and source-explicit format filters, saved-only view, selected session, and the nested speaker-directory flow. It reads the bundled programme and speaker assets and observes the local saved-session table. It does not introduce a ViewModel or repository layer for these local, static sources. Home selects the first timed Day 1 record from `AgendaProgramSource`; its featured card passes that record's ID to Agenda, which opens the matching session detail. Programme status is computed from the session date and times in the Africa/Nairobi time zone at runtime.
 
@@ -88,13 +90,17 @@ Account data actions are separate and confirmed. Clearing notification history l
 
 Account profiles are local and are not verified or synced. There is no authentication or backend.
 
+## Onboarding, guidance and About
+
+The first-run welcome uses the supplied CyberWeek Africa logo and verified event facts only. Onboarding state and dismissed Home guidance persist in `OnboardingRepository` SharedPreferences. Profile and reminder education remain optional; onboarding does not request camera or notification permissions. The scan screen remains responsible for camera permission, and the existing notification preference flow requests notification permission only after the user enables a feature. The About screen uses PackageInfo for the app version and the brochure's event dates, venue and theme. No unverified copyright, contact or policy URLs are shown.
+
 ## Partners and sponsors directory
 
 Partners & Sponsors is a nested Home flow with section and quick-access entry points; the five-item navigation remains unchanged. `PartnerCatalogSource` loads the single immutable `cyberweek_2026_partners.json` asset once in the app host. Home preview and searchable/detail directory receive the same catalog. Nine organizations are explicitly listed as partners in the source (three on page 1, with two repeated on pages 16-17); all are classified only as Partner. The source does not identify a sponsor class, tiers, official website, or social links. Records carry source page references and notes where source transcription is incomplete. No Room table or migration is needed for static content; personal app data and existing Room schema remain unaffected.
 
 ## Local notifications and reminders
 
-Home's existing bell opens Notifications and shows a persisted unread count; notifications do not add a bottom destination. `NotificationRepository` stores read state, history, preferences, per-session reminder selections, and scheduled IDs as a versioned local JSON value in app-private SharedPreferences. History is limited to delivered local reminders (up to 100); no sample/live announcement is generated. Notification types include agenda reminder, announcement, networking update and general information, while announcement/networking switches are preferences only until an event source exists.
+The global drawer opens Notifications and shows the repository's live unread count; notifications do not add a bottom destination. `NotificationRepository` stores read state, history, preferences, per-session reminder selections, and scheduled IDs as a versioned local JSON value in app-private SharedPreferences. History is limited to delivered local reminders (up to 100); no sample/live announcement is generated. Notification types include agenda reminder, announcement, networking update and general information, while announcement/networking switches are preferences only until an event source exists.
 
 Agenda reminder settings and session selections are local. The user enables notifications in the Notifications screen, then saves a session and enables its reminder in session details. Runtime notification permission is requested only from an enable action on Android 13+. Agenda dates/times are interpreted in `Africa/Nairobi`; missing or expired times are not scheduled. `AlarmManager.setAndAllowWhileIdle` uses stable explicit broadcast PendingIntents; boot and package-replacement receivers rebuild eligible alarms from Room's saved-session rows and local preferences. Notification channels separate high-importance agenda reminders from default-importance event information. Reminder taps open the matching Agenda detail when the session remains in the bundled programme. No Room migration was needed: existing v3 and earlier saved data and schema are untouched.
 

@@ -222,3 +222,19 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 - Focused tests cover theme preference persistence/fallback, shared profile model consistency, latest saved field selection in QR payloads, separate notification-history clearing, and confirmation gating for destructive actions.
 - `./gradlew.bat testDebugUnitTest assembleDebug` passed: 40 JVM tests, with debug APK assembly successful. `git diff --check` passed.
 - Device/emulator availability and UI verification are recorded in `ACCOUNT_PROFILE_VALIDATION.md`.
+
+## Phase 11 — Onboarding, first launch, global menu & app guidance
+
+### Implemented
+
+- Added a first-run welcome using the supplied CyberWeek Africa logo and six concise onboarding pages covering the event, Agenda/My Agenda, networking/QR privacy, exhibition prototype, local Assistant and navigation. Users can move forward/back, skip, or finish without creating an account.
+- Added optional local profile introduction using the existing Networking editor and Room profile, plus optional reminder education that links to existing notification settings. Onboarding does not request notification or camera permission; those prompts remain tied to feature actions.
+- Persisted onboarding completion/skip, profile introduction outcome, notification education, and Home guidance dismissal in SharedPreferences. Existing installations bypass onboarding using install/update timestamps. Account can replay the introduction without clearing any user data.
+- Wrapped the app shell in a Material 3 modal drawer with Account, Explore the Event and App sections. The Home bell/profile controls were replaced with one accessible hamburger. Drawer routes reuse existing destinations/screens, including the existing speaker, partner, exhibition, Social/Networking, local Assistant FAQ and Account settings. The badge observes the current notification repository state.
+- Added About with the app version and brochure-verified dates, KICC venue and theme. No unprovided copyright owner, policy link, terms or contact detail is invented. The supplied logo is bundled as `drawable-nodpi`.
+- Preserved exactly five bottom destinations and made no database or dependency changes. Added onboarding and validation documentation.
+
+### Verification
+
+- Unit tests cover startup/upgrade/skip/replay states, optional profile and permission education, drawer menu structure and notification badge behavior. The required test/build command passed with 46 JVM tests.
+- `./gradlew.bat compileDebugAndroidTestKotlin` passed, compiling updated Home header, drawer selection/system-Back, onboarding and About Compose tests. `adb devices` listed no connected device or emulator, so instrumentation did not run. `git diff --check` passed.

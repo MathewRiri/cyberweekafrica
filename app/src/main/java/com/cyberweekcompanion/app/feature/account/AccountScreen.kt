@@ -45,7 +45,7 @@ import com.cyberweekcompanion.app.ui.theme.CyberWeekCorners
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-private enum class AccountPage { OVERVIEW, EDIT_PROFILE, QR, NOTIFICATIONS }
+private enum class AccountPage { OVERVIEW, SETTINGS, EDIT_PROFILE, QR, NOTIFICATIONS }
 
 @Composable
 fun AccountScreen(
@@ -54,6 +54,8 @@ fun AccountScreen(
     notificationRepository: NotificationRepository,
     onClose: () -> Unit,
     onOpenAgenda: () -> Unit,
+    onReplayOnboarding: () -> Unit,
+    startAtSettings: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -64,7 +66,7 @@ fun AccountScreen(
     val theme by themePreferences.mode.collectAsState()
     val notifications by notificationRepository.state.collectAsState()
     val scope = rememberCoroutineScope()
-    var page by remember { mutableStateOf(AccountPage.OVERVIEW) }
+    var page by remember(startAtSettings) { mutableStateOf(if (startAtSettings) AccountPage.SETTINGS else AccountPage.OVERVIEW) }
     var confirmation by remember { mutableStateOf<AccountDataAction?>(null) }
 
     when (page) {
@@ -84,19 +86,22 @@ fun AccountScreen(
             onOpenSession = { page = AccountPage.OVERVIEW; onOpenAgenda() },
             modifier = modifier
         )
-        AccountPage.OVERVIEW -> AccountOverview(
+        AccountPage.OVERVIEW, AccountPage.SETTINGS -> AccountOverview(
             profile = profile,
             connectionCount = connections.size,
             savedSessionCount = savedSessions.size,
             theme = theme,
             unreadCount = notifications.unreadCount,
             notificationCount = notifications.items.size,
-            onBack = onClose,
+            settingsOnly = page == AccountPage.SETTINGS,
+            onBack = { if (page == AccountPage.SETTINGS) page = AccountPage.OVERVIEW else onClose() },
             onEditProfile = { page = AccountPage.EDIT_PROFILE },
             onOpenQr = { page = AccountPage.QR },
             onOpenNotifications = { page = AccountPage.NOTIFICATIONS },
             onThemeChanged = themePreferences::set,
             onOpenAgenda = onOpenAgenda,
+            onOpenSettings = { page = AccountPage.SETTINGS },
+            onReplayOnboarding = onReplayOnboarding,
             onConfirmation = { confirmation = it },
             modifier = modifier
         )
@@ -143,26 +148,29 @@ private fun AccountOverview(
     unreadCount: Int,
     notificationCount: Int,
     onBack: () -> Unit,
+    settingsOnly: Boolean,
     onEditProfile: () -> Unit,
     onOpenQr: () -> Unit,
     onOpenNotifications: () -> Unit,
     onThemeChanged: (ThemeMode) -> Unit,
     onOpenAgenda: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onReplayOnboarding: () -> Unit,
     onConfirmation: (AccountDataAction) -> Unit,
     modifier: Modifier
 ) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) { Text("Back to Home") }
-        Text("Account & preferences", style = MaterialTheme.typography.headlineMedium)
-        Text("Your profile and choices are stored on this device. An account or verified event identity is not required.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) { Text(if (settingsOnly) "Back to Account" else "Back to Home") }
+        Text(if (settingsOnly) "App Settings" else "Account & Profile", style = MaterialTheme.typography.headlineMedium)
+        Text(if (settingsOnly) "Personalise the app and manage its local data." else "Your profile and choices are stored on this device. An account or verified event identity is not required.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-        EventCard(
+        if (!settingsOnly) EventCard(
             title = profile?.fullName ?: "Your attendee profile",
             description = if (profile == null) "Add only the details you want to use for attendee networking." else listOf(profile.professionalTitle, profile.organisation).filter(String::isNotBlank).joinToString(" · ").ifBlank { "Local attendee profile" },
             timeLabel = if (profile == null) "Not created" else "Saved on this device"
         )
-        PrimaryButton(if (profile == null) "Create profile" else "Edit profile", onEditProfile, modifier = Modifier.fillMaxWidth())
-        if (profile != null) {
+        if (!settingsOnly) PrimaryButton(if (profile == null) "Create profile" else "Edit profile", onEditProfile, modifier = Modifier.fillMaxWidth())
+        if (!settingsOnly && profile != null) {
             SecondaryButton("My networking QR", onOpenQr, modifier = Modifier.fillMaxWidth())
             Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(CyberWeekCorners.large.dp)) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -193,13 +201,17 @@ private fun AccountOverview(
 
         EventCard(title = "Notifications${if (unreadCount > 0) " · $unreadCount unread" else ""}", description = "Manage local alerts, saved-session reminders and notification history.", onClick = onOpenNotifications)
         EventCard(title = "My Agenda", description = "$savedSessionCount saved ${if (savedSessionCount == 1) "session" else "sessions"} · review your saved programme", onClick = onOpenAgenda)
-        EventCard(title = "Networking", description = "$connectionCount locally saved ${if (connectionCount == 1) "connection" else "connections"} · QR sharing is always your choice")
+        if (!settingsOnly) {
+            EventCard(title = "Networking", description = "$connectionCount locally saved ${if (connectionCount == 1) "connection" else "connections"} · QR sharing is always your choice")
+            EventCard(title = "App Settings", description = "Appearance, notification and local data preferences.", onClick = onOpenSettings)
+        }
 
         Text("LOCAL DATA", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         Text("Clearing one item below does not clear other local data or official event content.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SecondaryButton("Clear notification history ($notificationCount)", { onConfirmation(AccountDataAction.CLEAR_NOTIFICATION_HISTORY) }, modifier = Modifier.fillMaxWidth(), enabled = notificationCount > 0)
         TextButton(onClick = { onConfirmation(AccountDataAction.RESET_PREFERENCES) }, modifier = Modifier.align(Alignment.Start)) { Text("Reset appearance and notification preferences") }
         TextButton(onClick = { onConfirmation(AccountDataAction.CLEAR_NETWORKING) }, modifier = Modifier.align(Alignment.Start)) { Text("Clear profile and saved connections", color = MaterialTheme.colorScheme.error) }
+        TextButton(onClick = onReplayOnboarding, modifier = Modifier.align(Alignment.Start)) { Text("Replay the introduction") }
         Text("Your profile, connections, saved sessions, and notification history stay local and are not synced. Assistant questions are not retained after leaving the Assistant screen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

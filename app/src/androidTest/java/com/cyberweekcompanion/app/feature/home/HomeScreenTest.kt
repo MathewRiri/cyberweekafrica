@@ -1,6 +1,7 @@
 package com.cyberweekcompanion.app.feature.home
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -81,17 +82,19 @@ class HomeScreenTest {
     }
 
     @Test
-    fun notificationActionShowsUnavailableStateCallback() {
-        var unavailableAction: String? = null
+    fun homeHeaderHasOneAccessibleMenuControlInsteadOfAccountAndBellButtons() {
+        var opened = false
         composeRule.setContent {
             CyberweekCompanionTheme {
-                HomeScreen(onNavigate = {}, onUnavailableAction = { unavailableAction = it })
+                HomeScreen(onNavigate = {}, onUnavailableAction = {}, onOpenMenu = { opened = true })
             }
         }
 
-        composeRule.onNodeWithContentDescription("Notifications").performClick()
+        composeRule.onNodeWithContentDescription("Open app menu").assertIsDisplayed().performClick()
 
-        assertEquals("Notifications", unavailableAction)
+        assertEquals(true, opened)
+        assertEquals(0, composeRule.onAllNodesWithContentDescription("Notifications").fetchSemanticsNodes().size)
+        assertEquals(0, composeRule.onAllNodesWithContentDescription("Account and preferences").fetchSemanticsNodes().size)
     }
 
     @Test
