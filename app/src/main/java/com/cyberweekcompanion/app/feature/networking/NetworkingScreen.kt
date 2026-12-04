@@ -1,0 +1,251 @@
+package com.cyberweekcompanion.app.feature.networking
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color as AndroidColor
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import androidx.compose.ui.graphics.asImageBitmap
+import com.adamglin.PhosphorIcons
+import com.adamglin.phosphoricons.Duotone
+import com.adamglin.phosphoricons.duotone.CalendarBlank
+import com.adamglin.phosphoricons.duotone.UsersThree
+import com.cyberweekcompanion.app.data.local.ConnectionEntity
+import com.cyberweekcompanion.app.data.local.MyAgendaDatabase
+import com.cyberweekcompanion.app.data.local.NetworkingProfileEntity
+import com.cyberweekcompanion.app.data.local.AgendaProgramSource
+import com.cyberweekcompanion.app.data.model.*
+import com.cyberweekcompanion.app.ui.components.*
+import com.cyberweekcompanion.app.ui.theme.CyberWeekSpacing
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.MultiFormatWriter
+import kotlinx.coroutines.launch
+import java.io.File
+import java.io.FileOutputStream
+import java.time.format.DateTimeFormatter
+import java.time.LocalTime
+
+private enum class NetworkPage { HOME, PROFILE, QR, SCAN, CONFIRM, CONNECTIONS, DETAIL }
+
+@Composable
+fun NetworkingScreen(
+    database: MyAgendaDatabase,
+    onOpenAgendaSession: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val dao = database.networking()
+    val profileEntity by dao.observeProfile().collectAsState(initial = null)
+    val connections by dao.observeConnections().collectAsState(initial = emptyList())
+    var page by remember { mutableStateOf(NetworkPage.HOME) }
+    var pendingProfile by remember { mutableStateOf<SharedNetworkingProfile?>(null) }
+    var selectedConnection by remember { mutableStateOf<ConnectionEntity?>(null) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val sessions = remember(context) { AgendaProgramSource.load(context).filter { it.title.contains("network", true) }
+        .sortedWith(compareBy({ it.date }, { it.start ?: LocalTime.MAX }, { it.sourcePage })) }
+
+    when (page) {
+        NetworkPage.HOME -> NetworkingHome(profileEntity, connections, sessions,
+            onProfile = { page = NetworkPage.PROFILE }, onQr = { page = NetworkPage.QR },
+            onScan = { page = NetworkPage.SCAN }, onConnections = { page = NetworkPage.CONNECTIONS },
+            onAgenda = onOpenAgendaSession, modifier = modifier)
+        NetworkPage.PROFILE -> ProfileEditor(profileEntity, onBack = { page = NetworkPage.HOME }, onSave = { model ->
+            scope.launch { dao.saveProfile(model.toEntity()); page = NetworkPage.HOME }
+        }, onDelete = { scope.launch { dao.deleteProfile(); dao.clearConnections(); page = NetworkPage.HOME } }, modifier = modifier)
+        NetworkPage.QR -> MyQrScreen(profileEntity?.toModel(), context, onBack = { page = NetworkPage.HOME }, onEdit = { page = NetworkPage.PROFILE }, modifier = modifier)
+        NetworkPage.SCAN -> ScanQrScreen(onBack = { page = NetworkPage.HOME }, onDecoded = { result -> pendingProfile = result; page = NetworkPage.CONFIRM }, modifier = modifier)
+        NetworkPage.CONFIRM -> ConnectionConfirmation(pendingProfile, connections.any { it.connectionId == pendingProfile?.stableId },
+            onBack = { page = NetworkPage.SCAN }, onConfirm = { shared ->
+                scope.launch { dao.addConnection(shared.toEntity()); pendingProfile = null; page = NetworkPage.CONNECTIONS }
+            }, modifier = modifier)
+        NetworkPage.CONNECTIONS -> ConnectionsScreen(connections, onBack = { page = NetworkPage.HOME }, onSelect = { selectedConnection = it; page = NetworkPage.DETAIL }, onRemove = { id -> scope.launch { dao.removeConnection(id) } }, modifier = modifier)
+        NetworkPage.DETAIL -> ConnectionDetail(selectedConnection, onBack = { page = NetworkPage.CONNECTIONS }, onRemove = { id -> scope.launch { dao.removeConnection(id); page = NetworkPage.CONNECTIONS } }, modifier = modifier)
+    }
+}
+
+@Composable
+private fun NetworkingHome(profile: NetworkingProfileEntity?, connections: List<ConnectionEntity>, sessions: List<AgendaSession>, onProfile: () -> Unit, onQr: () -> Unit, onScan: () -> Unit, onConnections: () -> Unit, onAgenda: (String) -> Unit, modifier: Modifier) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("SOCIAL · CYBERWEEK AFRICA", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Icon(PhosphorIcons.Duotone.UsersThree, contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
+            Text("Make room for\nnew connections.", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
+            Text("Meet people working across Africa’s digital future. Your profile stays on this device until you choose to share it.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp) {
+            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("MY NETWORKING QR", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text(if (profile == null) "Start with your profile" else profile.fullName, style = MaterialTheme.typography.titleLarge)
+                Text(if (profile == null) "Choose what you want other attendees to see." else "Your profile is ready when you are.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PrimaryButton(if (profile == null) "Create profile" else "View my QR", if (profile == null) onProfile else onQr, modifier = Modifier.weight(1f))
+                    SecondaryButton("Edit", onProfile)
+                }
+            }
+        }
+        PrimaryButton("Scan to connect", onScan, modifier = Modifier.fillMaxWidth(), leadingIcon = PhosphorIcons.Duotone.UsersThree)
+        Row(Modifier.fillMaxWidth().clickable(onClick = onConnections).padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Column { Text("My connections", style = MaterialTheme.typography.titleLarge); Text("Saved on this device", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            Text(connections.size.toString(), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+        }
+        if (connections.isNotEmpty()) {
+            Text("RECENTLY CONNECTED", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            connections.take(3).forEach { ConnectionRow(it, onClick = onConnections) }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Networking in the programme", style = MaterialTheme.typography.titleLarge)
+            Text("Published breaks and networking sessions from the event agenda.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (sessions.isEmpty()) Text("No networking entries appear in the published agenda.", style = MaterialTheme.typography.bodyMedium)
+            sessions.forEach { session ->
+                EventCard(title = session.title, timeLabel = "${session.date.format(DateTimeFormatter.ofPattern("EEE, d MMM"))} · ${session.publishedTime}", onClick = { onAgenda(session.id) }, leadingContent = { Icon(PhosphorIcons.Duotone.CalendarBlank, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary) })
+            }
+        }
+        Text("Connections are stored locally. They are not verified or synced to another device.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun ProfileEditor(existing: NetworkingProfileEntity?, onBack: () -> Unit, onSave: (NetworkingProfile) -> Unit, onDelete: () -> Unit, modifier: Modifier) {
+    var confirmDelete by remember { mutableStateOf(false) }
+    var name by remember(existing) { mutableStateOf(existing?.fullName.orEmpty()) }
+    var title by remember(existing) { mutableStateOf(existing?.professionalTitle.orEmpty()) }
+    var organisation by remember(existing) { mutableStateOf(existing?.organisation.orEmpty()) }
+    var interests by remember(existing) { mutableStateOf(existing?.interests.orEmpty()) }
+    var introduction by remember(existing) { mutableStateOf(existing?.introduction.orEmpty()) }
+    var email by remember(existing) { mutableStateOf(existing?.email.orEmpty()) }
+    var website by remember(existing) { mutableStateOf(existing?.website.orEmpty()) }
+    val knownFields = listOf("fullName", "professionalTitle", "organisation", "interests", "introduction", "email", "website")
+    val labels = listOf("Name", "Professional title", "Organisation", "Professional interests", "Short introduction", "Professional email", "Website or LinkedIn URL")
+    val values = listOf(name, title, organisation, interests, introduction, email, website)
+    val setters: List<(String) -> Unit> = listOf({ name = it }, { title = it }, { organisation = it }, { interests = it }, { introduction = it }, { email = it }, { website = it })
+    val originalPublic = remember(existing) { existing?.publicFields?.split(',')?.toSet() ?: setOf("fullName") }
+    val publicFields = remember(existing) { mutableStateListOf<String>().apply { addAll(originalPublic) } }
+    val emailInvalid = email.isNotBlank() && !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
+    val urlInvalid = website.isNotBlank() && runCatching { java.net.URI(website).let { it.scheme !in setOf("http", "https") || it.host.isNullOrBlank() } }.getOrDefault(true)
+    Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        TextButton(onClick = onBack) { Text("←  Networking") }
+        Text(if (existing == null) "Your networking profile" else "Edit your profile", style = MaterialTheme.typography.headlineMedium)
+        Text("Only the fields you mark as public are included in your QR code. Name is always shown.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        values.forEachIndexed { index, value ->
+            OutlinedTextField(value, setters[index], label = { Text(labels[index] + if (index == 0) " *" else "") }, modifier = Modifier.fillMaxWidth(), minLines = if (index == 4) 3 else 1, isError = (index == 5 && emailInvalid) || (index == 6 && urlInvalid) || value.length > 1000, supportingText = { if (value.length > 1000) Text("Keep this field to 1000 characters or fewer.") }, keyboardOptions = if (index == 5) KeyboardOptions(keyboardType = KeyboardType.Email) else if (index == 6) KeyboardOptions(keyboardType = KeyboardType.Uri) else KeyboardOptions.Default)
+            if ((index == 5 && emailInvalid) || (index == 6 && urlInvalid)) Text(if (index == 5) "Enter a valid email address." else "Use a complete http or https URL.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = knownFields[index] in publicFields, enabled = index != 0, onCheckedChange = { checked -> if (checked) publicFields.add(knownFields[index]) else publicFields.remove(knownFields[index]) })
+                Text(if (index == 0) "Public in QR (required)" else "Include in QR", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        PrimaryButton("Save profile", { if (name.isNotBlank() && name.length <= 120 && values.none { it.length > 1000 } && !emailInvalid && !urlInvalid) onSave(NetworkingProfile(name, title, organisation, interests, introduction, email, website, publicFields.toSet())) }, modifier = Modifier.fillMaxWidth(), enabled = name.isNotBlank() && name.length <= 120 && values.none { it.length > 1000 } && !emailInvalid && !urlInvalid)
+        if (existing != null) TextButton(onClick = { confirmDelete = true }) { Text("Delete profile and all local connections", color = MaterialTheme.colorScheme.error) }
+        Text("Optional fields stay private unless you select them. Sharing is your choice.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text("Delete your profile?") }, text = { Text("Your local profile and all saved connections will be removed from this device.") }, confirmButton = { TextButton(onClick = onDelete) { Text("Delete", color = MaterialTheme.colorScheme.error) } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } })
+}
+
+@Composable
+private fun MyQrScreen(profile: NetworkingProfile?, context: Context, onBack: () -> Unit, onEdit: () -> Unit, modifier: Modifier) {
+    val bitmap = remember(profile) { profile?.let { makeQr(NetworkingQrPayload.encode(it)) } }
+    Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) { Text("←  Networking") }
+        Text("Your networking QR", style = MaterialTheme.typography.headlineMedium)
+        if (profile == null || bitmap == null) {
+            Text("Create a profile before making a QR code.")
+            PrimaryButton("Create profile", onEdit)
+        } else {
+            Text("Let another attendee scan this code. It contains only the profile fields you marked as public.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
+                androidx.compose.foundation.Image(bitmap.asImageBitmap(), contentDescription = "Networking profile QR code", modifier = Modifier.padding(18.dp).size(260.dp))
+            }
+            Text(profile.fullName, style = MaterialTheme.typography.titleLarge)
+            PrimaryButton("Share QR image", { shareQr(context, bitmap) }, modifier = Modifier.fillMaxWidth())
+            SecondaryButton("Copy shareable profile", { val clip = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager; clip.setPrimaryClip(android.content.ClipData.newPlainText("Networking profile", NetworkingQrPayload.encode(profile))); android.widget.Toast.makeText(context, "Shareable profile copied", android.widget.Toast.LENGTH_SHORT).show() }, modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
+
+private fun makeQr(payload: String): Bitmap {
+    val matrix = MultiFormatWriter().encode(payload, BarcodeFormat.QR_CODE, 720, 720)
+    return Bitmap.createBitmap(720, 720, Bitmap.Config.ARGB_8888).apply {
+        for (x in 0 until 720) for (y in 0 until 720) setPixel(x, y, if (matrix[x, y]) AndroidColor.rgb(31, 74, 58) else AndroidColor.rgb(251, 248, 242))
+    }
+}
+
+private fun shareQr(context: Context, bitmap: Bitmap) {
+    val directory = File(context.cacheDir, "networking").apply { mkdirs() }
+    val file = File(directory, "my-networking-qr.png")
+    FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.networking.files", file)
+    context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = "image/png"; putExtra(Intent.EXTRA_STREAM, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }, "Share networking QR"))
+}
+
+@Composable
+private fun ConnectionRow(connection: ConnectionEntity, onClick: () -> Unit) {
+    EventCard(connection.fullName, description = listOf(connection.professionalTitle, connection.organisation).filter(String::isNotBlank).joinToString(" · "), timeLabel = java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.getDefault()).format(java.util.Date(connection.connectedAt)), onClick = onClick)
+}
+
+@Composable
+private fun ConnectionsScreen(connections: List<ConnectionEntity>, onBack: () -> Unit, onSelect: (ConnectionEntity) -> Unit, onRemove: (String) -> Unit, modifier: Modifier) {
+    var query by remember { mutableStateOf("") }
+    Column(modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
+        TextButton(onClick = onBack) { Text("←  Networking") }
+        Text("My connections", style = MaterialTheme.typography.headlineMedium)
+        SearchField(query, { query = it }, placeholder = "Search name, organisation or interest", modifier = Modifier.padding(vertical = 12.dp))
+        val filtered = connections.filter { listOf(it.fullName, it.organisation, it.interests, it.professionalTitle).any { part -> part.contains(query, true) } }.sortedByDescending { it.connectedAt }
+        if (filtered.isEmpty()) EmptyState("No connections yet", "Scan an attendee’s networking QR and confirm before saving.", modifier = Modifier.weight(1f))
+        else LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
+            items(filtered, key = { it.connectionId }) { item ->
+                Column {
+                    ConnectionRow(item) { onSelect(item) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { TextButton(onClick = { onRemove(item.connectionId) }) { Text("Remove") } }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConnectionDetail(connection: ConnectionEntity?, onBack: () -> Unit, onRemove: (String) -> Unit, modifier: Modifier) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        TextButton(onClick = onBack) { Text("←  My connections") }
+        if (connection != null) {
+            Text(connection.fullName, style = MaterialTheme.typography.headlineMedium)
+            listOf("Professional title" to connection.professionalTitle, "Organisation" to connection.organisation, "Interests" to connection.interests, "Introduction" to connection.introduction, "Email" to connection.email, "Website" to connection.website).filter { it.second.isNotBlank() }.forEach { (label, value) ->
+                Text(label.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text(value, style = MaterialTheme.typography.bodyLarge)
+            }
+            Text("Connected ${java.text.SimpleDateFormat("d MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(connection.connectedAt))}", style = MaterialTheme.typography.bodySmall)
+            TextButton(onClick = { onRemove(connection.connectionId) }) { Text("Remove connection", color = MaterialTheme.colorScheme.error) }
+        }
+    }
+}
+
+@Composable
+private fun ConnectionConfirmation(profile: SharedNetworkingProfile?, duplicate: Boolean, onBack: () -> Unit, onConfirm: (SharedNetworkingProfile) -> Unit, modifier: Modifier) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        TextButton(onClick = onBack) { Text("←  Scan again") }
+        Text("Review this profile", style = MaterialTheme.typography.headlineMedium)
+        Text("Nothing is saved until you confirm.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (profile != null) {
+            Text(profile.fullName, style = MaterialTheme.typography.titleLarge)
+            listOf(profile.professionalTitle, profile.organisation, profile.interests, profile.introduction, profile.email, profile.website).filter(String::isNotBlank).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            if (duplicate) Text("This profile is already in your connections.", color = MaterialTheme.colorScheme.error)
+            PrimaryButton(if (duplicate) "Already connected" else "Save connection", { onConfirm(profile) }, modifier = Modifier.fillMaxWidth(), enabled = !duplicate)
+        }
+    }
+}
+

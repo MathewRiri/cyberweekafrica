@@ -35,4 +35,26 @@ class MyAgendaStorageTest {
             context.deleteDatabase(databaseName)
         }
     }
+
+    @Test
+    fun networkingProfileAndConnectionsPersistAndRejectDuplicates() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val databaseName = "networking-test-${UUID.randomUUID()}.db"
+        try {
+            val db = Room.databaseBuilder(context, MyAgendaDatabase::class.java, databaseName).allowMainThreadQueries().build()
+            val dao = db.networking()
+            val profile = NetworkingProfileEntity(fullName = "Test Attendee", publicFields = "fullName,organisation")
+            dao.saveProfile(profile)
+            assertEquals(profile, dao.getProfile())
+            val connection = ConnectionEntity("stable-test-id", "Amina Njeri", organisation = "Example", connectedAt = 100L)
+            assertNotEquals(-1L, dao.addConnection(connection))
+            assertEquals(-1L, dao.addConnection(connection))
+            assertEquals(listOf(connection), dao.observeConnections().first())
+            dao.removeConnection(connection.connectionId)
+            assertEquals(emptyList<ConnectionEntity>(), dao.observeConnections().first())
+            db.close()
+        } finally {
+            context.deleteDatabase(databaseName)
+        }
+    }
 }

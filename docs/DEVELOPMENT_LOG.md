@@ -123,3 +123,21 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 
 - Data was imported from the supplied Markdown transcription. The extraction note says page 4 portrait/caption alignment should be verified with the source owner; the page image was not independently rendered during this pass.
 - No biographies or individual portrait assets are present in the supplied data/project. Three captions have specific legibility gaps described in `SPEAKER_SOURCE_VALIDATION.md`.
+
+## Phase 5 - Networking and QR-based connections
+
+### Implemented
+
+- Connected Networking to the existing Social destination and retained all five bottom navigation destinations.
+- Added local attendee profile editing with required name and optional profile fields, field-level QR visibility choices, and local profile/connection deletion.
+- Added version 1 QR payload encoding, validation and generation, QR PNG sharing, shareable profile copying, CameraX preview/ZXing scan flow, permission requested only after the user starts scanning, manual payload fallback, and confirmation before a scanned connection is saved.
+- Added Room networking profile and connection entities with insert-once duplicate prevention, search, connection detail, removal, and date ordering. Room version 1-to-2 migration creates only the new networking tables and retains saved Agenda data.
+- Reused existing Agenda entries for published titles containing networking, with links back to their original session detail. No networking event data was duplicated or invented.
+- Added docs/NETWORKING_IMPLEMENTATION.md and updated architecture and roadmap documentation.
+
+### Verification
+
+- JVM tests cover payload field consent, malformed and unsupported payloads, empty names, and invalid URLs.
+- ./gradlew.bat testDebugUnitTest assembleDebug succeeded after the final source changes. The networking payload suite passed all 5 tests, including QR image round-trip and payload capacity checks, including QR image round-trip encode/decode; all existing unit tests passed.
+- ./gradlew.bat testDebugUnitTest connectedDebugAndroidTest assembleDebug ran unit tests and assembled both debug APKs successfully, then stopped at connectedDebugAndroidTest with No connected devices. The new Room persistence/duplicate instrumentation test and existing UI/navigation instrumentation tests were not executed. Camera scanning, permission interactions, light/dark rendering, and screen-size checks also need a connected emulator or device.
+- Checked the bundled agenda JSON: it contains 11 existing titles with network across Days 1 to 3. The Networking preview consumes those rows and links original IDs to Agenda. git diff --check passed. No commits or pushes were made.

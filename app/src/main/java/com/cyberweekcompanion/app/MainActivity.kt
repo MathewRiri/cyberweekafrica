@@ -33,6 +33,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cyberweekcompanion.app.feature.home.HomeScreen
 import com.cyberweekcompanion.app.feature.agenda.AgendaScreen
+import com.cyberweekcompanion.app.feature.networking.NetworkingScreen
+import com.cyberweekcompanion.app.data.local.MyAgendaDatabase
 import com.cyberweekcompanion.app.ui.navigation.AppBottomNavigation
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
 import com.cyberweekcompanion.app.ui.theme.CyberweekCompanionTheme
@@ -61,6 +63,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun CyberWeekAppFoundation() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val database = remember(context) { MyAgendaDatabase.get(context) }
     var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME.name) }
     var pendingAgendaSessionId by rememberSaveable { mutableStateOf<String?>(null) }
     var openSpeakerDirectory by rememberSaveable { mutableStateOf(false) }
@@ -104,6 +108,14 @@ private fun CyberWeekAppFoundation() {
                 onInitialNavigationConsumed = {
                     pendingAgendaSessionId = null
                     openSpeakerDirectory = false
+                },
+                modifier = Modifier.fillMaxSize().padding(contentPadding)
+            )
+            AppDestination.SOCIAL -> NetworkingScreen(
+                database = database,
+                onOpenAgendaSession = { sessionId ->
+                    pendingAgendaSessionId = sessionId
+                    selectedDestination = AppDestination.AGENDA.name
                 },
                 modifier = Modifier.fillMaxSize().padding(contentPadding)
             )

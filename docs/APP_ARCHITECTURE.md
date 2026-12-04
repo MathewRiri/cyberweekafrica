@@ -12,6 +12,7 @@ app/src/main/
     |-- MainActivity.kt                     # edge-to-edge host and destination switching
     |-- data/
     |   |-- model/AgendaModels.kt            # day, session, theme, format and filter types
+    |   |-- model/NetworkingModels.kt        # local networking profile and v1 QR validation
     |   `-- local/
 |       |-- AgendaProgramSource.kt       # programme JSON reader
 |       |-- SpeakerDirectorySource.kt    # speaker JSON reader
@@ -19,7 +20,8 @@ app/src/main/
     |-- feature/
 |   |-- home/                            # Home and featured programme entry
 |   |-- agenda/AgendaScreen.kt           # day browsing, search, filters and details
-|   `-- speakers/SpeakerDirectoryScreen.kt # directory and profile view
+|   |-- speakers/SpeakerDirectoryScreen.kt # directory and profile view
+|   `-- networking/                         # Social destination, profiles, QR and connections
     `-- ui/
         |-- components/DesignComponents.kt
         |-- navigation/AppNavigation.kt       # exactly five destinations
@@ -30,7 +32,7 @@ The original PDF and the user-supplied transcription and extraction note are ret
 
 ## Navigation and screen responsibilities
 
-`MainActivity` remains the launcher and keeps the existing five-item floating navigation: Home, Agenda, Assistant, Questions, and Social. Agenda now renders `AgendaScreen`; the other unfinished destinations still use the existing placeholder. No sixth destination was added. My Agenda is a filter/view within Agenda and saved sessions are opened from session details.
+`MainActivity` remains the launcher and keeps the existing five-item floating navigation: Home, Agenda, Assistant, Questions, and Social. Agenda renders `AgendaScreen`; Social opens `NetworkingScreen`. No sixth destination was added. My Agenda is a filter/view within Agenda and saved sessions are opened from session details.
 
 `AgendaScreen` owns the screen state for selected day, query, day-theme and source-explicit format filters, saved-only view, selected session, and the nested speaker-directory flow. It reads the bundled programme and speaker assets and observes the local saved-session table. It does not introduce a ViewModel or repository layer for these local, static sources. Home selects the first timed Day 1 record from `AgendaProgramSource`; its featured card passes that record's ID to Agenda, which opens the matching session detail. Programme status is computed from the session date and times in the Africa/Nairobi time zone at runtime.
 
@@ -42,7 +44,17 @@ The PDF provides twelve agenda pillars and four day-level distributions, but doe
 
 Room stores only the fields needed to persist a user's saved-session selection and render the saved list: session ID, date, day index, time range, and title. The session ID is the primary key, and inserts use `IGNORE`, preventing duplicates. Entries are observed in date/time order. Saving a session that overlaps an already saved timed session on the same date is rejected and reported to the user; adjacent sessions are allowed. Untimed and TBC rows are not overlap-tested.
 
-Saved selection is local to the device and persists across app restarts. The official programme asset remains immutable and separate from the user's saved list. No migrations are needed at schema version 1; future schema changes require a Room migration.
+Saved selection is local to the device and persists across app restarts. The official programme asset remains immutable and separate from the user's saved list. Networking extends schema version 1 to version 2 through a non-destructive migration; subsequent schema changes require another Room migration.
+
+## Networking and local connections
+
+Social hosts profile editing, personal QR, scanner, confirmation, connection search/details, and the networking programme. Networking reuses the existing `my-agenda.db` Room database. Schema version 2 adds `networking_profile` and `networking_connections` using the explicit 1→2 migration; the saved Agenda table is untouched. Profile deletion and connection deletion operate locally.
+
+The v1 QR payload is a JSON object with exactly `type: "cyberweek-networking"`, integer `version: 1`, and a `profile` object. The profile may contain only `fullName`, `professionalTitle`, `organisation`, `interests`, `introduction`, `email`, and `website`. Only fields selected as public are serialized. Payload length, structure, version, keys, text types, required name, and any included URL are validated before accepting a scan. A stable SHA-256-derived ID prevents duplicate insertion. Scanner results always go through a review screen; arbitrary URLs are displayed as text and never launched.
+
+Camera permission is requested only after tapping Start camera. CameraX provides the preview and ZXing decodes QR frames; users can paste a payload when camera access is unavailable. QR images are shared through a private cache FileProvider URI. There is no identity verification, backend, account, or cross-device synchronization. Local data and shared QR contents stay under attendee control.
+
+Networking programme rows are filtered from `AgendaProgramSource` by the published title containing “network”. The screen links those existing session IDs back to Agenda, so programme data is not duplicated or embellished.
 
 ## Design and platform behavior
 
@@ -54,5 +66,5 @@ Agenda uses the existing explicit light and dark Material 3 schemes, Inter typog
 - Some source rows are untimed or marked TBC; they are retained without inferred times.
 - The source contains a day-one gap, day-three overlap, and day-four ordering/overlap issue; source validation is in `AGENDA_SOURCE_VALIDATION.md`.
 - No venue/room values, separate session descriptions, verified biographies, standalone speaker portraits, or inferred per-session agenda pillars are added.
-- Networking, Exhibition Centre, Sponsors/Exhibitors, Assistant, Questions, and Social features remain unimplemented.
+- Exhibition Centre, Sponsors/Exhibitors, Assistant, and Questions remain unimplemented.
 - Navigation remains the existing saveable destination selector rather than a back-stack navigation graph.
