@@ -51,10 +51,11 @@ fun SpeakerDirectoryScreen(
     sessions: List<AgendaSession>,
     onBackToAgenda: () -> Unit,
     onOpenSession: (String) -> Unit,
+    initialSpeakerId: String? = null,
     modifier: Modifier = Modifier
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    var selectedSpeakerId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedSpeakerId by rememberSaveable { mutableStateOf(initialSpeakerId) }
     val selectedSpeaker = speakers.firstOrNull { it.id == selectedSpeakerId }
 
     BackHandler {

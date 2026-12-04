@@ -158,3 +158,50 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 - `./gradlew.bat testDebugUnitTest assembleDebug` succeeded. The three exhibition model tests passed for combined search/category filtering, progress calculation, and stable distinct stamp identifiers; existing unit tests also passed.
 - `./gradlew.bat compileDebugAndroidTestKotlin` succeeded, compiling the stamp persistence/duplicate test, 2-to-3 data-preservation migration test, and Home-to-Exhibition navigation test. No connected emulator/device was available to execute these instrumentation tests, UI navigation, or rendered theme/screen-size checks.
 - Checked the source transcription and Agenda asset: zero verified exhibitor records, zero categories and maps; two Agenda titles explicitly mention an exhibition. `git diff --check` passed. No commits or pushes were made.
+
+## Phase 7 - Partners and sponsors
+
+### Implemented
+
+- Added a bundled, immutable directory of 9 source-verified partner organizations. No sponsor names, tiers, or official web/social links were supplied, so none were added.
+- Added searchable partner directory, the only source-supported category filter, organization detail views, source page references and notes for transcription limitations.
+- Connected the Home section preview and quick-access row to the same loaded catalog and nested directory. The five bottom destinations remain unchanged.
+- No Room schema change or migration was necessary; the content is static event data.
+- Added focused parser field-mapping, search/filter, and empty-result unit tests plus implementation and source-validation documentation. The bundled JSON was independently checked for nine records.
+
+### Verification
+
+- `./gradlew.bat testDebugUnitTest assembleDebug` passed: all 17 JVM tests passed and the debug APK assembled. The partner tests cover parser field mapping, combined search/category behavior, and empty results.
+- `git diff --check` passed. No connected device or emulator was listed by `adb devices`; instrumentation was not executed. A separate attempt to compile Android test sources could not start because the wrapper tried to download Gradle 9.6 and network access was denied. No schema migration was introduced.
+
+## Phase 8 - Notifications
+
+### Implemented
+
+- Connected Home's existing bell to a Notifications screen with unread badge, read/unread history, mark-one/read-all actions, and notification details. It does not add a bottom destination or fabricate event announcements.
+- Added local notification preferences for the master switch, agenda reminders, reminder lead time, networking updates, and general announcements. Networking and announcement switches are preferences only because no live source/backend is connected.
+- Added per-saved-session reminder selection in Agenda session details. Schedules are created from existing saved Agenda records and official programme times, with an Africa/Nairobi time-zone calculation; missing/expired times are ignored. Removal cancels its alarm.
+- Uses explicit immutable PendingIntents with AlarmManager `setAndAllowWhileIdle`, reminder and event-information channels, and boot/package-replacement reconciliation. Notification taps open the corresponding Agenda session detail.
+- Notification history, read state, preferences and scheduling selections use app-private SharedPreferences JSON. Room remains at version 3; no migration or schema export change was required, preserving all existing data.
+- Added model/repository tests for read state, persistence, duplicate history prevention, saved-session filtering, interval handling, Nairobi time conversion and invalid/past times.
+
+### Verification
+
+- `./gradlew.bat testDebugUnitTest assembleDebug` passed: 21 JVM tests and debug APK assembly succeeded. `git diff --check` passed.
+- No Android device or emulator was connected; instrumentation and actual notification delivery, runtime permission prompts, reboot restoration, theme rendering and tap-through behavior were not device-verified. AlarmManager is inexact by design and may defer delivery.
+## Phase 9 - FAQ and Event Assistant
+
+### Implemented
+
+- Replaced the existing Assistant placeholder with a local FAQ/Event Assistant: welcome, suggested questions, separate question/answer bubbles, keyboard-send text input, scroll-to-latest, follow-ups, new conversation, source labels, confidence and in-app actions.
+- Adapted the existing agenda, speaker, partner and Room-backed exhibition catalogues. Networking questions reuse the event programme's published network-title filter. The feature adds no second agenda or speaker catalogue.
+- Added keyword/phrase matching for event overview, dates/venue/theme, agenda/day/time/session queries, speaker lookup, partners versus sponsors, exhibition/stamp information, networking programme and published general arrangements. Unknown or unsupported facts return a low-confidence fallback.
+- Answers cite source category/pages when available; linked actions open existing Agenda sessions, speaker profiles/directory, Partners & Sponsors, Exhibition Centre or Social/Networking.
+- Conversation turns are held in memory and cleared when leaving the feature or starting a new conversation. No backend, AI API, API key, network call or question transmission was added.
+- Added `docs/ASSISTANT_IMPLEMENTATION.md` and `docs/ASSISTANT_SOURCE_VALIDATION.md`; updated architecture, roadmap and this log.
+
+### Verification
+
+- `./gradlew.bat testDebugUnitTest assembleDebug` passed: 33 JVM tests and debug APK assembly succeeded.
+- The connected instrumentation task was attempted because a device was listed. Gradle compiled Android test sources, but Android Test Runner did not execute tests: it could not install `app-debug.apk` over the existing package (`INSTALL_FAILED_ALREADY_EXISTS`) and reported an unknown test-package uninstall. No app data was uninstalled. Device UI behavior remains unverified.
+- `git diff --check` passed. No commit or push was made.

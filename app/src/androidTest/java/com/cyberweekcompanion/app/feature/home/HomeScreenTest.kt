@@ -138,7 +138,20 @@ class HomeScreenTest {
     }
 
     @Test
-    fun welcomeIsGenericAndPartnerAreaShowsUnpublishedState() {
+    fun partnersSectionActionOpensDirectoryFlow() {
+        var opened = false
+        composeRule.setContent {
+            CyberweekCompanionTheme {
+                HomeScreen(onNavigate = {}, onUnavailableAction = {}, onOpenPartners = { opened = true })
+            }
+        }
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("View all"))
+        composeRule.onNodeWithText("View all").performClick()
+        assertEquals(true, opened)
+    }
+
+    @Test
+    fun welcomeIsGenericAndPartnerAreaShowsVerifiedSourceEmptyState() {
         composeRule.setContent {
             CyberweekCompanionTheme {
                 HomeScreen(onNavigate = {}, onUnavailableAction = {})
@@ -146,7 +159,7 @@ class HomeScreenTest {
         }
 
         composeRule.onNodeWithText("Welcome to your conference companion").assertIsDisplayed()
-        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Partner listings coming soon"))
-        composeRule.onNodeWithText("Partner listings coming soon").assertIsDisplayed()
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("No verified partners listed"))
+        composeRule.onNodeWithText("No verified partners listed").assertIsDisplayed()
     }
 }

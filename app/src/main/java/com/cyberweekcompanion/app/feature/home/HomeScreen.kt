@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -28,6 +30,7 @@ import com.cyberweekcompanion.app.feature.home.components.ProgrammePreview
 import com.cyberweekcompanion.app.feature.home.components.QuickAccessGrid
 import com.cyberweekcompanion.app.data.local.AgendaProgramSource
 import com.cyberweekcompanion.app.data.model.AgendaSession
+import com.cyberweekcompanion.app.data.model.PartnerCatalog
 import com.cyberweekcompanion.app.ui.components.IconButton
 import com.cyberweekcompanion.app.ui.components.SectionHeader
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
@@ -40,6 +43,10 @@ fun HomeScreen(
     onUnavailableAction: (String) -> Unit,
     onOpenSpeakers: () -> Unit = {},
     onOpenExhibition: () -> Unit = { onUnavailableAction("Exhibition Centre") },
+    partners: PartnerCatalog = PartnerCatalog.EMPTY,
+    onOpenPartners: () -> Unit = { onUnavailableAction("Sponsors and Exhibitors") },
+    notificationUnreadCount: Int = 0,
+    onOpenNotifications: () -> Unit = { onUnavailableAction("Notifications") },
     onOpenProgrammeSession: (String) -> Unit = { onNavigate(AppDestination.AGENDA) },
     modifier: Modifier = Modifier
 ) {
@@ -57,7 +64,7 @@ fun HomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(CyberWeekSpacing.sectionGap.dp)
     ) {
-        item(key = "top-bar") { HomeTopBar(onNotificationsClick = { onUnavailableAction("Notifications") }) }
+        item(key = "top-bar") { HomeTopBar(notificationUnreadCount, onOpenNotifications) }
         item(key = "welcome") { WelcomeSection() }
         item(key = "hero") { HomeHeroCard(onExploreProgramme = { onNavigate(AppDestination.AGENDA) }) }
         item(key = "programme-heading") {
@@ -80,9 +87,9 @@ fun HomeScreen(
             )
         }
         item(key = "partners-heading") {
-            SectionHeader(title = "Partners & Sponsors", subtitle = "Partner and exhibitor listings")
+            SectionHeader(title = "Partners & Sponsors", subtitle = "Verified event organisations", actionLabel = "View all", onAction = onOpenPartners)
         }
-        item(key = "partners-preview") { PartnersPreview() }
+        item(key = "partners-preview") { PartnersPreview(catalog = partners, onViewAll = onOpenPartners) }
         item(key = "quick-access-heading") {
             SectionHeader(title = "Quick access", subtitle = "Explore the event companion")
         }
@@ -90,6 +97,7 @@ fun HomeScreen(
             QuickAccessGrid(
                 onMyAgendaClick = { onNavigate(AppDestination.AGENDA) },
                 onExhibitionClick = onOpenExhibition,
+                onPartnersClick = onOpenPartners,
                 onUnavailableAction = onUnavailableAction
             )
         }
@@ -101,7 +109,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeTopBar(onNotificationsClick: () -> Unit) {
+private fun HomeTopBar(notificationUnreadCount: Int, onNotificationsClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -119,12 +127,14 @@ private fun HomeTopBar(onNotificationsClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        IconButton(
-            imageVector = PhosphorIcons.Regular.Bell,
-            contentDescription = "Notifications",
-            onClick = onNotificationsClick,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        BadgedBox(badge = { if (notificationUnreadCount > 0) Badge { Text(if (notificationUnreadCount > 99) "99+" else notificationUnreadCount.toString()) } }) {
+            IconButton(
+                imageVector = PhosphorIcons.Regular.Bell,
+                contentDescription = if (notificationUnreadCount > 0) "Notifications, $notificationUnreadCount unread" else "Notifications",
+                onClick = onNotificationsClick,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 

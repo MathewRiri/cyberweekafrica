@@ -43,6 +43,7 @@ fun QuickAccessGrid(
     onMyAgendaClick: () -> Unit,
     onExhibitionClick: () -> Unit,
     onUnavailableAction: (String) -> Unit,
+    onPartnersClick: () -> Unit = { onUnavailableAction("Sponsors and Exhibitors") },
     modifier: Modifier = Modifier
 ) {
     val actions = QuickAccessAction.entries
@@ -62,7 +63,7 @@ fun QuickAccessGrid(
                             QuickAccessAction.MY_AGENDA -> onMyAgendaClick()
                             QuickAccessAction.NETWORKING -> onUnavailableAction("Networking")
                             QuickAccessAction.EXHIBITION -> onExhibitionClick()
-                            QuickAccessAction.SPONSORS -> onUnavailableAction("Sponsors and Exhibitors")
+                            QuickAccessAction.SPONSORS -> onPartnersClick()
                         }
                     }
                 )

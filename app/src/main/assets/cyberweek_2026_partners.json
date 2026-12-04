@@ -1,0 +1,92 @@
+[
+  {
+    "id": "micde",
+    "name": "MINISTRY OF INFORMATION, COMMUNICATIONS AND THE DIGITAL ECONOMY",
+    "category": "Partner",
+    "description": "The Ministry plays a key role in shaping Kenya's digital transformation agenda through ICT policy, digital infrastructure development and the advancement of the digital economy. Its work supports innovation, digital inclusion and the development of a secure and trusted digital environment for citizens, businesses and public institutions.",
+    "website": null,
+    "socialLinks": [],
+    "sourcePages": [1, 16],
+    "sourceNote": null
+  },
+  {
+    "id": "ksg",
+    "name": "KENYA SCHOOL OF GOVERNMENT",
+    "category": "Partner",
+    "description": "The Kenya School of Government is a leading public-sector capacity-building institution mandated to strengthen leadership, governance and public administration in Kenya. Through executive education, research and professional development, KSG supports the development of effective public institutions equipped to respond to emerging challenges in governance, technology and national development.",
+    "website": null,
+    "socialLinks": [],
+    "sourcePages": [1, 17],
+    "sourceNote": null
+  },
+  {
+    "id": "univeristy-of-nairobi-as-printed",
+    "name": "UNIVERISTY OF NAIROBI",
+    "category": "Partner",
+    "description": null,
+    "website": null,
+    "socialLinks": [],
+    "sourcePages": [1],
+    "sourceNote": "The source transcription flags this spelling as printed; the partner name is reproduced as supplied."
+  },
+  {
+    "id": "cyberpro-global",
+    "name": "Cyberpro Global",
+    "category": "Partner",
+    "description": null,
+    "website": null,
+    "socialLinks": [],
+    "sourcePages": [16],
+    "sourceNote": "The opening phrase of the published description is clipped in the source transcription, so the incomplete description is omitted."
+  },
+  {
+    "id": "ministry-interior-national-administration",
+    "name": "MINISTRY OF INTERIOR AND NATIONAL ADMINISTRATION",
+    "category": "Partner",
+    "description": "The Ministry is central to Kenya's internal security, national administration and coordination of public safety initiatives. Its role in strengthening national security and institutional coordination aligns with the broader objectives of cybersecurity, critical infrastructure protection and national resilience in an increasingly interconnected world.",
+    "website": null,
+    "socialLinks": [],
+    "sourcePages": [16],
+    "sourceNote": null
+  },
+  {
+    "id": "nc4",
+    "name": "The National Computer and Cybercrimes Coordination Committee (NC4)",
+    "category": "Partner",
+    "description": "The National Computer and Cybercrimes Coordination Committee (NC4) is a Kenyan multi-agency body established to coordinate national efforts in addressing computer-related crimes and strengthening cybersecurity. Through inter-agency collaboration, information sharing and coordinated responses to cyber threats, NC4 contributes to protecting Kenya's digital environment and enhancing national cyber resilience.",
+    "website": null,
+    "socialLinks": [],
+    "sourcePages": [16],
+    "sourceNote": null
+  },
+  {
+    "id": "national-cybersecurity-agency",
+    "name": "NATIONAL CYBERSECURITY AGENCY",
+    "category": "Partner",
+    "description": "The National Cybersecurity Authority of Kenya represents the importance of coordinated national efforts to strengthen cybersecurity, improve cyber resilience and address evolving digital threats.",
+    "website": null,
+    "socialLinks": [],
+    "sourcePages": [17],
+    "sourceNote": "The brochure heading says National Cybersecurity Agency, while its description says National Cybersecurity Authority of Kenya. The remainder of the description is incomplete in the source."
+  },
+  {
+    "id": "airlab-ai-research-laboratory",
+    "name": "AIRLAB — AI RESEARCH LABORATORY",
+    "category": "Partner",
+    "description": "AIRLAB is an artificial intelligence research initiative a partnership between Cyberpro Global & Kenya School of Government, focused on advancing AI research, innovation and practical applications. Through research, experimentation and collaboration, AIRLAB supports the exploration of emerging AI technologies and their potential to strengthen cybersecurity, inform decision-making and address complex digital challenges.",
+    "website": null,
+    "socialLinks": [],
+    "sourcePages": [17],
+    "sourceNote": "The description is reproduced as transcribed, including its source phrasing."
+  },
+  {
+    "id": "tradeil-israel-trade-invest",
+    "name": "TRADEIL — ISRAEL TRADE & INVEST",
+    "category": "Partner",
+    "description": "Its participation reflects the value of international cooperation, technology exchange and partnerships that can advance cybersecurity capabilities and digital innovation.",
+    "website": null,
+    "socialLinks": [],
+    "sourcePages": [17],
+    "sourceNote": "The preceding sentence of the description is cut off in the source transcription. Only the complete closing sentence is included."
+  }
+]

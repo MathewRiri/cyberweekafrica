@@ -30,10 +30,12 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,6 +63,8 @@ import com.adamglin.phosphoricons.regular.X
 import com.cyberweekcompanion.app.data.local.AgendaProgramSource
 import com.cyberweekcompanion.app.data.local.MyAgendaDatabase
 import com.cyberweekcompanion.app.data.local.SavedAgendaSession
+import com.cyberweekcompanion.app.data.local.NotificationRepository
+import com.cyberweekcompanion.app.data.local.LocalReminderScheduler
 import com.cyberweekcompanion.app.data.local.SpeakerDirectorySource
 import com.cyberweekcompanion.app.data.model.AgendaFilters
 import com.cyberweekcompanion.app.data.model.AgendaSession
@@ -82,12 +86,15 @@ import java.time.format.DateTimeFormatter
 fun AgendaScreen(
     onMessage: (String) -> Unit = {},
     initialSessionId: String? = null,
+    initialSpeakerId: String? = null,
     openSpeakerDirectoryOnStart: Boolean = false,
     onInitialNavigationConsumed: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val database = remember(context) { MyAgendaDatabase.get(context) }
+    val notificationRepository = remember(context) { NotificationRepository.get(context) }
+    val notificationState by notificationRepository.state.collectAsState()
     val allSessions = remember(context) { AgendaProgramSource.load(context) }
     val speakers = remember(context) { SpeakerDirectorySource.load(context) }
     val scope = rememberCoroutineScope()
@@ -102,8 +109,9 @@ fun AgendaScreen(
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var selectedSession by remember { mutableStateOf<AgendaSession?>(null) }
     var showingSpeakers by rememberSaveable { mutableStateOf(false) }
+    var selectedSpeakerProfileId by rememberSaveable { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(initialSessionId, openSpeakerDirectoryOnStart, allSessions) {
+    LaunchedEffect(initialSessionId, initialSpeakerId, openSpeakerDirectoryOnStart, allSessions) {
         if (initialSessionId != null) {
             allSessions.firstOrNull { it.id == initialSessionId }?.let { session ->
                 selectedDay = session.dayIndex
@@ -116,6 +124,11 @@ fun AgendaScreen(
                 showingSpeakers = false
                 selectedSession = session
             }
+            onInitialNavigationConsumed()
+        } else if (initialSpeakerId != null) {
+            selectedSession = null
+            selectedSpeakerProfileId = initialSpeakerId
+            showingSpeakers = true
             onInitialNavigationConsumed()
         } else if (openSpeakerDirectoryOnStart) {
             selectedSession = null
@@ -148,7 +161,8 @@ fun AgendaScreen(
         SpeakerDirectoryScreen(
             speakers = speakers,
             sessions = allSessions,
-            onBackToAgenda = { showingSpeakers = false },
+            initialSpeakerId = selectedSpeakerProfileId,
+            onBackToAgenda = { showingSpeakers = false; selectedSpeakerProfileId = null },
             onOpenSession = { sessionId ->
                 allSessions.firstOrNull { it.id == sessionId }?.let { session ->
                     showingSpeakers = false
@@ -308,10 +322,24 @@ fun AgendaScreen(
             SessionDetail(
                 session = session,
                 saved = saved,
+                reminderEnabled = session.id in notificationState.settings.reminderSessionIds,
+                remindersAvailable = notificationState.settings.notificationsEnabled && notificationState.settings.agendaRemindersEnabled,
+                onReminderChanged = { enabled ->
+                    if (!notificationState.settings.notificationsEnabled || !notificationState.settings.agendaRemindersEnabled) {
+                        onMessage("Enable local agenda reminders in Notifications settings first.")
+                    } else {
+                        notificationRepository.updateSettings { settings ->
+                            settings.copy(reminderSessionIds = if (enabled) settings.reminderSessionIds + session.id else settings.reminderSessionIds - session.id)
+                        }
+                        scope.launch { LocalReminderScheduler.reconcile(context) }
+                    }
+                },
                 onSave = {
                     scope.launch {
                         if (saved) {
                             database.savedSessions().remove(session.id)
+                            notificationRepository.updateSettings { settings -> settings.copy(reminderSessionIds = settings.reminderSessionIds - session.id, scheduledSessionIds = settings.scheduledSessionIds - session.id) }
+                            LocalReminderScheduler.cancel(context, session.id)
                         } else if (hasTimeOverlap(session, savedSessions)) {
                             onMessage("This session overlaps another session in My Agenda.")
                         } else {
@@ -351,7 +379,7 @@ private fun AgendaSessionRow(session: AgendaSession, saved: Boolean, modifier: M
 }
 
 @Composable
-private fun SessionDetail(session: AgendaSession, saved: Boolean, onSave: () -> Unit) {
+private fun SessionDetail(session: AgendaSession, saved: Boolean, reminderEnabled: Boolean, remindersAvailable: Boolean, onReminderChanged: (Boolean) -> Unit, onSave: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("DAY ${session.dayIndex} · PAGE ${session.sourcePage}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         Text(session.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
@@ -370,6 +398,15 @@ private fun SessionDetail(session: AgendaSession, saved: Boolean, onSave: () -> 
             Text(session.sourceAttribution, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
         }
         Text("Source: CyberWeek Africa 2026 brochure, page ${session.sourcePage}.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (saved) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text("Session reminder", style = MaterialTheme.typography.titleSmall)
+                    Text(if (remindersAvailable) "Remind before this session starts." else "Enable reminders in Notifications settings first.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = reminderEnabled, onCheckedChange = onReminderChanged, enabled = remindersAvailable || reminderEnabled)
+            }
+        }
         Button(onClick = onSave, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(CyberWeekCorners.medium.dp), colors = ButtonDefaults.buttonColors()) {
             Icon(PhosphorIcons.Regular.BookmarkSimple, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(if (saved) "Remove from My Agenda" else "Save to My Agenda")
         }

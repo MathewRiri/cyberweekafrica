@@ -153,6 +153,9 @@ interface MyAgendaDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(session: SavedAgendaSession): Long
 
+    @Query("SELECT * FROM saved_agenda_sessions ORDER BY date, CASE WHEN start IS NULL THEN 1 ELSE 0 END, start")
+    suspend fun getAll(): List<SavedAgendaSession>
+
     @Query("DELETE FROM saved_agenda_sessions WHERE sessionId = :sessionId")
     suspend fun remove(sessionId: String)
 }

@@ -20,6 +20,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,14 +38,26 @@ import com.cyberweekcompanion.app.feature.agenda.AgendaScreen
 import com.cyberweekcompanion.app.feature.networking.NetworkingScreen
 import com.cyberweekcompanion.app.feature.exhibition.ExhibitionCentreFlow
 import com.cyberweekcompanion.app.data.local.MyAgendaDatabase
+import com.cyberweekcompanion.app.data.local.PartnerCatalogSource
+import com.cyberweekcompanion.app.data.local.NotificationRepository
+import com.cyberweekcompanion.app.data.local.LocalReminderScheduler
+import com.cyberweekcompanion.app.feature.notifications.NotificationsScreen
+import com.cyberweekcompanion.app.feature.assistant.AssistantScreen
+import com.cyberweekcompanion.app.feature.assistant.AssistantAction
+import com.cyberweekcompanion.app.feature.assistant.AssistantActionType
+import com.cyberweekcompanion.app.feature.partners.PartnersSponsorsFlow
 import com.cyberweekcompanion.app.ui.navigation.AppBottomNavigation
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
 import com.cyberweekcompanion.app.ui.theme.CyberweekCompanionTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val notificationSessionId = androidx.compose.runtime.mutableStateOf<String?>(null)
+    private val notificationTapToken = androidx.compose.runtime.mutableIntStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        notificationSessionId.value = intent.getStringExtra(LocalReminderScheduler.EXTRA_SESSION_ID)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(
                 lightScrim = android.graphics.Color.TRANSPARENT,
@@ -56,23 +70,45 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             CyberweekCompanionTheme {
-                CyberWeekAppFoundation()
+                CyberWeekAppFoundation(notificationSessionId.value, notificationTapToken.intValue)
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        notificationSessionId.value = intent.getStringExtra(LocalReminderScheduler.EXTRA_SESSION_ID)
+        notificationTapToken.intValue++
     }
 }
 
 @Composable
-private fun CyberWeekAppFoundation() {
+private fun CyberWeekAppFoundation(initialNotificationSessionId: String? = null, notificationTapToken: Int = 0) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val database = remember(context) { MyAgendaDatabase.get(context) }
+    val partnerCatalog = remember(context) { PartnerCatalogSource.load(context) }
+    val notificationRepository = remember(context) { NotificationRepository.get(context) }
+    val notificationState by notificationRepository.state.collectAsState()
     var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME.name) }
     var pendingAgendaSessionId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingSpeakerId by rememberSaveable { mutableStateOf<String?>(null) }
     var openSpeakerDirectory by rememberSaveable { mutableStateOf(false) }
     var openExhibition by rememberSaveable { mutableStateOf(false) }
+    var openPartners by rememberSaveable { mutableStateOf(false) }
+    var openNotifications by rememberSaveable { mutableStateOf(false) }
     val destination = AppDestination.valueOf(selectedDestination)
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(database, context) { LocalReminderScheduler.reconcile(context) }
+    LaunchedEffect(initialNotificationSessionId, notificationTapToken) {
+        if (initialNotificationSessionId != null) {
+            pendingAgendaSessionId = initialNotificationSessionId
+            selectedDestination = AppDestination.AGENDA.name
+            openNotifications = false
+        }
+    }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -81,11 +117,28 @@ private fun CyberWeekAppFoundation() {
         bottomBar = {
             AppBottomNavigation(
                 selectedDestination = destination,
-                onDestinationSelected = { selectedDestination = it.name; openExhibition = false }
+                onDestinationSelected = { selectedDestination = it.name; openExhibition = false; openPartners = false; openNotifications = false }
             )
         }
     ) { contentPadding ->
-        if (openExhibition && destination == AppDestination.HOME) {
+        if (openNotifications && destination == AppDestination.HOME) {
+            NotificationsScreen(
+                repository = notificationRepository,
+                onClose = { openNotifications = false },
+                onOpenSession = { sessionId ->
+                    pendingAgendaSessionId = sessionId
+                    openNotifications = false
+                    selectedDestination = AppDestination.AGENDA.name
+                },
+                modifier = Modifier.fillMaxSize().padding(contentPadding)
+            )
+        } else if (openPartners && destination == AppDestination.HOME) {
+            PartnersSponsorsFlow(
+                catalog = partnerCatalog,
+                onClose = { openPartners = false },
+                modifier = Modifier.fillMaxSize().padding(contentPadding)
+            )
+        } else if (openExhibition && destination == AppDestination.HOME) {
             ExhibitionCentreFlow(
                 database = database,
                 onClose = { openExhibition = false },
@@ -98,6 +151,10 @@ private fun CyberWeekAppFoundation() {
             )
         } else when (destination) {
             AppDestination.HOME -> HomeScreen(
+                partners = partnerCatalog,
+                onOpenPartners = { openPartners = true },
+                notificationUnreadCount = notificationState.unreadCount,
+                onOpenNotifications = { openNotifications = true },
                 onNavigate = { selectedDestination = it.name },
                 onOpenExhibition = { openExhibition = true },
                 onOpenSpeakers = {
@@ -118,10 +175,53 @@ private fun CyberWeekAppFoundation() {
             AppDestination.AGENDA -> AgendaScreen(
                 onMessage = { message -> coroutineScope.launch { snackbarHostState.showSnackbar(message) } },
                 initialSessionId = pendingAgendaSessionId,
+                initialSpeakerId = pendingSpeakerId,
                 openSpeakerDirectoryOnStart = openSpeakerDirectory,
                 onInitialNavigationConsumed = {
                     pendingAgendaSessionId = null
+                    pendingSpeakerId = null
                     openSpeakerDirectory = false
+                },
+                modifier = Modifier.fillMaxSize().padding(contentPadding)
+            )
+            AppDestination.ASSISTANT -> AssistantScreen(
+                database = database,
+                onAction = { action ->
+                    openNotifications = false
+                    when (action.type) {
+                        AssistantActionType.OPEN_AGENDA -> {
+                            openSpeakerDirectory = false
+                            pendingSpeakerId = null
+                            pendingAgendaSessionId = null
+                            selectedDestination = AppDestination.AGENDA.name
+                        }
+                        AssistantActionType.OPEN_AGENDA_SESSION -> {
+                            openSpeakerDirectory = false
+                            pendingSpeakerId = null
+                            pendingAgendaSessionId = action.recordId
+                            selectedDestination = AppDestination.AGENDA.name
+                        }
+                        AssistantActionType.OPEN_SPEAKER -> {
+                            pendingAgendaSessionId = null
+                            if (action.recordId == null) {
+                                pendingSpeakerId = null
+                                openSpeakerDirectory = true
+                            } else {
+                                pendingSpeakerId = action.recordId
+                                openSpeakerDirectory = false
+                            }
+                            selectedDestination = AppDestination.AGENDA.name
+                        }
+                        AssistantActionType.OPEN_PARTNERS -> {
+                            openPartners = true
+                            selectedDestination = AppDestination.HOME.name
+                        }
+                        AssistantActionType.OPEN_EXHIBITION -> {
+                            openExhibition = true
+                            selectedDestination = AppDestination.HOME.name
+                        }
+                        AssistantActionType.OPEN_NETWORKING -> selectedDestination = AppDestination.SOCIAL.name
+                    }
                 },
                 modifier = Modifier.fillMaxSize().padding(contentPadding)
             )
