@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Regular
 import com.adamglin.phosphoricons.regular.Bell
+import com.adamglin.phosphoricons.regular.UserCircle
 import com.cyberweekcompanion.app.feature.home.components.AnnouncementsSection
 import com.cyberweekcompanion.app.feature.home.components.HomeHeroCard
 import com.cyberweekcompanion.app.feature.home.components.PartnersPreview
@@ -47,6 +48,7 @@ fun HomeScreen(
     onOpenPartners: () -> Unit = { onUnavailableAction("Sponsors and Exhibitors") },
     notificationUnreadCount: Int = 0,
     onOpenNotifications: () -> Unit = { onUnavailableAction("Notifications") },
+    onOpenAccount: () -> Unit = { onUnavailableAction("Account") },
     onOpenProgrammeSession: (String) -> Unit = { onNavigate(AppDestination.AGENDA) },
     modifier: Modifier = Modifier
 ) {
@@ -64,7 +66,7 @@ fun HomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(CyberWeekSpacing.sectionGap.dp)
     ) {
-        item(key = "top-bar") { HomeTopBar(notificationUnreadCount, onOpenNotifications) }
+        item(key = "top-bar") { HomeTopBar(notificationUnreadCount, onOpenNotifications, onOpenAccount) }
         item(key = "welcome") { WelcomeSection() }
         item(key = "hero") { HomeHeroCard(onExploreProgramme = { onNavigate(AppDestination.AGENDA) }) }
         item(key = "programme-heading") {
@@ -109,7 +111,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeTopBar(notificationUnreadCount: Int, onNotificationsClick: () -> Unit) {
+private fun HomeTopBar(notificationUnreadCount: Int, onNotificationsClick: () -> Unit, onAccountClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -127,11 +129,19 @@ private fun HomeTopBar(notificationUnreadCount: Int, onNotificationsClick: () ->
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        BadgedBox(badge = { if (notificationUnreadCount > 0) Badge { Text(if (notificationUnreadCount > 99) "99+" else notificationUnreadCount.toString()) } }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            BadgedBox(badge = { if (notificationUnreadCount > 0) Badge { Text(if (notificationUnreadCount > 99) "99+" else notificationUnreadCount.toString()) } }) {
+                IconButton(
+                    imageVector = PhosphorIcons.Regular.Bell,
+                    contentDescription = if (notificationUnreadCount > 0) "Notifications, $notificationUnreadCount unread" else "Notifications",
+                    onClick = onNotificationsClick,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             IconButton(
-                imageVector = PhosphorIcons.Regular.Bell,
-                contentDescription = if (notificationUnreadCount > 0) "Notifications, $notificationUnreadCount unread" else "Notifications",
-                onClick = onNotificationsClick,
+                imageVector = PhosphorIcons.Regular.UserCircle,
+                contentDescription = "Account and preferences",
+                onClick = onAccountClick,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

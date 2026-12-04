@@ -41,6 +41,18 @@ class NotificationModelsTest {
         assertEquals(setOf("session-a"), restored.state.value.settings.reminderSessionIds)
     }
 
+    @Test fun clearingHistoryKeepsNotificationPreferences() {
+        val store = MemoryStore()
+        val repository = NotificationRepository(store)
+        repository.updateSettings { it.copy(notificationsEnabled = true, agendaRemindersEnabled = true, reminderMinutes = 30) }
+        repository.addNotification(item("history"))
+        repository.clearHistory()
+        assertTrue(repository.state.value.items.isEmpty())
+        assertTrue(repository.state.value.settings.notificationsEnabled)
+        assertTrue(repository.state.value.settings.agendaRemindersEnabled)
+        assertEquals(30, repository.state.value.settings.reminderMinutes)
+    }
+
     @Test fun reminderPlanIntersectsSavedSessionsAndDisablesCleanly() {
         val active = NotificationSettings(true, true, reminderSessionIds = setOf("a", "b"))
         assertEquals(setOf("a"), desiredReminderSessionIds(active, setOf("a")))

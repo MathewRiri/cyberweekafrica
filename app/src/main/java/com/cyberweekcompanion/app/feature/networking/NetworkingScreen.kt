@@ -121,7 +121,7 @@ private fun NetworkingHome(profile: NetworkingProfileEntity?, connections: List<
 }
 
 @Composable
-private fun ProfileEditor(existing: NetworkingProfileEntity?, onBack: () -> Unit, onSave: (NetworkingProfile) -> Unit, onDelete: () -> Unit, modifier: Modifier) {
+internal fun ProfileEditor(existing: NetworkingProfileEntity?, onBack: () -> Unit, onSave: (NetworkingProfile) -> Unit, onDelete: () -> Unit, modifier: Modifier, backLabel: String = "Networking", allowDelete: Boolean = true) {
     var confirmDelete by remember { mutableStateOf(false) }
     var name by remember(existing) { mutableStateOf(existing?.fullName.orEmpty()) }
     var title by remember(existing) { mutableStateOf(existing?.professionalTitle.orEmpty()) }
@@ -139,7 +139,7 @@ private fun ProfileEditor(existing: NetworkingProfileEntity?, onBack: () -> Unit
     val emailInvalid = email.isNotBlank() && !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
     val urlInvalid = website.isNotBlank() && runCatching { java.net.URI(website).let { it.scheme !in setOf("http", "https") || it.host.isNullOrBlank() } }.getOrDefault(true)
     Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        TextButton(onClick = onBack) { Text("←  Networking") }
+        TextButton(onClick = onBack) { Text("←  $backLabel") }
         Text(if (existing == null) "Your networking profile" else "Edit your profile", style = MaterialTheme.typography.headlineMedium)
         Text("Only the fields you mark as public are included in your QR code. Name is always shown.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         values.forEachIndexed { index, value ->
@@ -151,17 +151,17 @@ private fun ProfileEditor(existing: NetworkingProfileEntity?, onBack: () -> Unit
             }
         }
         PrimaryButton("Save profile", { if (name.isNotBlank() && name.length <= 120 && values.none { it.length > 1000 } && !emailInvalid && !urlInvalid) onSave(NetworkingProfile(name, title, organisation, interests, introduction, email, website, publicFields.toSet())) }, modifier = Modifier.fillMaxWidth(), enabled = name.isNotBlank() && name.length <= 120 && values.none { it.length > 1000 } && !emailInvalid && !urlInvalid)
-        if (existing != null) TextButton(onClick = { confirmDelete = true }) { Text("Delete profile and all local connections", color = MaterialTheme.colorScheme.error) }
+        if (existing != null && allowDelete) TextButton(onClick = { confirmDelete = true }) { Text("Delete profile and all local connections", color = MaterialTheme.colorScheme.error) }
         Text("Optional fields stay private unless you select them. Sharing is your choice.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text("Delete your profile?") }, text = { Text("Your local profile and all saved connections will be removed from this device.") }, confirmButton = { TextButton(onClick = onDelete) { Text("Delete", color = MaterialTheme.colorScheme.error) } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } })
 }
 
 @Composable
-private fun MyQrScreen(profile: NetworkingProfile?, context: Context, onBack: () -> Unit, onEdit: () -> Unit, modifier: Modifier) {
+internal fun MyQrScreen(profile: NetworkingProfile?, context: Context, onBack: () -> Unit, onEdit: () -> Unit, modifier: Modifier, backLabel: String = "Networking") {
     val bitmap = remember(profile) { profile?.let { makeQr(NetworkingQrPayload.encode(it)) } }
     Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) { Text("←  Networking") }
+        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) { Text("←  $backLabel") }
         Text("Your networking QR", style = MaterialTheme.typography.headlineMedium)
         if (profile == null || bitmap == null) {
             Text("Create a profile before making a QR code.")

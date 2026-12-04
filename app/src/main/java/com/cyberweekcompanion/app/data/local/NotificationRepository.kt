@@ -39,6 +39,10 @@ class NotificationRepository(private val store: NotificationStateStore) {
         persist(mutableState.value.copy(items = mutableState.value.items.markAllAsRead()))
     }
 
+    @Synchronized fun clearHistory() {
+        persist(mutableState.value.copy(items = emptyList()))
+    }
+
     private fun load(): NotificationState = runCatching {
         store.read()?.let { gson.fromJson(it, NotificationState::class.java) } ?: NotificationState()
     }.getOrNull() ?: NotificationState()

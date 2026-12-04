@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.cyberweekcompanion.app.feature.home.HomeScreen
 import com.cyberweekcompanion.app.feature.agenda.AgendaScreen
@@ -41,6 +42,8 @@ import com.cyberweekcompanion.app.data.local.MyAgendaDatabase
 import com.cyberweekcompanion.app.data.local.PartnerCatalogSource
 import com.cyberweekcompanion.app.data.local.NotificationRepository
 import com.cyberweekcompanion.app.data.local.LocalReminderScheduler
+import com.cyberweekcompanion.app.data.local.ThemePreferenceRepository
+import com.cyberweekcompanion.app.feature.account.AccountScreen
 import com.cyberweekcompanion.app.feature.notifications.NotificationsScreen
 import com.cyberweekcompanion.app.feature.assistant.AssistantScreen
 import com.cyberweekcompanion.app.feature.assistant.AssistantAction
@@ -69,8 +72,11 @@ class MainActivity : ComponentActivity() {
             )
         )
         setContent {
-            CyberweekCompanionTheme {
-                CyberWeekAppFoundation(notificationSessionId.value, notificationTapToken.intValue)
+            val context = LocalContext.current
+            val themePreferences = remember(context) { ThemePreferenceRepository.get(context) }
+            val themeMode by themePreferences.mode.collectAsState()
+            CyberweekCompanionTheme(themeMode) {
+                CyberWeekAppFoundation(themePreferences, notificationSessionId.value, notificationTapToken.intValue)
             }
         }
     }
@@ -84,7 +90,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun CyberWeekAppFoundation(initialNotificationSessionId: String? = null, notificationTapToken: Int = 0) {
+private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, initialNotificationSessionId: String? = null, notificationTapToken: Int = 0) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val database = remember(context) { MyAgendaDatabase.get(context) }
     val partnerCatalog = remember(context) { PartnerCatalogSource.load(context) }
@@ -97,6 +103,7 @@ private fun CyberWeekAppFoundation(initialNotificationSessionId: String? = null,
     var openExhibition by rememberSaveable { mutableStateOf(false) }
     var openPartners by rememberSaveable { mutableStateOf(false) }
     var openNotifications by rememberSaveable { mutableStateOf(false) }
+    var openAccount by rememberSaveable { mutableStateOf(false) }
     val destination = AppDestination.valueOf(selectedDestination)
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
@@ -117,11 +124,20 @@ private fun CyberWeekAppFoundation(initialNotificationSessionId: String? = null,
         bottomBar = {
             AppBottomNavigation(
                 selectedDestination = destination,
-                onDestinationSelected = { selectedDestination = it.name; openExhibition = false; openPartners = false; openNotifications = false }
+                onDestinationSelected = { selectedDestination = it.name; openExhibition = false; openPartners = false; openNotifications = false; openAccount = false }
             )
         }
     ) { contentPadding ->
-        if (openNotifications && destination == AppDestination.HOME) {
+        if (openAccount && destination == AppDestination.HOME) {
+            AccountScreen(
+                database = database,
+                themePreferences = themePreferences,
+                notificationRepository = notificationRepository,
+                onClose = { openAccount = false },
+                onOpenAgenda = { openAccount = false; selectedDestination = AppDestination.AGENDA.name },
+                modifier = Modifier.fillMaxSize().padding(contentPadding)
+            )
+        } else if (openNotifications && destination == AppDestination.HOME) {
             NotificationsScreen(
                 repository = notificationRepository,
                 onClose = { openNotifications = false },
@@ -155,6 +171,7 @@ private fun CyberWeekAppFoundation(initialNotificationSessionId: String? = null,
                 onOpenPartners = { openPartners = true },
                 notificationUnreadCount = notificationState.unreadCount,
                 onOpenNotifications = { openNotifications = true },
+                onOpenAccount = { openAccount = true },
                 onNavigate = { selectedDestination = it.name },
                 onOpenExhibition = { openExhibition = true },
                 onOpenSpeakers = {

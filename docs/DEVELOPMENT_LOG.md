@@ -205,3 +205,20 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 - `./gradlew.bat testDebugUnitTest assembleDebug` passed: 33 JVM tests and debug APK assembly succeeded.
 - The connected instrumentation task was attempted because a device was listed. Gradle compiled Android test sources, but Android Test Runner did not execute tests: it could not install `app-debug.apk` over the existing package (`INSTALL_FAILED_ALREADY_EXISTS`) and reported an unknown test-package uninstall. No app data was uninstalled. Device UI behavior remains unverified.
 - `git diff --check` passed. No commit or push was made.
+
+## Phase 10 — Account, profile & personalisation
+
+### Implemented
+
+- Added a nested Account hub from the existing Home header. The five bottom destinations are unchanged.
+- Account reads and edits the existing Room Networking profile and reuses its profile editor, QR screen, `publicFields` visibility settings, and versioned QR encoder. The Account view shows which fields are approved for sharing; saved edits become the source for the next QR.
+- Added persisted System/Light/Dark selection using the existing `ThemeMode` and theme implementation. Theme preference uses a small app-private SharedPreferences store.
+- Integrated the existing notification settings/history screen and repository, and linked to the existing My Agenda list with its saved-session count. Connection count also comes from the existing Networking DAO.
+- Added separate confirmed actions to clear notification history, reset appearance/notification preferences, or clear only the local Networking profile and connections. Reset cancels tracked reminder alarms and retains notification history and attendee records. No misleading conversation-history action is shown because Assistant conversations are not persisted.
+- No Room entities or migrations changed. Added Account implementation and validation documentation.
+
+### Verification
+
+- Focused tests cover theme preference persistence/fallback, shared profile model consistency, latest saved field selection in QR payloads, separate notification-history clearing, and confirmation gating for destructive actions.
+- `./gradlew.bat testDebugUnitTest assembleDebug` passed: 40 JVM tests, with debug APK assembly successful. `git diff --check` passed.
+- Device/emulator availability and UI verification are recorded in `ACCOUNT_PROFILE_VALIDATION.md`.

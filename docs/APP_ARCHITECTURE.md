@@ -19,6 +19,7 @@ app/src/main/
 |       |-- SpeakerDirectorySource.kt    # speaker JSON reader
 |       `-- MyAgendaStorage.kt            # Room saved-session storage
     |-- feature/
+    |   |-- account/AccountScreen.kt       # local profile, appearance and data preferences
 |   |-- home/                            # Home and featured programme entry
 |   |-- agenda/AgendaScreen.kt           # day browsing, search, filters and details
 |   |-- speakers/SpeakerDirectoryScreen.kt # directory and profile view
@@ -70,14 +71,22 @@ The brochure's Page 19 says to collect stamps from different vendors for a chanc
 
 Agenda uses the existing explicit light and dark Material 3 schemes, Inter typography, forest and paper palette, 20 dp card treatment, and Phosphor icons. It is scrollable and uses a four-column day selector sized to fit narrow phones. `MainActivity` still handles transparent edge-to-edge system bars. The feature adds Room and its KSP compiler integration without changing the existing Android Gradle Plugin, Kotlin, SDK, or Compose BOM versions.
 
+## Account and personalisation
+
+Home's person icon opens Account as a nested Home flow; the five-item navigation is unchanged. `AccountScreen` reads the same Room `networking_profile` row and connection records as Social and reuses the existing editor and personal QR screen. QR generation always uses the latest saved profile and the existing field-level `publicFields` consent; there is no separate Account profile or online profile hosting. Local appearance selection is stored by `ThemePreferenceRepository` in app-private SharedPreferences and feeds the existing `ThemeMode` Material 3 theme. Notification controls route to the existing `NotificationRepository` and `NotificationsScreen`; My Agenda links to the existing Agenda/Room records.
+
+Account data actions are separate and confirmed. Clearing notification history leaves its preferences intact; resetting preferences returns theme to System default, disables notification preferences, and cancels tracked alarms while preserving history and user records; clearing networking data deletes only the local networking profile and connections. Assistant conversation turns remain memory-only. No Room schema change was introduced.
+
 ## Current limits
 
 - The schedule is a local, brochure-derived snapshot with no publishing/update mechanism.
 - Some source rows are untimed or marked TBC; they are retained without inferred times.
 - The source contains a day-one gap, day-three overlap, and day-four ordering/overlap issue; source validation is in `AGENDA_SOURCE_VALIDATION.md`.
 - No venue/room values, separate session descriptions, verified biographies, standalone speaker portraits, or inferred per-session agenda pillars are added.
-- Assistant and Questions remain unimplemented. No official exhibitor inventory or exhibition map is available in the supplied source.
+- Questions remains unimplemented. No official exhibitor inventory or exhibition map is available in the supplied source.
 - Navigation remains the existing saveable destination selector rather than a back-stack navigation graph.
+
+Account profiles are local and are not verified or synced. There is no authentication or backend.
 
 ## Partners and sponsors directory
 
