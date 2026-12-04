@@ -13,6 +13,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import kotlinx.coroutines.flow.Flow
+import androidx.room.ColumnInfo
 
 @Entity(tableName = "saved_agenda_sessions")
 data class SavedAgendaSession(
@@ -50,6 +51,37 @@ data class ConnectionEntity(
     val connectedAt: Long
 )
 
+@Entity(tableName = "exhibitors")
+data class ExhibitorEntity(
+    @PrimaryKey val exhibitorId: String,
+    val organisationName: String,
+    val description: String? = null,
+    val category: String? = null,
+    val boothNumber: String? = null,
+    val location: String? = null,
+    val website: String? = null
+)
+
+@Entity(tableName = "exhibition_stamp_notes")
+data class ExhibitionStampEntity(
+    @PrimaryKey val stampId: String,
+    val label: String,
+    val createdAt: Long
+)
+
+@Entity(tableName = "collected_exhibition_stamps")
+data class CollectedStampEntity(
+    @PrimaryKey val stampId: String,
+    val collectedAt: Long
+)
+
+data class ExhibitionStampRow(
+    val stampId: String,
+    val label: String,
+    val createdAt: Long,
+    @ColumnInfo(name = "collectedAt") val collectedAt: Long?
+)
+
 @Dao
 interface NetworkingDao {
     @Query("SELECT * FROM networking_profile WHERE profileKey = 'local_profile'")
@@ -81,6 +113,39 @@ interface NetworkingDao {
 }
 
 @Dao
+interface ExhibitionDao {
+    @Query("SELECT * FROM exhibitors ORDER BY organisationName COLLATE NOCASE")
+    fun observeExhibitors(): Flow<List<ExhibitorEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertExhibitors(exhibitors: List<ExhibitorEntity>)
+
+    @Query("SELECT * FROM exhibitors WHERE exhibitorId = :id LIMIT 1")
+    suspend fun getExhibitor(id: String): ExhibitorEntity?
+
+    @Query("SELECT s.stampId, s.label, s.createdAt, c.collectedAt AS collectedAt FROM exhibition_stamp_notes s LEFT JOIN collected_exhibition_stamps c ON c.stampId = s.stampId ORDER BY s.createdAt DESC")
+    fun observeStampCollection(): Flow<List<ExhibitionStampRow>>
+
+    @Query("SELECT s.stampId, s.label, s.createdAt, c.collectedAt AS collectedAt FROM exhibition_stamp_notes s LEFT JOIN collected_exhibition_stamps c ON c.stampId = s.stampId WHERE s.stampId = :id LIMIT 1")
+    fun observeStamp(id: String): Flow<ExhibitionStampRow?>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addStamp(stamp: ExhibitionStampEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun markCollected(stamp: CollectedStampEntity): Long
+
+    @Query("DELETE FROM collected_exhibition_stamps WHERE stampId = :id")
+    suspend fun markUncollected(id: String)
+
+    @Query("DELETE FROM collected_exhibition_stamps WHERE stampId = :id")
+    suspend fun removeStampFromHistory(id: String)
+
+    @Query("DELETE FROM exhibition_stamp_notes WHERE stampId = :id")
+    suspend fun removeStamp(id: String)
+}
+
+@Dao
 interface MyAgendaDao {
     @Query("SELECT * FROM saved_agenda_sessions ORDER BY date, CASE WHEN start IS NULL THEN 1 ELSE 0 END, start")
     fun observeSaved(): Flow<List<SavedAgendaSession>>
@@ -92,16 +157,18 @@ interface MyAgendaDao {
     suspend fun remove(sessionId: String)
 }
 
-@Database(entities = [SavedAgendaSession::class, NetworkingProfileEntity::class, ConnectionEntity::class], version = 2, exportSchema = false)
+@Database(entities = [SavedAgendaSession::class, NetworkingProfileEntity::class, ConnectionEntity::class, ExhibitorEntity::class, ExhibitionStampEntity::class, CollectedStampEntity::class], version = 3, exportSchema = false)
 abstract class MyAgendaDatabase : RoomDatabase() {
     abstract fun savedSessions(): MyAgendaDao
     abstract fun networking(): NetworkingDao
+    abstract fun exhibition(): ExhibitionDao
 
     companion object {
         @Volatile private var instance: MyAgendaDatabase? = null
         fun get(context: Context): MyAgendaDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, MyAgendaDatabase::class.java, "my-agenda.db")
                 .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_2_3)
                 .build().also { instance = it }
         }
 
@@ -109,6 +176,14 @@ abstract class MyAgendaDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE IF NOT EXISTS networking_profile (profileKey TEXT NOT NULL PRIMARY KEY, fullName TEXT NOT NULL, professionalTitle TEXT NOT NULL, organisation TEXT NOT NULL, interests TEXT NOT NULL, introduction TEXT NOT NULL, email TEXT NOT NULL, website TEXT NOT NULL, publicFields TEXT NOT NULL)")
                 db.execSQL("CREATE TABLE IF NOT EXISTS networking_connections (connectionId TEXT NOT NULL PRIMARY KEY, fullName TEXT NOT NULL, professionalTitle TEXT NOT NULL, organisation TEXT NOT NULL, interests TEXT NOT NULL, introduction TEXT NOT NULL, email TEXT NOT NULL, website TEXT NOT NULL, connectedAt INTEGER NOT NULL)")
+            }
+        }
+
+        internal val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS exhibitors (exhibitorId TEXT NOT NULL PRIMARY KEY, organisationName TEXT NOT NULL, description TEXT, category TEXT, boothNumber TEXT, location TEXT, website TEXT)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS exhibition_stamp_notes (stampId TEXT NOT NULL PRIMARY KEY, label TEXT NOT NULL, createdAt INTEGER NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS collected_exhibition_stamps (stampId TEXT NOT NULL PRIMARY KEY, collectedAt INTEGER NOT NULL)")
             }
         }
     }

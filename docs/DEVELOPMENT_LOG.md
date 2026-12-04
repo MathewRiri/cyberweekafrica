@@ -138,6 +138,23 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 ### Verification
 
 - JVM tests cover payload field consent, malformed and unsupported payloads, empty names, and invalid URLs.
-- ./gradlew.bat testDebugUnitTest assembleDebug succeeded after the final source changes. The networking payload suite passed all 5 tests, including QR image round-trip and payload capacity checks, including QR image round-trip encode/decode; all existing unit tests passed.
+- ./gradlew.bat testDebugUnitTest assembleDebug passed. The networking payload suite passed all 5 tests, including QR image round-trip and payload capacity checks; existing unit tests passed.
 - ./gradlew.bat testDebugUnitTest connectedDebugAndroidTest assembleDebug ran unit tests and assembled both debug APKs successfully, then stopped at connectedDebugAndroidTest with No connected devices. The new Room persistence/duplicate instrumentation test and existing UI/navigation instrumentation tests were not executed. Camera scanning, permission interactions, light/dark rendering, and screen-size checks also need a connected emulator or device.
 - Checked the bundled agenda JSON: it contains 11 existing titles with network across Days 1 to 3. The Networking preview consumes those rows and links original IDs to Agenda. git diff --check passed. No commits or pushes were made.
+
+## Phase 6 - Exhibition Centre and digital stamp collection
+
+### Implemented
+
+- Connected the Home Exhibition Centre quick-access row to a nested exhibition flow; the five-item bottom navigation remains unchanged.
+- Added an exhibitor directory with combined text/category filtering, source-field detail layout and neutral Phosphor fallback. The verified exhibitor count is zero; no organizations, categories, booths, locations, websites, or map were invented.
+- Reused the two existing Agenda rows whose titles mention the exhibition, including the Day 1 VIP exhibition visit attribution.
+- Added a local stamp-note prototype with entered labels, collected/uncollected states, item details, timestamped collection history, progress over the user's own labels, and duplicate prevention. It is explicitly not proof of attendance and does not administer the source's prize activity.
+- Added Room v3 entities and the 2-to-3 migration for exhibitors and personal stamp notes. Saved Agenda and networking data remain in the existing database.
+- Added `docs/EXHIBITION_IMPLEMENTATION.md` and `docs/EXHIBITION_SOURCE_VALIDATION.md`; updated architecture, roadmap and this log.
+
+### Verification
+
+- `./gradlew.bat testDebugUnitTest assembleDebug` succeeded. The three exhibition model tests passed for combined search/category filtering, progress calculation, and stable distinct stamp identifiers; existing unit tests also passed.
+- `./gradlew.bat compileDebugAndroidTestKotlin` succeeded, compiling the stamp persistence/duplicate test, 2-to-3 data-preservation migration test, and Home-to-Exhibition navigation test. No connected emulator/device was available to execute these instrumentation tests, UI navigation, or rendered theme/screen-size checks.
+- Checked the source transcription and Agenda asset: zero verified exhibitor records, zero categories and maps; two Agenda titles explicitly mention an exhibition. `git diff --check` passed. No commits or pushes were made.

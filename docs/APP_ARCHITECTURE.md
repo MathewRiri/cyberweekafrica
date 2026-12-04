@@ -13,6 +13,7 @@ app/src/main/
     |-- data/
     |   |-- model/AgendaModels.kt            # day, session, theme, format and filter types
     |   |-- model/NetworkingModels.kt        # local networking profile and v1 QR validation
+    |   |-- model/ExhibitionModels.kt        # exhibitor filtering and personal stamp IDs/progress
     |   `-- local/
 |       |-- AgendaProgramSource.kt       # programme JSON reader
 |       |-- SpeakerDirectorySource.kt    # speaker JSON reader
@@ -21,7 +22,8 @@ app/src/main/
 |   |-- home/                            # Home and featured programme entry
 |   |-- agenda/AgendaScreen.kt           # day browsing, search, filters and details
 |   |-- speakers/SpeakerDirectoryScreen.kt # directory and profile view
-|   `-- networking/                         # Social destination, profiles, QR and connections
+|   |-- networking/                         # Social destination, profiles, QR and connections
+|   `-- exhibition/                         # Home-linked exhibitor directory and stamp prototype
     `-- ui/
         |-- components/DesignComponents.kt
         |-- navigation/AppNavigation.kt       # exactly five destinations
@@ -44,7 +46,7 @@ The PDF provides twelve agenda pillars and four day-level distributions, but doe
 
 Room stores only the fields needed to persist a user's saved-session selection and render the saved list: session ID, date, day index, time range, and title. The session ID is the primary key, and inserts use `IGNORE`, preventing duplicates. Entries are observed in date/time order. Saving a session that overlaps an already saved timed session on the same date is rejected and reported to the user; adjacent sessions are allowed. Untimed and TBC rows are not overlap-tested.
 
-Saved selection is local to the device and persists across app restarts. The official programme asset remains immutable and separate from the user's saved list. Networking extends schema version 1 to version 2 through a non-destructive migration; subsequent schema changes require another Room migration.
+Saved selection is local to the device and persists across app restarts. The official programme asset remains immutable and separate from the user's saved list. Networking extends schema version 1 to version 2, and Exhibition extends version 2 to version 3, through non-destructive migrations.
 
 ## Networking and local connections
 
@@ -56,6 +58,14 @@ Camera permission is requested only after tapping Start camera. CameraX provides
 
 Networking programme rows are filtered from `AgendaProgramSource` by the published title containing “network”. The screen links those existing session IDs back to Agenda, so programme data is not duplicated or embellished.
 
+## Exhibition directory and digital stamp prototype
+
+The Exhibition Centre is a nested Home flow and does not add a bottom-navigation destination. Its exhibitor directory reads the local Room `exhibitors` table and combines category selection with text search. The supplied brochure does not identify any exhibitors or publish categories, booth numbers, dedicated exhibition locations, websites, or a floor map; therefore no exhibitor rows are seeded and the directory presents a source-based empty state. Programme speaker and partner names are not inferred to be exhibitors.
+
+Room version 3 adds `exhibitors`, `exhibition_stamp_notes`, and `collected_exhibition_stamps`. Migration 2→3 creates these tables without changing the saved Agenda, networking profile, or connection tables. The stamp prototype stores attendee-entered labels, records manual collected/uncollected state and timestamps, and ignores duplicate stable `expo-stamp-v1-` IDs. Counts describe only the user's entered notes. They are not official contest progress, verified attendance, or prize eligibility. Stamp IDs use a separate namespace from networking connection IDs.
+
+The brochure's Page 19 says to collect stamps from different vendors for a chance to win a laptop or tablet, but gives no vendor list, required count, validation method, timeline, or contest terms. The app documents this source limitation and does not administer or promise the prize. The Agenda's existing Day 1 exhibition break / VIP exhibition visit is linked by its original session ID.
+
 ## Design and platform behavior
 
 Agenda uses the existing explicit light and dark Material 3 schemes, Inter typography, forest and paper palette, 20 dp card treatment, and Phosphor icons. It is scrollable and uses a four-column day selector sized to fit narrow phones. `MainActivity` still handles transparent edge-to-edge system bars. The feature adds Room and its KSP compiler integration without changing the existing Android Gradle Plugin, Kotlin, SDK, or Compose BOM versions.
@@ -66,5 +76,5 @@ Agenda uses the existing explicit light and dark Material 3 schemes, Inter typog
 - Some source rows are untimed or marked TBC; they are retained without inferred times.
 - The source contains a day-one gap, day-three overlap, and day-four ordering/overlap issue; source validation is in `AGENDA_SOURCE_VALIDATION.md`.
 - No venue/room values, separate session descriptions, verified biographies, standalone speaker portraits, or inferred per-session agenda pillars are added.
-- Exhibition Centre, Sponsors/Exhibitors, Assistant, and Questions remain unimplemented.
+- Sponsors/Exhibitors, Assistant, and Questions remain unimplemented. No official exhibitor inventory or exhibition map is available in the supplied source.
 - Navigation remains the existing saveable destination selector rather than a back-stack navigation graph.

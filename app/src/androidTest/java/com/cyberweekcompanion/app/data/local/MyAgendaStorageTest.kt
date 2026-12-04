@@ -1,6 +1,8 @@
 package com.cyberweekcompanion.app.data.local
 
 import androidx.room.Room
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.first
@@ -54,6 +56,63 @@ class MyAgendaStorageTest {
             assertEquals(emptyList<ConnectionEntity>(), dao.observeConnections().first())
             db.close()
         } finally {
+            context.deleteDatabase(databaseName)
+        }
+    }
+
+    @Test
+    fun exhibitionStampNoteAndCollectionPersistWithoutDuplicates() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val databaseName = "exhibition-test-${UUID.randomUUID()}.db"
+        try {
+            val db = Room.databaseBuilder(context, MyAgendaDatabase::class.java, databaseName).allowMainThreadQueries().build()
+            val dao = db.exhibition()
+            val stamp = ExhibitionStampEntity("expo-stamp-v1-test", "Booth stamp note", 100L)
+            assertNotEquals(-1L, dao.addStamp(stamp))
+            assertEquals(-1L, dao.addStamp(stamp))
+            assertNotEquals(-1L, dao.markCollected(CollectedStampEntity(stamp.stampId, 200L)))
+            assertEquals(-1L, dao.markCollected(CollectedStampEntity(stamp.stampId, 300L)))
+            assertEquals(200L, dao.observeStampCollection().first().single().collectedAt)
+            db.close()
+
+            val reopened = Room.databaseBuilder(context, MyAgendaDatabase::class.java, databaseName).allowMainThreadQueries().build()
+            assertEquals("Booth stamp note", reopened.exhibition().observeStampCollection().first().single().label)
+            reopened.exhibition().removeStampFromHistory(stamp.stampId)
+            assertEquals(null, reopened.exhibition().observeStampCollection().first().single().collectedAt)
+            reopened.close()
+        } finally {
+            context.deleteDatabase(databaseName)
+        }
+    }
+
+    @Test
+    fun exhibitionMigrationAddsTablesAndPreservesAgendaAndNetworkingRows() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val databaseName = "exhibition-migration-${UUID.randomUUID()}.db"
+        val callback = object : SupportSQLiteOpenHelper.Callback(2) {
+            override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE saved_agenda_sessions (sessionId TEXT NOT NULL PRIMARY KEY, dayIndex INTEGER NOT NULL, date TEXT NOT NULL, start TEXT, end TEXT, title TEXT NOT NULL)")
+                db.execSQL("CREATE TABLE networking_profile (profileKey TEXT NOT NULL PRIMARY KEY, fullName TEXT NOT NULL, professionalTitle TEXT NOT NULL, organisation TEXT NOT NULL, interests TEXT NOT NULL, introduction TEXT NOT NULL, email TEXT NOT NULL, website TEXT NOT NULL, publicFields TEXT NOT NULL)")
+                db.execSQL("CREATE TABLE networking_connections (connectionId TEXT NOT NULL PRIMARY KEY, fullName TEXT NOT NULL, professionalTitle TEXT NOT NULL, organisation TEXT NOT NULL, interests TEXT NOT NULL, introduction TEXT NOT NULL, email TEXT NOT NULL, website TEXT NOT NULL, connectedAt INTEGER NOT NULL)")
+                db.execSQL("INSERT INTO saved_agenda_sessions VALUES ('saved-1', 1, '2026-10-27', '09:00', '09:30', 'Existing session')")
+                db.execSQL("INSERT INTO networking_profile VALUES ('local_profile', 'Existing profile', '', '', '', '', '', '', 'fullName')")
+                db.execSQL("INSERT INTO networking_connections VALUES ('connection-1', 'Existing connection', '', '', '', '', '', '', 123)")
+            }
+            override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+        }
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context).name(databaseName).callback(callback).build()
+        )
+        try {
+            val db = helper.writableDatabase
+            MyAgendaDatabase.MIGRATION_2_3.migrate(db)
+            assertEquals("Existing session", db.query("SELECT title FROM saved_agenda_sessions WHERE sessionId = 'saved-1'").use { it.moveToFirst(); it.getString(0) })
+            assertEquals("Existing profile", db.query("SELECT fullName FROM networking_profile WHERE profileKey = 'local_profile'").use { it.moveToFirst(); it.getString(0) })
+            assertEquals("Existing connection", db.query("SELECT fullName FROM networking_connections WHERE connectionId = 'connection-1'").use { it.moveToFirst(); it.getString(0) })
+            assertEquals(1, db.query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'exhibition_stamp_notes'").use { it.moveToFirst(); it.getInt(0) })
+            helper.close()
+        } finally {
+            helper.close()
             context.deleteDatabase(databaseName)
         }
     }

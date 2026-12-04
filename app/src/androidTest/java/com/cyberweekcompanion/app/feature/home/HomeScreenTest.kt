@@ -125,6 +125,19 @@ class HomeScreenTest {
     }
 
     @Test
+    fun exhibitionQuickAccessOpensTheExhibitionFlow() {
+        var opened = false
+        composeRule.setContent {
+            CyberweekCompanionTheme {
+                HomeScreen(onNavigate = {}, onUnavailableAction = {}, onOpenExhibition = { opened = true })
+            }
+        }
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Exhibition Centre"))
+        composeRule.onNodeWithText("Exhibition Centre").performClick()
+        assertEquals(true, opened)
+    }
+
+    @Test
     fun welcomeIsGenericAndPartnerAreaShowsUnpublishedState() {
         composeRule.setContent {
             CyberweekCompanionTheme {

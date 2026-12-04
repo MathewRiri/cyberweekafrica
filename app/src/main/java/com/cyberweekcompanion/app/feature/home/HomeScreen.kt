@@ -39,6 +39,7 @@ fun HomeScreen(
     onNavigate: (AppDestination) -> Unit,
     onUnavailableAction: (String) -> Unit,
     onOpenSpeakers: () -> Unit = {},
+    onOpenExhibition: () -> Unit = { onUnavailableAction("Exhibition Centre") },
     onOpenProgrammeSession: (String) -> Unit = { onNavigate(AppDestination.AGENDA) },
     modifier: Modifier = Modifier
 ) {
@@ -88,6 +89,7 @@ fun HomeScreen(
         item(key = "quick-access-grid") {
             QuickAccessGrid(
                 onMyAgendaClick = { onNavigate(AppDestination.AGENDA) },
+                onExhibitionClick = onOpenExhibition,
                 onUnavailableAction = onUnavailableAction
             )
         }

@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.cyberweekcompanion.app.feature.home.HomeScreen
 import com.cyberweekcompanion.app.feature.agenda.AgendaScreen
 import com.cyberweekcompanion.app.feature.networking.NetworkingScreen
+import com.cyberweekcompanion.app.feature.exhibition.ExhibitionCentreFlow
 import com.cyberweekcompanion.app.data.local.MyAgendaDatabase
 import com.cyberweekcompanion.app.ui.navigation.AppBottomNavigation
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
@@ -68,6 +69,7 @@ private fun CyberWeekAppFoundation() {
     var selectedDestination by rememberSaveable { mutableStateOf(AppDestination.HOME.name) }
     var pendingAgendaSessionId by rememberSaveable { mutableStateOf<String?>(null) }
     var openSpeakerDirectory by rememberSaveable { mutableStateOf(false) }
+    var openExhibition by rememberSaveable { mutableStateOf(false) }
     val destination = AppDestination.valueOf(selectedDestination)
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
@@ -79,13 +81,25 @@ private fun CyberWeekAppFoundation() {
         bottomBar = {
             AppBottomNavigation(
                 selectedDestination = destination,
-                onDestinationSelected = { selectedDestination = it.name }
+                onDestinationSelected = { selectedDestination = it.name; openExhibition = false }
             )
         }
     ) { contentPadding ->
-        when (destination) {
+        if (openExhibition && destination == AppDestination.HOME) {
+            ExhibitionCentreFlow(
+                database = database,
+                onClose = { openExhibition = false },
+                onOpenAgendaSession = { sessionId ->
+                    pendingAgendaSessionId = sessionId
+                    openExhibition = false
+                    selectedDestination = AppDestination.AGENDA.name
+                },
+                modifier = Modifier.fillMaxSize().padding(contentPadding)
+            )
+        } else when (destination) {
             AppDestination.HOME -> HomeScreen(
                 onNavigate = { selectedDestination = it.name },
+                onOpenExhibition = { openExhibition = true },
                 onOpenSpeakers = {
                     openSpeakerDirectory = true
                     selectedDestination = AppDestination.AGENDA.name

@@ -41,6 +41,7 @@ private enum class QuickAccessAction(val label: String, val icon: ImageVector) {
 @Composable
 fun QuickAccessGrid(
     onMyAgendaClick: () -> Unit,
+    onExhibitionClick: () -> Unit,
     onUnavailableAction: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -60,7 +61,7 @@ fun QuickAccessGrid(
                         when (action) {
                             QuickAccessAction.MY_AGENDA -> onMyAgendaClick()
                             QuickAccessAction.NETWORKING -> onUnavailableAction("Networking")
-                            QuickAccessAction.EXHIBITION -> onUnavailableAction("Exhibition Centre")
+                            QuickAccessAction.EXHIBITION -> onExhibitionClick()
                             QuickAccessAction.SPONSORS -> onUnavailableAction("Sponsors and Exhibitors")
                         }
                     }
