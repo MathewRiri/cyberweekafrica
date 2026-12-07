@@ -24,6 +24,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.cyberweekcompanion.app.R
+import com.cyberweekcompanion.app.data.model.CyberWeekEventIdentity
 import com.cyberweekcompanion.app.ui.components.PrimaryButton
 import com.cyberweekcompanion.app.ui.components.SecondaryButton
 
@@ -43,6 +44,7 @@ fun OnboardingScreen(step: Int, onStep: (Int) -> Unit, onSkip: () -> Unit, onFin
                 Text("Your event companion", style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onBackground)
                 Spacer(Modifier.height(12.dp))
                 Text("A considered place to explore CyberWeek Africa, plan your programme and connect at your pace.", style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${CyberWeekEventIdentity.DATES} · Theme: ${CyberWeekEventIdentity.THEME}", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(8.dp))
                 Text("No account is required to continue.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
             }
@@ -88,8 +90,8 @@ fun AboutCyberWeekScreen(appVersion: String, onBack: () -> Unit, modifier: Modif
         }
         Text("CyberWeek Africa Companion", style = MaterialTheme.typography.headlineMedium)
         Text("A local event companion for browsing published event information, planning sessions and connecting with attendees by choice.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("CYBERWEEK AFRICA 2026", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-        Text("The supplied event brochure lists 27–30 October 2026 at KICC, Nairobi, with the theme ‘Cyber Threat Intelligence in the Age of AI.’", style = MaterialTheme.typography.bodyMedium)
+        Text("CYBERWEEK AFRICA ${CyberWeekEventIdentity.YEAR}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        Text("${CyberWeekEventIdentity.DATES} · Theme: ${CyberWeekEventIdentity.THEME}", style = MaterialTheme.typography.bodyMedium)
         Text("App version $appVersion", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("No privacy policy or terms link has been supplied for this app. The app has no account backend; attendee profile and connection data are stored locally on this device.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

@@ -18,7 +18,7 @@ Inter is bundled at `app/src/main/res/font/inter.ttf`; its SIL Open Font License
 
 ## Spacing and shapes
 
-The layout scale in `CyberWeekSpacing` is 4, 8, 12, 16, 24, and 32 dp, with a 24 dp page gutter, 20 dp card padding, and 24 dp section gap. `CyberWeekCorners` uses 6 dp for small badges, 12 dp for icon tiles and controls, 20 dp for every card, and pill/full rounding for chips and the bottom navigation.
+The layout scale in `CyberWeekSpacing` is 4, 8, 12, 16, 24, and 32 dp, with a 24 dp page gutter, 20 dp card padding, and 24 dp section gap. `CyberWeekCorners` uses 6 dp for small badges, 12 dp for icon tiles and controls, 20 dp for every card, and pill/full rounding for chips and the bottom navigation. Filled and tonal buttons share `CyberWeekCorners.button` at 12 dp, the existing medium control radius. Fields and non-button surfaces keep their established tokens.
 
 ## Elevation and surfaces
 
@@ -34,4 +34,4 @@ Home and content icons use Phosphor Duotone; utility icons use Phosphor Regular.
 
 ## Navigation
 
-`AppBottomNavigation` is a floating 60 dp near-black ink pill with icon-only 44 dp destinations, a tokenized translucent cream selected state, quieter cream inactive icons, regular/duotone variants, and a raised cream circular Assistant control. It retains exactly five app destinations: Home, Agenda, Assistant, Questions, and Social.
+`AppBottomNavigation` is a near-black ink pill filling the available width with four evenly weighted destinations: Home, Agenda, Questions and Social. Each item has a 48 dp or larger touch target, a Phosphor icon, and a compact destination label below it. The selected icon uses a contrasting cream circle and selected label ink; inactive icons and labels use softer cream. Navigation respects the system navigation inset.

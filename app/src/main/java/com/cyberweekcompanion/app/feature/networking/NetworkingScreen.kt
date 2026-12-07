@@ -27,6 +27,11 @@ import androidx.compose.ui.graphics.asImageBitmap
 import com.adamglin.PhosphorIcons
 import com.adamglin.phosphoricons.Duotone
 import com.adamglin.phosphoricons.duotone.UsersThree
+import com.adamglin.phosphoricons.Regular
+import com.adamglin.phosphoricons.regular.Share
+import com.adamglin.phosphoricons.regular.Copy
+import com.adamglin.phosphoricons.regular.PencilSimple
+import com.adamglin.phosphoricons.regular.QrCode
 import com.cyberweekcompanion.app.data.local.ConnectionEntity
 import com.cyberweekcompanion.app.data.local.MyAgendaDatabase
 import com.cyberweekcompanion.app.data.local.NetworkingProfileEntity
@@ -98,14 +103,12 @@ private fun NetworkingHome(profile: NetworkingProfileEntity?, connections: List<
                         androidx.compose.foundation.Image(qrBitmap.asImageBitmap(), contentDescription = "Networking QR code for ${profile.fullName}", modifier = Modifier.padding(12.dp).sizeIn(maxWidth = 280.dp, maxHeight = 280.dp).fillMaxWidth())
                     }
                     Text(profile.fullName, style = MaterialTheme.typography.titleLarge)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PrimaryButton("Share QR image", { shareQr(context, qrBitmap) }, modifier = Modifier.weight(1f))
-                        SecondaryButton("Copy profile", { copyShareableProfile(context, savedProfile!!) }, modifier = Modifier.weight(1f))
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = onProfile, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Edit profile") }
-                        TextButton(onClick = onQr, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("QR details") }
-                    }
+                    NetworkingActions(
+                        onShareQr = { shareQr(context, qrBitmap) },
+                        onCopyProfile = { copyShareableProfile(context, savedProfile!!) },
+                        onEditProfile = onProfile,
+                        onQrDetails = onQr
+                    )
                 }
             }
         }
@@ -121,6 +124,29 @@ private fun NetworkingHome(profile: NetworkingProfileEntity?, connections: List<
             Text("RECENTLY CONNECTED", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             connections.take(3).forEach { ConnectionRow(it, onClick = onConnections) }
         }
+    }
+}
+
+@Composable
+internal fun NetworkingActions(
+    onShareQr: () -> Unit,
+    onCopyProfile: () -> Unit,
+    onEditProfile: () -> Unit,
+    onQrDetails: () -> Unit
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+        NetworkingActionIcon(PhosphorIcons.Regular.Share, "Share QR", onShareQr)
+        NetworkingActionIcon(PhosphorIcons.Regular.Copy, "Copy profile", onCopyProfile)
+        NetworkingActionIcon(PhosphorIcons.Regular.PencilSimple, "Edit profile", onEditProfile)
+        NetworkingActionIcon(PhosphorIcons.Regular.QrCode, "QR details", onQrDetails)
+    }
+}
+
+@Composable
+private fun NetworkingActionIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        IconButton(imageVector = icon, contentDescription = label, onClick = onClick)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 @Composable

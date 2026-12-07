@@ -47,9 +47,7 @@ import com.cyberweekcompanion.app.data.local.ThemePreferenceRepository
 import com.cyberweekcompanion.app.data.local.OnboardingRepository
 import com.cyberweekcompanion.app.feature.account.AccountScreen
 import com.cyberweekcompanion.app.feature.notifications.NotificationsScreen
-import com.cyberweekcompanion.app.feature.assistant.AssistantScreen
 import com.cyberweekcompanion.app.feature.assistant.QuestionsScreen
-import com.cyberweekcompanion.app.feature.assistant.AssistantAction
 import com.cyberweekcompanion.app.feature.assistant.AssistantActionType
 import com.cyberweekcompanion.app.feature.partners.PartnersSponsorsFlow
 import com.cyberweekcompanion.app.feature.navigation.DrawerDestination
@@ -201,7 +199,10 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
     var openAccountSettings by rememberSaveable { mutableStateOf(false) }
     var openAbout by rememberSaveable { mutableStateOf(false) }
     var notificationEntryConsumed by rememberSaveable { mutableStateOf(false) }
-    val destination = AppDestination.valueOf(selectedDestination)
+    val destination = AppDestination.entries.firstOrNull { it.name == selectedDestination } ?: AppDestination.QUESTIONS
+    LaunchedEffect(selectedDestination) {
+        if (AppDestination.entries.none { it.name == selectedDestination }) selectedDestination = AppDestination.QUESTIONS.name
+    }
     val snackbarHostState = remember { SnackbarHostState() }
 
     if (openNotificationSettingsFromEducation && !notificationEntryConsumed) {
@@ -238,7 +239,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                 DrawerDestination.PARTNERS -> { selectedDestination = AppDestination.HOME.name; openPartners = true }
                 DrawerDestination.EXHIBITION -> { selectedDestination = AppDestination.HOME.name; openExhibition = true }
                 DrawerDestination.NETWORKING -> selectedDestination = AppDestination.SOCIAL.name
-                DrawerDestination.FAQ -> selectedDestination = AppDestination.ASSISTANT.name
+                DrawerDestination.FAQ -> selectedDestination = AppDestination.QUESTIONS.name
                 DrawerDestination.APP_SETTINGS -> { selectedDestination = AppDestination.HOME.name; openAccount = true; openAccountSettings = true }
                 DrawerDestination.ABOUT -> { selectedDestination = AppDestination.HOME.name; openAbout = true }
             }
@@ -329,47 +330,6 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                 },
                 modifier = Modifier.fillMaxSize().padding(contentPadding)
             )
-            AppDestination.ASSISTANT -> AssistantScreen(
-                database = database,
-                onAction = { action ->
-                    openNotifications = false
-                    when (action.type) {
-                        AssistantActionType.OPEN_AGENDA -> {
-                            openSpeakerDirectory = false
-                            pendingSpeakerId = null
-                            pendingAgendaSessionId = null
-                            selectedDestination = AppDestination.AGENDA.name
-                        }
-                        AssistantActionType.OPEN_AGENDA_SESSION -> {
-                            openSpeakerDirectory = false
-                            pendingSpeakerId = null
-                            pendingAgendaSessionId = action.recordId
-                            selectedDestination = AppDestination.AGENDA.name
-                        }
-                        AssistantActionType.OPEN_SPEAKER -> {
-                            pendingAgendaSessionId = null
-                            if (action.recordId == null) {
-                                pendingSpeakerId = null
-                                openSpeakerDirectory = true
-                            } else {
-                                pendingSpeakerId = action.recordId
-                                openSpeakerDirectory = false
-                            }
-                            selectedDestination = AppDestination.AGENDA.name
-                        }
-                        AssistantActionType.OPEN_PARTNERS -> {
-                            openPartners = true
-                            selectedDestination = AppDestination.HOME.name
-                        }
-                        AssistantActionType.OPEN_EXHIBITION -> {
-                            openExhibition = true
-                            selectedDestination = AppDestination.HOME.name
-                        }
-                        AssistantActionType.OPEN_NETWORKING -> selectedDestination = AppDestination.SOCIAL.name
-                    }
-                },
-                modifier = Modifier.fillMaxSize().padding(contentPadding)
-            )
             AppDestination.SOCIAL -> NetworkingScreen(
                 database = database,
                 modifier = Modifier.fillMaxSize().padding(contentPadding)
@@ -384,10 +344,6 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                     AssistantActionType.OPEN_NETWORKING -> selectedDestination = AppDestination.SOCIAL.name
                 }
             }, modifier = Modifier.fillMaxSize().padding(contentPadding))
-            else -> FoundationPlaceholder(
-                destination = destination,
-                modifier = Modifier.fillMaxSize().padding(contentPadding)
-            )
         }
         }
     }

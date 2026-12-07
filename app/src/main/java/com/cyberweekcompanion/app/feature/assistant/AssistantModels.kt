@@ -79,12 +79,15 @@ class AssistantMatcher(private val knowledge: AssistantKnowledge) {
     private fun eventFactsAnswer(query: String): AssistantResponse {
         val answer = when {
             listOf("purpose", "goal", "aim", "why", "focus", "theme").any(query::contains) ->
-                "The 2026 theme is “Cyber Threat Intelligence in the Age of AI.” The brochure says the event focuses on helping organisations anticipate threats, use AI responsibly, and turn data into actionable intelligence that strengthens cyber resilience."
+                "The supplied 2027 event theme is ROI."
             listOf("about", "overview", "what is cyberweek", "what is cyber week").any(query::contains) ->
-                "CyberWeek Africa 2026 is presented as an expo and conference focused on cybersecurity, cybercrime, and AI. The brochure describes its fifth edition and says it expects more than 3,500 delegates and 300+ hackathon participants."
-            else -> "The brochure lists CyberWeek Africa 2026 as an expo and conference from 27–30 October 2026 at KICC, Nairobi. Its theme is “Cyber Threat Intelligence in the Age of AI.”"
+                "The supplied 2027 event details are ${com.cyberweekcompanion.app.data.model.CyberWeekEventIdentity.DATES}, with the theme ROI."
+            else -> "The supplied event dates are ${com.cyberweekcompanion.app.data.model.CyberWeekEventIdentity.DATES}, with the theme ROI. The checked-in brochure lists KICC, Nairobi for the 2026 event; no 2027 venue details are available here."
         }
-        return AssistantResponse(answer, AssistantConfidence.HIGH, "Event information", listOf(1, 2), AssistantAction(AssistantActionType.OPEN_AGENDA, label = "Browse the programme"), listOf("What is the event theme?", "What sessions are scheduled?"))
+        val venueQuestion = listOf("venue", "kicc", "location", "where").any(query::contains)
+        val sourceLabel = if (venueQuestion) "2027 user-provided details / 2026 brochure" else com.cyberweekcompanion.app.data.model.CyberWeekEventIdentity.SOURCE_LABEL
+        val sourcePages = if (venueQuestion) listOf(1) else emptyList()
+        return AssistantResponse(answer, AssistantConfidence.HIGH, sourceLabel, sourcePages, AssistantAction(AssistantActionType.OPEN_AGENDA, label = "Browse the programme"), listOf("What is the event theme?", "What sessions are scheduled?"))
     }
 
     private fun sessionsAnswer(sessions: List<AgendaSession>, day: Int?, confidence: AssistantConfidence): AssistantResponse {

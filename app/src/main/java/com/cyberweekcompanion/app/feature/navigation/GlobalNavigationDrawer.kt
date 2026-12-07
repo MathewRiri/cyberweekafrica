@@ -33,7 +33,7 @@ import com.adamglin.phosphoricons.regular.Bell
 import com.adamglin.phosphoricons.regular.Buildings
 import com.adamglin.phosphoricons.regular.Gear
 import com.adamglin.phosphoricons.regular.Info
-import com.adamglin.phosphoricons.regular.Sparkle
+import com.adamglin.phosphoricons.regular.ChatCircleText
 import com.adamglin.phosphoricons.regular.Storefront
 import com.adamglin.phosphoricons.regular.UserCircle
 import com.adamglin.phosphoricons.regular.UsersThree
@@ -101,7 +101,7 @@ private fun drawerIcon(destination: DrawerDestination): ImageVector = when (dest
     DrawerDestination.SPEAKERS, DrawerDestination.NETWORKING -> PhosphorIcons.Regular.UsersThree
     DrawerDestination.PARTNERS -> PhosphorIcons.Regular.Buildings
     DrawerDestination.EXHIBITION -> PhosphorIcons.Regular.Storefront
-    DrawerDestination.FAQ -> PhosphorIcons.Regular.Sparkle
+    DrawerDestination.FAQ -> PhosphorIcons.Regular.ChatCircleText
     DrawerDestination.APP_SETTINGS -> PhosphorIcons.Regular.Gear
     DrawerDestination.ABOUT -> PhosphorIcons.Regular.Info
 }

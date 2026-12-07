@@ -35,7 +35,7 @@ private enum class QuickAccessAction(val label: String, val icon: ImageVector) {
     MY_AGENDA("My Agenda", PhosphorIcons.Duotone.CalendarBlank),
     NETWORKING("Networking", PhosphorIcons.Duotone.UsersThree),
     EXHIBITION("Exhibition Centre", PhosphorIcons.Duotone.Buildings),
-    SPONSORS("Sponsors and Exhibitors", PhosphorIcons.Duotone.Storefront)
+    SPONSORS("Partners & Sponsors", PhosphorIcons.Duotone.Storefront)
 }
 
 @Composable
@@ -43,7 +43,8 @@ fun QuickAccessGrid(
     onMyAgendaClick: () -> Unit,
     onExhibitionClick: () -> Unit,
     onUnavailableAction: (String) -> Unit,
-    onPartnersClick: () -> Unit = { onUnavailableAction("Sponsors and Exhibitors") },
+    onNetworkingClick: () -> Unit = { onUnavailableAction("Networking") },
+    onPartnersClick: () -> Unit = { onUnavailableAction("Partners & Sponsors directory") },
     modifier: Modifier = Modifier
 ) {
     val actions = QuickAccessAction.entries
@@ -61,7 +62,7 @@ fun QuickAccessGrid(
                     onClick = {
                         when (action) {
                             QuickAccessAction.MY_AGENDA -> onMyAgendaClick()
-                            QuickAccessAction.NETWORKING -> onUnavailableAction("Networking")
+                            QuickAccessAction.NETWORKING -> onNetworkingClick()
                             QuickAccessAction.EXHIBITION -> onExhibitionClick()
                             QuickAccessAction.SPONSORS -> onPartnersClick()
                         }

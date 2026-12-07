@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
+import com.cyberweekcompanion.app.data.model.PartnerCatalog
+import com.cyberweekcompanion.app.data.model.PartnerRecord
 import com.cyberweekcompanion.app.ui.theme.CyberweekCompanionTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -29,6 +31,7 @@ class HomeScreenTest {
             }
         }
 
+        composeRule.onNodeWithText("October 26–29, 2027 · Theme: ROI").assertIsDisplayed()
         composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Arrival, Registration & Executive Networking"))
         composeRule.onNodeWithText("Arrival, Registration & Executive Networking").assertIsDisplayed()
         composeRule.onNodeWithText("Tuesday, 27 October 2026").assertIsDisplayed()
@@ -67,10 +70,29 @@ class HomeScreenTest {
         composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Arrival, Registration & Executive Networking"))
         composeRule.onNodeWithTag("home-featured-programme").performClick()
         assertEquals("p7-22", sessionId)
+        composeRule.onAllNodesWithText("View Agenda session").assertCountEquals(0)
     }
 
     @Test
-    fun homeOmitsSpeakerSectionAndQuickWayCardAndKeepsFiveDestinations() {
+    fun homeShowsFeaturedPartnerNamesWithoutCatalogueDescriptions() {
+        val catalog = PartnerCatalog(listOf(
+            PartnerRecord("one", "Verified Partner One", "Partner", "Source description one", null, emptyList(), listOf(1)),
+            PartnerRecord("two", "Verified Partner Two", "Partner", "Source description two", null, emptyList(), listOf(1))
+        ))
+        composeRule.setContent {
+            CyberweekCompanionTheme {
+                HomeScreen(onNavigate = {}, onUnavailableAction = {}, partners = catalog)
+            }
+        }
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Verified Partner One"))
+        composeRule.onNodeWithText("Verified Partner One").assertIsDisplayed()
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Verified Partner Two"))
+        composeRule.onNodeWithText("Verified Partner Two").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Source description", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun homeOmitsSpeakerSectionAndQuickWayCardAndKeepsFourDestinations() {
         composeRule.setContent {
             CyberweekCompanionTheme {
                 HomeScreen(onNavigate = {}, onUnavailableAction = {})
@@ -79,7 +101,7 @@ class HomeScreenTest {
         composeRule.onAllNodesWithText("Browse speakers").assertCountEquals(0)
         composeRule.onAllNodesWithText("Speakers", useUnmergedTree = true).assertCountEquals(0)
         composeRule.onAllNodesWithText("A quick way around").assertCountEquals(0)
-        assertEquals(listOf("Home", "Agenda", "Assistant", "Questions", "Social"), AppDestination.entries.map { it.label })
+        assertEquals(listOf("Home", "Agenda", "Questions", "Social"), AppDestination.entries.map { it.label })
     }
 
     @Test
@@ -99,14 +121,17 @@ class HomeScreenTest {
     }
 
     @Test
-    fun myAgendaOpensAgendaAndNetworkingShowsUnavailableCallback() {
+    fun myAgendaAndNetworkingOpenExistingDestinations() {
         var destination: AppDestination? = null
-        var unavailableAction: String? = null
+        var openedExhibition = false
+        var openedPartners = false
         composeRule.setContent {
             CyberweekCompanionTheme {
                 HomeScreen(
                     onNavigate = { destination = it },
-                    onUnavailableAction = { unavailableAction = it }
+                    onUnavailableAction = {},
+                    onOpenExhibition = { openedExhibition = true },
+                    onOpenPartners = { openedPartners = true }
                 )
             }
         }
@@ -117,15 +142,15 @@ class HomeScreenTest {
 
         composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Networking"))
         composeRule.onNodeWithText("Networking").performClick()
-        assertEquals("Networking", unavailableAction)
+        assertEquals(AppDestination.SOCIAL, destination)
 
         composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Exhibition Centre"))
         composeRule.onNodeWithText("Exhibition Centre").performClick()
-        assertEquals("Exhibition Centre", unavailableAction)
+        assertEquals(true, openedExhibition)
 
-        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Sponsors and Exhibitors"))
-        composeRule.onNodeWithText("Sponsors and Exhibitors").performClick()
-        assertEquals("Sponsors and Exhibitors", unavailableAction)
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("Partners & Sponsors"))
+        composeRule.onAllNodesWithText("Partners & Sponsors").get(1).performClick()
+        assertEquals(true, openedPartners)
     }
 
     @Test
@@ -142,16 +167,25 @@ class HomeScreenTest {
     }
 
     @Test
-    fun partnersSectionActionOpensDirectoryFlow() {
+    fun centeredViewAllPartnersActionOpensDirectoryFlow() {
         var opened = false
         composeRule.setContent {
             CyberweekCompanionTheme {
                 HomeScreen(onNavigate = {}, onUnavailableAction = {}, onOpenPartners = { opened = true })
             }
         }
-        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("View all"))
-        composeRule.onNodeWithText("View all").performClick()
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("View all partners"))
+        composeRule.onNodeWithTag("home-view-all-partners").assertIsDisplayed().performClick()
         assertEquals(true, opened)
+    }
+
+    @Test
+    fun homeAgendaButtonOpensAgenda() {
+        var destination: AppDestination? = null
+        composeRule.setContent { CyberweekCompanionTheme { HomeScreen(onNavigate = { destination = it }, onUnavailableAction = {}) } }
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("View Agenda"))
+        composeRule.onNodeWithTag("home-agenda-button").assertIsDisplayed().performClick()
+        assertEquals(AppDestination.AGENDA, destination)
     }
 
     @Test
@@ -163,7 +197,7 @@ class HomeScreenTest {
         }
 
         composeRule.onNodeWithText("Welcome to your conference companion").assertIsDisplayed()
-        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("No verified partners listed"))
-        composeRule.onNodeWithText("No verified partners listed").assertIsDisplayed()
+        composeRule.onNodeWithTag("home-screen-list").performScrollToNode(hasText("No verified partners are available."))
+        composeRule.onNodeWithText("No verified partners are available.").assertIsDisplayed()
     }
 }

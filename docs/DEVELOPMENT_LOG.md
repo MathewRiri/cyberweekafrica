@@ -258,3 +258,20 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 - Refreshed My Connections with the local profile name/count, search, newest-first ordering, saved name/title/organisation/date, initials, existing details and removal behavior, and a local-only empty state.
 - Changed shared primary ink to near-black for light mode and warm light ink for dark-mode contrast, retaining paper surfaces and warning/error colors. Updated design documentation and added Phase 13 implementation/validation docs.
 - Validation results and device availability are recorded in `PHASE13_VALIDATION.md`.
+
+## Phase 14 — App content & interface refinements
+
+- Removed the separate Assistant screen and navigation destination. Questions remains the only FAQ/event-information screen and continues to use the checked local event matcher and verified source answers. Updated the drawer route and Account copy; no AI claim is made.
+- Added labeled Phosphor icon actions for Share QR, Copy profile, Edit profile and QR details on Networking. They reuse the saved local profile, consent-filtered QR, sharing and copy behavior.
+- Home now shows up to three individual verified partner records from the existing catalogue, with an empty/error state and centered View all partners action. Added a centered View Agenda button and corrected Networking/Partners quick-access routes.
+- Kept bundled Inter and the existing Phosphor icon dependency; no typography or icon dependency was added or upgraded.
+- Phase 14 implementation and validation details are in `PHASE14_IMPLEMENTATION.md` and `PHASE14_VALIDATION.md`.
+
+## Phase 15 — Shared surfaces, event identity and navigation
+
+- Exposed `CyberWeekCorners.button` as the shared 12 dp radius for filled and tonal buttons. Existing cards, fields, dialogs and other non-button surfaces keep their established radii.
+- Home partner cards now show names only, sourced from the existing partner catalogue. The existing maximum of three featured records and directory route remain.
+- Updated Home, onboarding, About and Questions event identity to October 26–29, 2027 and the exact theme wording `ROI`. No expansion of the theme acronym was added.
+- Preserved the brochure-derived 2026 session data, removed the redundant Home featured-session CTA while retaining whole-card clicks, and labeled the schedule source/discrepancy.
+- Expanded the bottom navigation to the available width with labels below icons, selected states, and the current four destinations.
+- Phase 15 implementation and validation are recorded in `PHASE15_IMPLEMENTATION.md` and `PHASE15_VALIDATION.md`.

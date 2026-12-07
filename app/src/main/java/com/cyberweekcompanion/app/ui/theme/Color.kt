@@ -16,7 +16,6 @@ object CyberWeekPalette {
     val Warning = Color(0xFFC89B3C)
     val Error = Color(0xFFB85A42)
     val NavInk = Color(0xF0171916)
-    val NavSelection = Color(0x1FF5F1EA)
     val NavInactive = Color(0x99F5F1EA)
     val ForestTint = Color(0x1A171916)
     val ForestTintSoft = Color(0x12171916)
@@ -56,6 +55,8 @@ object CyberWeekSpacing {
 object CyberWeekCorners {
     val small = 6
     val medium = 12
+    /** Shared corner radius for filled and tonal buttons. */
+    val button = 12
     val large = 20
     val pill = 9999
 }

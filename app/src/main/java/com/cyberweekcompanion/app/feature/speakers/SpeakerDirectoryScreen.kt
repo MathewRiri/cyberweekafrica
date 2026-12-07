@@ -88,7 +88,7 @@ fun SpeakerDirectoryScreen(
             item {
                 Column(Modifier.fillMaxWidth().widthIn(max = 680.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     TextButton(onClick = onBackToAgenda, modifier = Modifier.height(48.dp)) { Text("Back to Agenda") }
-                    Text("THE 2026 DIRECTORY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    Text("PUBLISHED DIRECTORY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                     Text("Speakers", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
                     Text(
                         "${speakers.size} names from the published speaker directory.",

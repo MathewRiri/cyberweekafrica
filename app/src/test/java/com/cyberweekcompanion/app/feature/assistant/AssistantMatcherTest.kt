@@ -1,4 +1,4 @@
-package com.cyberweekcompanion.app.feature.assistant
+﻿package com.cyberweekcompanion.app.feature.assistant
 
 import com.cyberweekcompanion.app.data.model.AgendaPillar
 import com.cyberweekcompanion.app.data.model.AgendaSession
@@ -13,20 +13,22 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 class AssistantMatcherTest {
-    private val keynote = session("keynote", 1, "KEYNOTE: Cyber Threat Intelligence in the Age of AI", "Dr Amina Sample (KSG)", "09:00–09:30", 7)
-    private val fridayConflictA = session("friday-a", 4, "AI on Humanitarian food security", "Red Cross (Slovak)", "11:15–11:45", 15)
-    private val fridayConflictB = session("friday-b", 4, "Conference Report, Resolutions & Action Points", "Conference Secretariat", "11:15–11:35", 15)
+    private val keynote = session("keynote", 1, "KEYNOTE: Cyber Threat Intelligence in the Age of AI", "Dr Amina Sample (KSG)", "09:00â€“09:30", 7)
+    private val fridayConflictA = session("friday-a", 4, "AI on Humanitarian food security", "Red Cross (Slovak)", "11:15â€“11:45", 15)
+    private val fridayConflictB = session("friday-b", 4, "Conference Report, Resolutions & Action Points", "Conference Secretariat", "11:15â€“11:35", 15)
     private val speaker = AgendaSpeaker("amina", "Dr Amina Sample", "Researcher", "KSG", "Researcher at KSG", null, null, null, "initials", listOf("keynote"))
     private val partner = PartnerRecord("ksg", "Kenya School of Government", "Partner", "Published KSG description.", null, emptyList(), listOf(1, 17))
     private val repository = AssistantRepository(AssistantKnowledge(listOf(keynote, fridayConflictA, fridayConflictB), listOf(speaker), listOf(partner)))
 
     @Test fun exactEventQuestionReturnsVerifiedFactsAndSource() {
         val response = repository.answer("When and where is CyberWeek Africa?")
-        assertTrue(response.answer.contains("27–30 October 2026"))
+        assertTrue(response.answer.contains("October 26–29, 2027"))
+        assertTrue(response.answer.contains("ROI"))
         assertTrue(response.answer.contains("KICC, Nairobi"))
         assertEquals(AssistantConfidence.HIGH, response.confidence)
-        assertEquals("Event information", response.sourceLabel)
-        assertTrue(response.sourcePages.contains(1))
+        assertEquals("2027 user-provided details / 2026 brochure", response.sourceLabel)
+        assertTrue(response.answer.contains("no 2027 venue details"))
+        assertEquals(listOf(1), response.sourcePages)
     }
 
     @Test fun phraseVariationsResolveToTheSameEventFacts() {
@@ -36,10 +38,17 @@ class AssistantMatcherTest {
         assertEquals(first.sourcePages, second.sourcePages)
     }
 
+    @Test fun eventThemeUsesSuppliedRoiWordingWithoutExpandingIt() {
+        val response = repository.answer("What is the event theme?")
+        assertEquals("The supplied 2027 event theme is ROI.", response.answer)
+        assertFalse(response.answer.contains("return on investment", ignoreCase = true))
+        assertTrue(response.sourcePages.isEmpty())
+    }
+
     @Test fun sessionKeywordsAndDayFindThePublishedAgendaEntry() {
         val response = repository.answer("What time is the Cyber Threat Intelligence keynote on Day 1?")
         assertTrue(response.answer.contains(keynote.title))
-        assertTrue(response.answer.contains("09:00–09:30"))
+        assertTrue(response.answer.contains("09:00â€“09:30"))
         assertEquals("Official programme", response.sourceLabel)
         assertEquals("keynote", response.action?.recordId)
     }
@@ -75,7 +84,7 @@ class AssistantMatcherTest {
     }
 
     @Test fun networkingAnswerUsesProgrammeRows() {
-        val networking = session("net", 2, "Tea Break & Networking", "", "10:00–10:20", 10)
+        val networking = session("net", 2, "Tea Break & Networking", "", "10:00â€“10:20", 10)
         val response = AssistantRepository(AssistantKnowledge(listOf(keynote, networking), listOf(speaker), listOf(partner))).answer("What networking sessions are scheduled on Day 2?")
         assertTrue(response.answer.contains(networking.title))
         assertFalse(response.answer.contains(keynote.title))

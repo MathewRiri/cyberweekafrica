@@ -53,7 +53,7 @@ fun PrimaryButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp),
         enabled = enabled,
-        shape = shape(CyberWeekCorners.medium),
+        shape = shape(CyberWeekCorners.button),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
     ) {
         if (leadingIcon != null) {
@@ -76,7 +76,7 @@ fun SecondaryButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp),
         enabled = enabled,
-        shape = shape(CyberWeekCorners.medium),
+        shape = shape(CyberWeekCorners.button),
         colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer

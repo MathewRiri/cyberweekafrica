@@ -212,7 +212,7 @@ private fun AccountOverview(
         TextButton(onClick = { onConfirmation(AccountDataAction.RESET_PREFERENCES) }, modifier = Modifier.align(Alignment.Start)) { Text("Reset appearance and notification preferences") }
         TextButton(onClick = { onConfirmation(AccountDataAction.CLEAR_NETWORKING) }, modifier = Modifier.align(Alignment.Start)) { Text("Clear profile and saved connections", color = MaterialTheme.colorScheme.error) }
         TextButton(onClick = onReplayOnboarding, modifier = Modifier.align(Alignment.Start)) { Text("Replay the introduction") }
-        Text("Your profile, connections, saved sessions, and notification history stay local and are not synced. Assistant questions are not retained after leaving the Assistant screen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Your profile, connections, saved sessions, and notification history stay on this device and are not synced. Questions are not retained after you leave that screen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -33,6 +33,7 @@ import com.cyberweekcompanion.app.data.model.NotificationType
 import com.cyberweekcompanion.app.ui.components.EmptyState
 import com.cyberweekcompanion.app.ui.components.EventCard
 import com.cyberweekcompanion.app.ui.components.FilterChip
+import com.cyberweekcompanion.app.ui.theme.CyberWeekCorners
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -90,7 +91,7 @@ fun NotificationsScreen(repository: NotificationRepository, onClose: () -> Unit,
             Text(item.title, style = MaterialTheme.typography.headlineMedium)
             Text(formatTime(item.createdAt), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(item.message, style = MaterialTheme.typography.bodyLarge)
-            item.sessionId?.let { id -> Button(onClick = { onOpenSession(id) }) { Text("Open saved session") } }
+            item.sessionId?.let { id -> Button(onClick = { onOpenSession(id) }, shape = RoundedCornerShape(CyberWeekCorners.button.dp)) { Text("Open saved session") } }
         }
         return
     }

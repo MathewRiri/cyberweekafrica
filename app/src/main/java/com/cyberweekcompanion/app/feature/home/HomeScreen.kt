@@ -1,6 +1,7 @@
 package com.cyberweekcompanion.app.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,10 +34,12 @@ import com.cyberweekcompanion.app.feature.home.components.QuickAccessGrid
 import com.cyberweekcompanion.app.data.local.AgendaProgramSource
 import com.cyberweekcompanion.app.data.model.AgendaSession
 import com.cyberweekcompanion.app.data.model.PartnerCatalog
+import com.cyberweekcompanion.app.data.model.CyberWeekEventIdentity
 import com.cyberweekcompanion.app.ui.components.IconButton
 import com.cyberweekcompanion.app.ui.components.SectionHeader
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
 import com.cyberweekcompanion.app.ui.theme.CyberWeekSpacing
+import com.cyberweekcompanion.app.ui.theme.CyberWeekCorners
 import java.time.LocalTime
 
 @Composable
@@ -43,7 +48,7 @@ fun HomeScreen(
     onUnavailableAction: (String) -> Unit,
     onOpenExhibition: () -> Unit = { onUnavailableAction("Exhibition Centre") },
     partners: PartnerCatalog = PartnerCatalog.EMPTY,
-    onOpenPartners: () -> Unit = { onUnavailableAction("Sponsors and Exhibitors") },
+    onOpenPartners: () -> Unit = { onUnavailableAction("Partners & Sponsors directory") },
     onOpenMenu: () -> Unit = { onUnavailableAction("App menu") },
     onOpenProgrammeSession: (String) -> Unit = { onNavigate(AppDestination.AGENDA) },
     modifier: Modifier = Modifier
@@ -68,16 +73,23 @@ fun HomeScreen(
         item(key = "programme-heading") {
             SectionHeader(
                 title = "Agenda",
-                subtitle = "Official programme",
-                actionLabel = "View Agenda",
-                onAction = { onNavigate(AppDestination.AGENDA) }
+                subtitle = "2026 brochure listing"
             )
         }
         item(key = "programme-preview") {
             ProgrammePreview(session = featuredProgramme, onOpenSession = onOpenProgrammeSession)
         }
+        item(key = "agenda-action") {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                androidx.compose.material3.Button(
+                    onClick = { onNavigate(AppDestination.AGENDA) },
+                    modifier = Modifier.widthIn(min = 220.dp, max = 320.dp).fillMaxWidth().testTag("home-agenda-button"),
+                    shape = RoundedCornerShape(CyberWeekCorners.button.dp)
+                ) { Text("View Agenda") }
+            }
+        }
         item(key = "partners-heading") {
-            SectionHeader(title = "Partners & Sponsors", subtitle = "Verified event organisations", actionLabel = "View all", onAction = onOpenPartners)
+            SectionHeader(title = "Partners & Sponsors", subtitle = "Verified event organisations")
         }
         item(key = "partners-preview") { PartnersPreview(catalog = partners, onViewAll = onOpenPartners) }
         item(key = "quick-access-heading") {
@@ -87,6 +99,7 @@ fun HomeScreen(
             QuickAccessGrid(
                 onMyAgendaClick = { onNavigate(AppDestination.AGENDA) },
                 onExhibitionClick = onOpenExhibition,
+                onNetworkingClick = { onNavigate(AppDestination.SOCIAL) },
                 onPartnersClick = onOpenPartners,
                 onUnavailableAction = onUnavailableAction
             )
@@ -135,5 +148,6 @@ private fun WelcomeSection() {
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground
         )
+        Text("${CyberWeekEventIdentity.DATES} · Theme: ${CyberWeekEventIdentity.THEME}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

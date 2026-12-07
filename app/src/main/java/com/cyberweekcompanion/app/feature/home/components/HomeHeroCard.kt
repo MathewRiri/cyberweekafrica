@@ -52,7 +52,7 @@ fun HomeHeroCard(onExploreProgramme: () -> Unit, modifier: Modifier = Modifier) 
             Button(
                 onClick = onExploreProgramme,
                 modifier = Modifier.padding(top = CyberWeekSpacing.xs.dp),
-                shape = RoundedCornerShape(CyberWeekCorners.medium.dp),
+                shape = RoundedCornerShape(CyberWeekCorners.button.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.onPrimary,
                     contentColor = MaterialTheme.colorScheme.primary

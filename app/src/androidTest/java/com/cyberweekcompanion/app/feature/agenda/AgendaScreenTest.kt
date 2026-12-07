@@ -63,6 +63,7 @@ class AgendaScreenTest {
         composeRule.onNodeWithTag("agenda-session-list").performScrollToNode(hasTestTag("agenda-session-p14-48"))
         composeRule.onNodeWithTag("agenda-session-p14-48").performClick()
         composeRule.onNodeWithText("Source: CyberWeek Africa 2026 brochure, page 14.").assertIsDisplayed()
+        composeRule.onAllNodesWithText("View Agenda session").assertCountEquals(0)
     }
 
     @Test

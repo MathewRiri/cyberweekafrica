@@ -191,7 +191,8 @@ fun AgendaScreen(
                     Text("THE PROGRAMME", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                     ContextualGuidance("agenda", "Use Filters to narrow the programme, search across sessions, or switch to My Agenda for saved sessions.")
                     Text("Agenda", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
-                    Text("Four days of cybersecurity, digital trust and Africa’s digital future.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${com.cyberweekcompanion.app.data.model.CyberWeekEventIdentity.DATES} · Theme: ${com.cyberweekcompanion.app.data.model.CyberWeekEventIdentity.THEME}", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Listed sessions are transcribed from the 2026 brochure; no 2027 programme has been supplied.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
             }
             item {
@@ -300,7 +301,7 @@ fun AgendaScreen(
                     FilterChip(selected = filterType == null, onClick = { filterType = null }, label = { Text("All formats") })
                     SessionType.entries.forEach { type -> FilterChip(selected = filterType == type, onClick = { filterType = type }, label = { Text(type.label) }) }
                 }
-                Button(onClick = { showFilters = false }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) { Text("Show programme") }
+                Button(onClick = { showFilters = false }, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(CyberWeekCorners.button.dp)) { Text("Show programme") }
                 Spacer(Modifier.height(12.dp))
             }
         }
@@ -397,7 +398,7 @@ private fun SessionDetail(session: AgendaSession, saved: Boolean, reminderEnable
                 Switch(checked = reminderEnabled, onCheckedChange = onReminderChanged, enabled = remindersAvailable || reminderEnabled)
             }
         }
-        Button(onClick = onSave, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(CyberWeekCorners.medium.dp), colors = ButtonDefaults.buttonColors()) {
+        Button(onClick = onSave, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(CyberWeekCorners.button.dp), colors = ButtonDefaults.buttonColors()) {
             Icon(PhosphorIcons.Regular.BookmarkSimple, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(if (saved) "Remove from My Agenda" else "Save to My Agenda")
         }
         Spacer(Modifier.height(18.dp))

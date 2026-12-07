@@ -25,7 +25,7 @@ app/src/main/
     |   `-- onboarding/                       # welcome, education and About
     `-- ui/
         |-- components/DesignComponents.kt
-        |-- navigation/AppNavigation.kt       # exactly five destinations
+        |-- navigation/AppNavigation.kt       # Home, Agenda, Questions and Social
         `-- theme/                             # shared Inter and design tokens
 ```
 
@@ -33,11 +33,13 @@ The original PDF and the user-supplied transcription and extraction note are ret
 
 ## Navigation and screen responsibilities
 
-`MainActivity` remains the launcher and keeps the existing five-item floating navigation: Home, Agenda, Assistant, Questions, and Social. Agenda renders `AgendaScreen`; Social opens `NetworkingScreen`. No sixth destination was added. My Agenda is a filter/view within Agenda and saved sessions are opened from session details.
+`MainActivity` remains the launcher and provides four floating navigation destinations: Home, Agenda, Questions, and Social. Questions is the single event FAQ and information experience. Agenda renders `AgendaScreen`; Social opens `NetworkingScreen`. My Agenda is a filter/view within Agenda and saved sessions are opened from session details.
 
 `MainActivity` evaluates first-launch state before rendering the app shell. `OnboardingRepository` stores onboarding, optional profile/notification education, and first-use guidance flags in app-private SharedPreferences; it does not add Room tables. A fresh installation sees the branded welcome; feature guidance appears inline on first visits and can be dismissed per feature. Package first-install/update timestamps identify an existing installation upgrade and mark the introduction skipped instead of interrupting a returning user. Account can replay the introduction without resetting other data. Optional profile setup reuses the single Networking Room profile and existing editor.
 
-The existing app shell is wrapped in a Material 3 `ModalNavigationDrawer`. Home's header contains one accessible menu button; the drawer is also swipe-openable from other screens while their existing headers remain unchanged. Menu selections reuse existing screen/destination state: Account/Settings, Notifications, speaker directory, partners, exhibition, Social/Networking, the local Assistant FAQ, and About. The live unread badge observes the existing notification repository. The drawer closes before destination changes and Material drawer Back handling closes it before leaving the current destination. The five bottom destinations remain Home, Agenda, Assistant, Questions and Social.
+The current event identity shown in Home, onboarding, About and Questions uses the supplied dates October 26–29, 2027 and the exact theme wording `ROI`. The checked-in brochure and agenda assets contain October 2026 dates and other published programme themes. Agenda sessions and source dates are preserved as transcribed; the Agenda screen identifies that available rows come from the 2026 brochure and that no 2027 programme has been supplied. The brochure remains unchanged as source evidence.
+
+The existing app shell is wrapped in a Material 3 `ModalNavigationDrawer`. Home's header contains one accessible menu button; the drawer is also swipe-openable from other screens while their existing headers remain unchanged. Menu selections reuse existing screen/destination state: Account/Settings, Notifications, speaker directory, partners, exhibition, Social/Networking, Questions and About. The live unread badge observes the existing notification repository. The drawer closes before destination changes and Material drawer Back handling closes it before leaving the current destination.
 
 `AgendaScreen` owns the screen state for selected day, query, day-theme and source-explicit format filters, saved-only view, selected session, and the nested speaker-directory flow. It reads the bundled programme and speaker assets and observes the local saved-session table. It does not introduce a ViewModel or repository layer for these local, static sources. Home selects the first timed Day 1 record from `AgendaProgramSource`; its featured card passes that record's ID to Agenda, which opens the matching session detail. Programme status is computed from the session date and times in the Africa/Nairobi time zone at runtime.
 
@@ -75,9 +77,9 @@ Agenda uses the existing explicit light and dark Material 3 schemes, Inter typog
 
 ## Account and personalisation
 
-Home's person icon opens Account as a nested Home flow; the five-item navigation is unchanged. `AccountScreen` reads the same Room `networking_profile` row and connection records as Social and reuses the existing editor and personal QR screen. QR generation always uses the latest saved profile and the existing field-level `publicFields` consent; there is no separate Account profile or online profile hosting. Local appearance selection is stored by `ThemePreferenceRepository` in app-private SharedPreferences and feeds the existing `ThemeMode` Material 3 theme. Notification controls route to the existing `NotificationRepository` and `NotificationsScreen`; My Agenda links to the existing Agenda/Room records.
+Home's menu opens Account as a nested Home flow; the four-item navigation is Home, Agenda, Questions and Social. `AccountScreen` reads the same Room `networking_profile` row and connection records as Social and reuses the existing editor and personal QR screen. QR generation always uses the latest saved profile and the existing field-level `publicFields` consent; there is no separate Account profile or online profile hosting. Local appearance selection is stored by `ThemePreferenceRepository` in app-private SharedPreferences and feeds the existing `ThemeMode` Material 3 theme. Notification controls route to the existing `NotificationRepository` and `NotificationsScreen`; My Agenda links to the existing Agenda/Room records.
 
-Account data actions are separate and confirmed. Clearing notification history leaves its preferences intact; resetting preferences returns theme to System default, disables notification preferences, and cancels tracked alarms while preserving history and user records; clearing networking data deletes only the local networking profile and connections. Assistant conversation turns remain memory-only. No Room schema change was introduced.
+Account data actions are separate and confirmed. Clearing notification history leaves its preferences intact; resetting preferences returns theme to System default, disables notification preferences, and cancels tracked alarms while preserving history and user records; clearing networking data deletes only the local networking profile and connections. Questions text is memory-only and cleared when leaving that screen. No Room schema change was introduced.
 
 ## Current limits
 
@@ -85,7 +87,7 @@ Account data actions are separate and confirmed. Clearing notification history l
 - Some source rows are untimed or marked TBC; they are retained without inferred times.
 - The source contains a day-one gap, day-three overlap, and day-four ordering/overlap issue; source validation is in `AGENDA_SOURCE_VALIDATION.md`.
 - No venue/room values, separate session descriptions, verified biographies, standalone speaker portraits, or inferred per-session agenda pillars are added.
-- Questions uses the existing local Assistant answer engine. No official exhibitor inventory or exhibition map is available in the supplied source.
+- Questions uses a local keyword matcher over verified event content and existing app catalogues. No official exhibitor inventory or exhibition map is available in the supplied source.
 - Navigation remains the existing saveable destination selector rather than a back-stack navigation graph.
 
 Account profiles are local and are not verified or synced. There is no authentication or backend.
@@ -96,7 +98,7 @@ The first-run welcome uses the supplied CyberWeek Africa logo and verified event
 
 ## Partners and sponsors directory
 
-Partners & Sponsors is a nested Home flow with section and quick-access entry points; the five-item navigation remains unchanged. `PartnerCatalogSource` loads the single immutable `cyberweek_2026_partners.json` asset once in the app host. Home preview and searchable/detail directory receive the same catalog. Nine organizations are explicitly listed as partners in the source (three on page 1, with two repeated on pages 16-17); all are classified only as Partner. The source does not identify a sponsor class, tiers, official website, or social links. Records carry source page references and notes where source transcription is incomplete. No Room table or migration is needed for static content; personal app data and existing Room schema remain unaffected.
+Partners & Sponsors is a nested Home flow with section and quick-access entry points. `PartnerCatalogSource` loads the single immutable `cyberweek_2026_partners.json` asset once in the app host. Home shows up to three individual partner names from that catalogue without descriptions; its centered View all partners button opens the searchable/detail directory, which receives the same data. Nine organizations are explicitly listed as partners in the source (three on page 1, with two repeated on pages 16-17); all are classified only as Partner. The source does not identify a sponsor class, tiers, official website, or social links. Records carry source page references and notes where source transcription is incomplete. No Room table or migration is needed for static content; personal app data and existing Room schema remain unaffected.
 
 ## Local notifications and reminders
 
@@ -106,15 +108,15 @@ Agenda reminder settings and session selections are local. The user enables noti
 
 Android may delay inexact alarms under Doze or background limits; exact-to-the-minute delivery is not promised. Reboots are reconciled when the boot receiver is allowed to run; force-stopped apps and device/vendor restrictions can delay scheduling until next launch. Permission denial or disabled system notifications prevents delivery, while the rest of the app remains usable. There is no server, FCM, live announcement feed, or cross-device sync.
 
-## Local FAQ and Event Assistant
+## Questions and event information
 
-Assistant is the existing third bottom destination; no new navigation item is added. `AssistantKnowledgeSource` adapts the existing `AgendaProgramSource`, `SpeakerDirectorySource`, `PartnerCatalogSource`, and Room-backed exhibitor rows. It does not keep duplicate agenda or speaker catalogues. Event overview facts and source pages 1-2/18/19 are represented as a small local facts entry because those are not separate app entities. `AssistantRepository` delegates question matching to `AssistantMatcher`, which normalizes phrases, recognizes supported topic/day/time intents, searches existing session titles and attributions, and resolves exact speaker/partner names. Responses include a confidence level, source label/page references, optional record action, and follow-up questions. Low-confidence questions receive an explicit no-verified-match response.
+Questions is the single bottom-navigation and drawer destination for event information. Its local knowledge source adapts the existing `AgendaProgramSource`, `SpeakerDirectorySource`, `PartnerCatalogSource`, and Room-backed exhibitor rows without duplicating catalogues. Supported event facts and source pages 1-2/18/19 are represented locally. The matcher normalizes phrases, recognizes supported topic/day/time intents, searches session titles and attributions, and resolves exact speaker/partner names. Responses include source labels/pages, confidence and optional actions into existing app sections. Unsupported details receive an explicit no-verified-match response.
 
-Assistant chat turns live only in Compose memory and are cleared by New conversation or when leaving the destination; question text is not written to Room or SharedPreferences and is not sent over the network. Navigation actions reuse the existing Agenda session IDs, speaker directory/profile route, Partners & Sponsors flow, Exhibition Centre flow, and Social destination. This is a local FAQ/search assistant, not generative AI; it makes no remote calls and does not claim to send questions to event staff.
+Question and answer content lives only in Compose memory and is cleared when leaving Questions; it is not written to Room or SharedPreferences and is not sent over the network. Actions reuse existing Agenda session IDs, speaker directory/profile routes, Partners & Sponsors, Exhibition Centre and Social. This is a local event-material matcher and does not use generative AI or remote calls.
 
 ## Phase 12 implementation update
 
-Questions is implemented as a browsable common-question list and custom local question field backed by the existing `AssistantKnowledgeSource`, `AssistantRepository`, and `AssistantMatcher`; it adds no second catalogue or answer engine. Source labels/page citations and supported in-app actions are retained. Unsupported questions are explicitly unavailable from current event materials. The five bottom destinations remain Home, Agenda, Assistant, Questions, Social. Contextual callouts on Agenda, Networking, Exhibition Centre and Assistant persist per-feature dismissals in the existing onboarding SharedPreferences JSON. The branded welcome is now the only onboarding intro page; optional profile and notification education remain. Replay changes introduction progress only. Home's speaker preview and tutorial card are removed. Agenda has a compact Filters/My Agenda/search toolbar, with expandable search, and no standalone date row or Browse speakers action. See `PHASE12_IMPLEMENTATION.md` and `PHASE12_VALIDATION.md`.
+Questions remains backed by this local content matcher. Source labels/page citations and supported in-app actions are retained; unsupported questions are explicitly unavailable from current event materials. The four bottom destinations are Home, Agenda, Questions and Social. Contextual callouts on Agenda, Networking and Exhibition Centre persist per-feature dismissals in onboarding SharedPreferences. The branded welcome is the only onboarding intro page; optional profile and notification education remain. Replay changes introduction progress only. Home's speaker preview and tutorial card are removed. Agenda has a compact Filters/My Agenda/search toolbar, with expandable search, and no standalone date row or Browse speakers action. See `PHASE12_IMPLEMENTATION.md` and `PHASE12_VALIDATION.md` for historical Phase 12 scope.
 
 ## Phase 13 implementation update
 

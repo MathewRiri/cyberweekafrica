@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -11,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.cyberweekcompanion.app.data.local.MyAgendaDatabase
 import com.cyberweekcompanion.app.data.local.ExhibitorEntity
 import com.cyberweekcompanion.app.data.model.toModel
+import com.cyberweekcompanion.app.ui.theme.CyberWeekCorners
 
 @Composable
 fun QuestionsScreen(database: MyAgendaDatabase, onAction: (AssistantAction) -> Unit, modifier: Modifier = Modifier) {
@@ -24,7 +26,7 @@ fun QuestionsScreen(database: MyAgendaDatabase, onAction: (AssistantAction) -> U
     Column(modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 18.dp)) {
         Text("QUESTIONS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         Text("Event questions", style = MaterialTheme.typography.headlineLarge)
-        Text("Browse common questions answered from the event materials on this device.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Browse common questions and answers from the event materials on this device. Unsupported details are identified clearly.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(questions) { question ->
                 ElevatedCard(onClick = { selected = question; response = repository.answer(question) }, modifier = Modifier.fillMaxWidth()) {
@@ -41,6 +43,6 @@ fun QuestionsScreen(database: MyAgendaDatabase, onAction: (AssistantAction) -> U
             }
         }
         OutlinedTextField(custom, { custom = it.take(240) }, Modifier.fillMaxWidth(), label = { Text("Ask another question") }, maxLines = 2)
-        Button(onClick = { if (custom.isNotBlank()) { selected = custom.trim(); response = repository.answer(custom); custom = "" } }, enabled = custom.isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Find an answer") }
+        Button(onClick = { if (custom.isNotBlank()) { selected = custom.trim(); response = repository.answer(custom); custom = "" } }, enabled = custom.isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(CyberWeekCorners.button.dp)) { Text("Find an answer") }
     }
 }
