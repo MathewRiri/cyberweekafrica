@@ -275,3 +275,11 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 - Preserved the brochure-derived 2026 session data, removed the redundant Home featured-session CTA while retaining whole-card clicks, and labeled the schedule source/discrepancy.
 - Expanded the bottom navigation to the available width with labels below icons, selected states, and the current four destinations.
 - Phase 15 implementation and validation are recorded in `PHASE15_IMPLEMENTATION.md` and `PHASE15_VALIDATION.md`.
+
+## Phase 16 — Splash, navigation and Gallery
+
+- Added the user-provided splash photo unchanged behind the existing logo; removed splash copy and Skip and added a full-width white Get Started action.
+- Added a shared labeled hamburger and contextual back arrows to the app shell and internal feature controls; styled the drawer identity header with the existing rounded theme surface.
+- Added Gallery as the fifth bottom destination, with one external Google Photos action for each of the four supplied day links. No thumbnails or collection details are fabricated.
+- Kept existing Inter typography, Phosphor icons, Material 3 styling and dependencies.
+- Validation outcomes are recorded in `PHASE16_VALIDATION.md`.

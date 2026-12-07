@@ -18,6 +18,7 @@ app/src/main/
     |   `-- local/                            # Room, catalog and preference repositories
     |-- feature/
     |   |-- account/                          # local profile and app preferences
+    |   |-- gallery/                          # user-supplied external Google Photos day collections
     |   |-- home/                             # Home and featured programme
     |   |-- agenda/                           # programme, My Agenda and speakers
     |   |-- networking/                       # profile, QR and connections
@@ -25,7 +26,7 @@ app/src/main/
     |   `-- onboarding/                       # welcome, education and About
     `-- ui/
         |-- components/DesignComponents.kt
-        |-- navigation/AppNavigation.kt       # Home, Agenda, Questions and Social
+        |-- navigation/AppNavigation.kt       # Home, Agenda, Questions, Social and Gallery
         `-- theme/                             # shared Inter and design tokens
 ```
 
@@ -33,13 +34,15 @@ The original PDF and the user-supplied transcription and extraction note are ret
 
 ## Navigation and screen responsibilities
 
-`MainActivity` remains the launcher and provides four floating navigation destinations: Home, Agenda, Questions, and Social. Questions is the single event FAQ and information experience. Agenda renders `AgendaScreen`; Social opens `NetworkingScreen`. My Agenda is a filter/view within Agenda and saved sessions are opened from session details.
+`MainActivity` remains the launcher and provides five navigation destinations: Home, Agenda, Questions, Social, and Gallery. Questions is the single event FAQ and information experience. Agenda renders `AgendaScreen`; Social opens `NetworkingScreen`; Gallery opens the supplied four day-grouped Google Photos collection links externally. My Agenda is a filter/view within Agenda and saved sessions are opened from session details.
 
 `MainActivity` evaluates first-launch state before rendering the app shell. `OnboardingRepository` stores onboarding, optional profile/notification education, and first-use guidance flags in app-private SharedPreferences; it does not add Room tables. A fresh installation sees the branded welcome; feature guidance appears inline on first visits and can be dismissed per feature. Package first-install/update timestamps identify an existing installation upgrade and mark the introduction skipped instead of interrupting a returning user. Account can replay the introduction without resetting other data. Optional profile setup reuses the single Networking Room profile and existing editor.
 
 The current event identity shown in Home, onboarding, About and Questions uses the supplied dates October 26–29, 2027 and the exact theme wording `ROI`. The checked-in brochure and agenda assets contain October 2026 dates and other published programme themes. Agenda sessions and source dates are preserved as transcribed; the Agenda screen identifies that available rows come from the 2026 brochure and that no 2027 programme has been supplied. The brochure remains unchanged as source evidence.
 
-The existing app shell is wrapped in a Material 3 `ModalNavigationDrawer`. Home's header contains one accessible menu button; the drawer is also swipe-openable from other screens while their existing headers remain unchanged. Menu selections reuse existing screen/destination state: Account/Settings, Notifications, speaker directory, partners, exhibition, Social/Networking, Questions and About. The live unread badge observes the existing notification repository. The drawer closes before destination changes and Material drawer Back handling closes it before leaving the current destination.
+The existing app shell is wrapped in a Material 3 `ModalNavigationDrawer` and a shared top bar with a labeled hamburger on each primary destination. Nested Home destinations and the speaker directory expose a labeled back arrow; internal feature return controls include a visible left arrow. The drawer identity header uses a raised, rounded theme surface. Menu selections reuse existing screen/destination state: Account/Settings, Notifications, speaker directory, partners, exhibition, Social/Networking, Questions and About. The live unread badge observes the existing notification repository. The drawer closes before destination changes and Material drawer Back handling closes it before leaving the current destination.
+
+First-run onboarding uses the user-supplied `splash screen.jpg` drawable behind the existing logo and a full-width Get Started action. Gallery's day labels and URLs are stored together in `feature/gallery/GalleryScreen.kt`; Android `ACTION_VIEW` hands links to Google Photos or another compatible handler. The app does not embed collection data or show invented thumbnails.
 
 `AgendaScreen` owns the screen state for selected day, query, day-theme and source-explicit format filters, saved-only view, selected session, and the nested speaker-directory flow. It reads the bundled programme and speaker assets and observes the local saved-session table. It does not introduce a ViewModel or repository layer for these local, static sources. Home selects the first timed Day 1 record from `AgendaProgramSource`; its featured card passes that record's ID to Agenda, which opens the matching session detail. Programme status is computed from the session date and times in the Africa/Nairobi time zone at runtime.
 

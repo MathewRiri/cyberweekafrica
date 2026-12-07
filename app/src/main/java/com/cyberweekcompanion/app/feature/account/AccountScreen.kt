@@ -160,7 +160,7 @@ private fun AccountOverview(
     modifier: Modifier
 ) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) { Text(if (settingsOnly) "Back to Account" else "Back to Home") }
+        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) { Text(if (settingsOnly) "←  Back to Account" else "←  Back to Home") }
         Text(if (settingsOnly) "App Settings" else "Account & Profile", style = MaterialTheme.typography.headlineMedium)
         Text(if (settingsOnly) "Personalise the app and manage its local data." else "Your profile and choices are stored on this device. An account or verified event identity is not required.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 

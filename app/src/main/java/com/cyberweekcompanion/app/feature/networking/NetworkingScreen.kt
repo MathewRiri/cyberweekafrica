@@ -169,7 +169,7 @@ internal fun ProfileEditor(existing: NetworkingProfileEntity?, onBack: () -> Uni
     val emailInvalid = email.isNotBlank() && !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
     val urlInvalid = website.isNotBlank() && runCatching { java.net.URI(website).let { it.scheme !in setOf("http", "https") || it.host.isNullOrBlank() } }.getOrDefault(true)
     Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (allowBack) TextButton(onClick = onBack) { Text("Back to $backLabel") }
+        if (allowBack) TextButton(onClick = onBack) { Text("←  Back to $backLabel") }
         Text(if (requiredForFirstUse) "Create your attendee profile" else if (existing == null) "Your networking profile" else "Edit your profile", style = MaterialTheme.typography.headlineMedium)
         if (requiredForFirstUse) Text("Create a local profile to continue. Only your name is required; this profile is stored on this device and is not a verified identity.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("Only the fields you mark as public are included in your QR code. Name is always shown.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -192,7 +192,7 @@ internal fun ProfileEditor(existing: NetworkingProfileEntity?, onBack: () -> Uni
 internal fun MyQrScreen(profile: NetworkingProfile?, context: Context, onBack: () -> Unit, onEdit: () -> Unit, modifier: Modifier, backLabel: String = "Networking") {
     val bitmap = remember(profile) { profile?.let { makeQr(NetworkingQrPayload.encode(it), CyberWeekPalette.Primary.toArgb()) } }
     Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) { Text("Back to $backLabel") }
+        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) { Text("←  Back to $backLabel") }
         Text("Your networking QR", style = MaterialTheme.typography.headlineMedium)
         if (profile == null || bitmap == null) {
             Text("Create a profile before making a QR code.")
@@ -258,7 +258,7 @@ private fun ConnectionRow(connection: ConnectionEntity, onClick: () -> Unit, onR
 private fun ConnectionsScreen(connections: List<ConnectionEntity>, ownName: String?, onBack: () -> Unit, onSelect: (ConnectionEntity) -> Unit, onRemove: (String) -> Unit, modifier: Modifier) {
     var query by remember { mutableStateOf("") }
     Column(modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text("Back to Networking") }
+        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text("←  Back to Networking") }
         Text("My connections", style = MaterialTheme.typography.headlineMedium)
         Text(listOfNotNull(ownName, "${connections.size} saved on this device").joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SearchField(query, { query = it }, placeholder = "Search name, organisation or interest", modifier = Modifier.padding(vertical = 12.dp))
@@ -272,7 +272,7 @@ private fun ConnectionsScreen(connections: List<ConnectionEntity>, ownName: Stri
 @Composable
 private fun ConnectionDetail(connection: ConnectionEntity?, onBack: () -> Unit, onRemove: (String) -> Unit, modifier: Modifier) {
     Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        TextButton(onClick = onBack) { Text("Back to My connections") }
+        TextButton(onClick = onBack) { Text("←  Back to My connections") }
         if (connection != null) {
             Text(connection.fullName, style = MaterialTheme.typography.headlineMedium)
             listOf("Professional title" to connection.professionalTitle, "Organisation" to connection.organisation, "Interests" to connection.interests, "Introduction" to connection.introduction, "Email" to connection.email, "Website" to connection.website).filter { it.second.isNotBlank() }.forEach { (label, value) ->
@@ -288,7 +288,7 @@ private fun ConnectionDetail(connection: ConnectionEntity?, onBack: () -> Unit, 
 @Composable
 private fun ConnectionConfirmation(profile: SharedNetworkingProfile?, duplicate: Boolean, onBack: () -> Unit, onConfirm: (SharedNetworkingProfile) -> Unit, modifier: Modifier) {
     Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        TextButton(onClick = onBack) { Text("Back to Scan") }
+        TextButton(onClick = onBack) { Text("←  Back to Scan") }
         Text("Review this profile", style = MaterialTheme.typography.headlineMedium)
         Text("Nothing is saved until you confirm.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (profile != null) {

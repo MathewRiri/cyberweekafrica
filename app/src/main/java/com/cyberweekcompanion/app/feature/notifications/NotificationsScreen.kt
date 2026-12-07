@@ -86,7 +86,7 @@ fun NotificationsScreen(repository: NotificationRepository, onClose: () -> Unit,
     if (selected != null) {
         val item = selected!!
         Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            TextButton(onClick = { selected = null }) { Text("Back to notifications") }
+            TextButton(onClick = { selected = null }) { Text("←  Back to notifications") }
             Text(item.type.label.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Text(item.title, style = MaterialTheme.typography.headlineMedium)
             Text(formatTime(item.createdAt), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -103,7 +103,7 @@ fun NotificationsScreen(repository: NotificationRepository, onClose: () -> Unit,
     ) {
         item {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = onClose, modifier = Modifier.align(Alignment.Start)) { Text("Back to Home") }
+            TextButton(onClick = onClose, modifier = Modifier.align(Alignment.Start)) { Text("←  Back to Home") }
             Text("Notifications", style = MaterialTheme.typography.headlineMedium)
             Text("Local reminders and updates for your event companion.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text("Notification settings", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))

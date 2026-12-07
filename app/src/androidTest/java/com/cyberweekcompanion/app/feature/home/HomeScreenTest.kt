@@ -101,21 +101,18 @@ class HomeScreenTest {
         composeRule.onAllNodesWithText("Browse speakers").assertCountEquals(0)
         composeRule.onAllNodesWithText("Speakers", useUnmergedTree = true).assertCountEquals(0)
         composeRule.onAllNodesWithText("A quick way around").assertCountEquals(0)
-        assertEquals(listOf("Home", "Agenda", "Questions", "Social"), AppDestination.entries.map { it.label })
+        assertEquals(listOf("Home", "Agenda", "Questions", "Social", "Gallery"), AppDestination.entries.map { it.label })
     }
 
     @Test
-    fun homeHeaderHasOneAccessibleMenuControlInsteadOfAccountAndBellButtons() {
-        var opened = false
+    fun homeDoesNotDuplicateTheSharedAppMenuControl() {
         composeRule.setContent {
             CyberweekCompanionTheme {
-                HomeScreen(onNavigate = {}, onUnavailableAction = {}, onOpenMenu = { opened = true })
+                HomeScreen(onNavigate = {}, onUnavailableAction = {})
             }
         }
 
-        composeRule.onNodeWithContentDescription("Open app menu").assertIsDisplayed().performClick()
-
-        assertEquals(true, opened)
+        assertEquals(0, composeRule.onAllNodesWithContentDescription("Open app menu").fetchSemanticsNodes().size)
         assertEquals(0, composeRule.onAllNodesWithContentDescription("Notifications").fetchSemanticsNodes().size)
         assertEquals(0, composeRule.onAllNodesWithContentDescription("Account and preferences").fetchSemanticsNodes().size)
     }

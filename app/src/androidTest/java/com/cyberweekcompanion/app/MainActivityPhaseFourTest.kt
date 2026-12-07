@@ -29,6 +29,6 @@ class MainActivityPhaseFourTest {
     fun questionsRemainsAccessibleWithoutAssistantDestination() {
         composeRule.onNodeWithContentDescription("Questions").performClick()
         composeRule.onNodeWithText("Event questions").assertIsDisplayed()
-        assertEquals(listOf("Home", "Agenda", "Questions", "Social"), AppDestination.entries.map { it.label })
+        assertEquals(listOf("Home", "Agenda", "Questions", "Social", "Gallery"), AppDestination.entries.map { it.label })
     }
 }

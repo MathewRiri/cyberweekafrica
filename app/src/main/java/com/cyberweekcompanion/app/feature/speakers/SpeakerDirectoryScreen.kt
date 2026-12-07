@@ -87,7 +87,7 @@ fun SpeakerDirectoryScreen(
         ) {
             item {
                 Column(Modifier.fillMaxWidth().widthIn(max = 680.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    TextButton(onClick = onBackToAgenda, modifier = Modifier.height(48.dp)) { Text("Back to Agenda") }
+                    TextButton(onClick = onBackToAgenda, modifier = Modifier.height(48.dp)) { Text("←  Back to Agenda") }
                     Text("PUBLISHED DIRECTORY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                     Text("Speakers", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
                     Text(
@@ -176,7 +176,7 @@ private fun SpeakerProfileScreen(
     ) {
         item {
             Column(Modifier.fillMaxWidth().widthIn(max = 680.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                TextButton(onClick = onBack, modifier = Modifier.height(48.dp)) { Text("Back to speakers") }
+                TextButton(onClick = onBack, modifier = Modifier.height(48.dp)) { Text("←  Back to speakers") }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     SpeakerInitials(speaker, size = 88.dp)
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {

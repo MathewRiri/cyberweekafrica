@@ -24,7 +24,7 @@ class AppBottomNavigationTest {
     @Test
     fun fillsAvailableWidthShowsLabelsAndPreservesNavigationBehavior() {
         assertEquals(
-            listOf("Home", "Agenda", "Questions", "Social"),
+            listOf("Home", "Agenda", "Questions", "Social", "Gallery"),
             AppDestination.entries.map { it.label }
         )
         var selectedDestination = AppDestination.HOME
@@ -39,7 +39,7 @@ class AppBottomNavigationTest {
             }
         }
         composeRule.onNodeWithTag("bottom-navigation-bar").assertWidthIsEqualTo(344.dp)
-        listOf("Home", "Agenda", "Questions", "Social").forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+        listOf("Home", "Agenda", "Questions", "Social", "Gallery").forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
         composeRule.onNodeWithContentDescription("Home").assertIsSelected()
 
         composeRule.onNodeWithContentDescription("Agenda").performClick()
@@ -49,5 +49,7 @@ class AppBottomNavigationTest {
         assertEquals(AppDestination.QUESTIONS, selectedDestination)
         composeRule.onNodeWithContentDescription("Social").performClick()
         assertEquals(AppDestination.SOCIAL, selectedDestination)
+        composeRule.onNodeWithContentDescription("Gallery").performClick()
+        assertEquals(AppDestination.GALLERY, selectedDestination)
     }
 }

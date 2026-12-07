@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -24,7 +26,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,6 +36,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.adamglin.phosphoricons.Regular
+import com.adamglin.phosphoricons.regular.ArrowLeft
+import com.adamglin.phosphoricons.regular.List
 import com.cyberweekcompanion.app.feature.home.HomeScreen
 import com.cyberweekcompanion.app.feature.agenda.AgendaScreen
 import com.cyberweekcompanion.app.feature.networking.NetworkingScreen
@@ -47,6 +51,8 @@ import com.cyberweekcompanion.app.data.local.ThemePreferenceRepository
 import com.cyberweekcompanion.app.data.local.OnboardingRepository
 import com.cyberweekcompanion.app.feature.account.AccountScreen
 import com.cyberweekcompanion.app.feature.notifications.NotificationsScreen
+import com.cyberweekcompanion.app.feature.gallery.GalleryScreen
+import com.cyberweekcompanion.app.feature.gallery.openPhotoCollection
 import com.cyberweekcompanion.app.feature.assistant.QuestionsScreen
 import com.cyberweekcompanion.app.feature.assistant.AssistantActionType
 import com.cyberweekcompanion.app.feature.partners.PartnersSponsorsFlow
@@ -112,7 +118,6 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
     val onboardingState by onboardingRepository.state.collectAsState()
     val attendeeProfileState by database.networking().observeProfile().map { profile -> profile to true }.collectAsState(initial = null)
     val attendeeProfile = attendeeProfileState?.first
-    var onboardingStep by rememberSaveable { mutableIntStateOf(0) }
     var editProfileIntroduction by rememberSaveable { mutableStateOf(false) }
     var openNotificationSettingsFromEducation by rememberSaveable { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
@@ -120,9 +125,6 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
     val installInfo = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0) }
     LaunchedEffect(onboardingRepository, installInfo.firstInstallTime, installInfo.lastUpdateTime) {
         onboardingRepository.evaluateFirstStartup(installInfo.firstInstallTime, installInfo.lastUpdateTime)
-    }
-    LaunchedEffect(onboardingState.shouldShowOnboarding) {
-        if (onboardingState.shouldShowOnboarding) onboardingStep = 0
     }
     LaunchedEffect(attendeeProfile, onboardingState.shouldShowProfileIntroduction) {
         if (attendeeProfile != null && onboardingState.shouldShowProfileIntroduction) onboardingRepository.completeProfileIntroduction()
@@ -134,9 +136,6 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
     }
     if (onboardingState.shouldShowOnboarding) {
         OnboardingScreen(
-            step = onboardingStep,
-            onStep = { onboardingStep = it },
-            onSkip = onboardingRepository::skipOnboarding,
             onFinish = onboardingRepository::completeOnboarding,
             modifier = Modifier.fillMaxSize()
         )
@@ -249,12 +248,46 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
             modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(snackbarHostState) },
+            topBar = {
+                    AppShellTopBar(
+                        title = when {
+                            openAbout -> "About CyberWeek Africa"
+                            openAccountSettings -> "App settings"
+                            openAccount -> "Account & Profile"
+                            openNotifications -> "Notifications"
+                            openPartners -> "Partners & Sponsors"
+                            openExhibition -> "Exhibition Centre"
+                            openSpeakerDirectory -> "Speakers"
+                            else -> if (destination == AppDestination.HOME) "CYBERWEEK AFRICA" else destination.label
+                        },
+                        onOpenMenu = openDrawer,
+                        onBack = {
+                            when {
+                                openAbout -> openAbout = false
+                                openAccount || openAccountSettings -> { openAccount = false; openAccountSettings = false }
+                                openNotifications -> openNotifications = false
+                                openPartners -> openPartners = false
+                                openExhibition -> openExhibition = false
+                                openSpeakerDirectory -> { openSpeakerDirectory = false; pendingSpeakerId = null }
+                            }
+                        },
+                        showBack = openAbout || openAccount || openAccountSettings || openNotifications || openPartners || openExhibition || openSpeakerDirectory
+                    )
+            },
             bottomBar = {
                 AppBottomNavigation(
                     selectedDestination = destination,
                     onDestinationSelected = {
                         selectedDestination = it.name
-                        openExhibition = false; openPartners = false; openNotifications = false; openAccount = false; openAccountSettings = false; openAbout = false
+                        openExhibition = false
+                        openPartners = false
+                        openNotifications = false
+                        openAccount = false
+                        openAccountSettings = false
+                        openAbout = false
+                        openSpeakerDirectory = false
+                        pendingSpeakerId = null
+                        pendingAgendaSessionId = null
                     }
                 )
             }
@@ -304,7 +337,6 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
             AppDestination.HOME -> HomeScreen(
                 partners = partnerCatalog,
                 onOpenPartners = { openPartners = true },
-                onOpenMenu = openDrawer,
                 onNavigate = { selectedDestination = it.name },
                 onOpenExhibition = { openExhibition = true },
                 onOpenProgrammeSession = { sessionId ->
@@ -334,6 +366,14 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                 database = database,
                 modifier = Modifier.fillMaxSize().padding(contentPadding)
             )
+            AppDestination.GALLERY -> GalleryScreen(
+                onOpenCollection = { collection ->
+                    if (!openPhotoCollection(context, collection)) {
+                        coroutineScope.launch { snackbarHostState.showSnackbar("No app is available to open this photo collection.") }
+                    }
+                },
+                modifier = Modifier.fillMaxSize().padding(contentPadding)
+            )
             AppDestination.QUESTIONS -> QuestionsScreen(database = database, onAction = { action ->
                 when (action.type) {
                     AssistantActionType.OPEN_AGENDA -> selectedDestination = AppDestination.AGENDA.name
@@ -345,6 +385,31 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                 }
             }, modifier = Modifier.fillMaxSize().padding(contentPadding))
         }
+        }
+    }
+}
+
+@Composable
+internal fun AppShellTopBar(title: String, onOpenMenu: () -> Unit, onBack: () -> Unit, showBack: Boolean) {
+    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
+        Row(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            if (showBack) {
+                com.cyberweekcompanion.app.ui.components.IconButton(
+                    imageVector = com.adamglin.PhosphorIcons.Regular.ArrowLeft,
+                    contentDescription = "Go back",
+                    onClick = onBack
+                )
+            }
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            com.cyberweekcompanion.app.ui.components.IconButton(
+                imageVector = com.adamglin.PhosphorIcons.Regular.List,
+                contentDescription = "Open app menu",
+                onClick = onOpenMenu
+            )
         }
     }
 }

@@ -1,54 +1,65 @@
 package com.cyberweekcompanion.app.feature.onboarding
 
-import androidx.compose.foundation.Image
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.cyberweekcompanion.app.R
 import com.cyberweekcompanion.app.data.model.CyberWeekEventIdentity
 import com.cyberweekcompanion.app.ui.components.PrimaryButton
-import com.cyberweekcompanion.app.ui.components.SecondaryButton
 
 @Composable
-fun OnboardingScreen(step: Int, onStep: (Int) -> Unit, onSkip: () -> Unit, onFinish: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 12.dp), verticalArrangement = Arrangement.SpaceBetween) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("CYBERWEEK AFRICA", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = onSkip) { Text("Skip") }
-        }
-        if (step == 0) {
-            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
-                    Image(painterResource(R.drawable.cyberweek_africa_logo), contentDescription = "CyberWeek Africa logo", modifier = Modifier.padding(8.dp).size(176.dp))
-                }
-                Spacer(Modifier.height(28.dp))
-                Text("Your event companion", style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onBackground)
-                Spacer(Modifier.height(12.dp))
-                Text("A considered place to explore CyberWeek Africa, plan your programme and connect at your pace.", style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("${CyberWeekEventIdentity.DATES} · Theme: ${CyberWeekEventIdentity.THEME}", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.height(8.dp))
-                Text("No account is required to continue.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+fun OnboardingScreen(onFinish: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize().testTag("splash-screen")) {
+        Image(
+            painter = painterResource(R.drawable.splash_background),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().testTag("splash-background")
+        )
+        Column(
+            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(Modifier.height(1.dp))
+            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+                Image(painterResource(R.drawable.cyberweek_africa_logo), contentDescription = "CyberWeek Africa logo", modifier = Modifier.padding(8.dp).size(176.dp))
             }
-            PrimaryButton("Continue", onFinish, modifier = Modifier.fillMaxWidth())
+            Button(
+                onClick = onFinish,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("splash-get-started"),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)
+            ) {
+                Text("Get Started", style = MaterialTheme.typography.labelLarge, color = Color.Black)
+            }
         }
     }
 }
@@ -84,7 +95,7 @@ fun NotificationEducationScreen(onReviewSettings: () -> Unit, onSkip: () -> Unit
 @Composable
 fun AboutCyberWeekScreen(appVersion: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) { Text("Back") }
+        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) { Text("←  Back") }
         Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.align(Alignment.CenterHorizontally)) {
             Image(painterResource(R.drawable.cyberweek_africa_logo), "CyberWeek Africa logo", Modifier.padding(8.dp).size(140.dp))
         }

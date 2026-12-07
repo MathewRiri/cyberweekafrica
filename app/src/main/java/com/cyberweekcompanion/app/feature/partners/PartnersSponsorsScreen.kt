@@ -55,7 +55,7 @@ private fun PartnersDirectoryScreen(catalog: PartnerCatalog, onClose: () -> Unit
         filterPartnerRecords(catalog.records, query, selectedCategory)
     }
     Column(modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
-        TextButton(onClick = onClose, modifier = Modifier.align(Alignment.Start)) { Text("Back to Home") }
+        TextButton(onClick = onClose, modifier = Modifier.align(Alignment.Start)) { Text("←  Back to Home") }
         Text("Partners & Sponsors", style = MaterialTheme.typography.headlineMedium)
         Text("Organisations named in the CyberWeek Africa source.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SearchField(query, { query = it }, placeholder = "Search organisations", modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
@@ -103,7 +103,7 @@ private fun PartnerCard(partner: PartnerRecord, onClick: () -> Unit) {
 private fun PartnerDetailScreen(partner: PartnerRecord?, onBack: () -> Unit, modifier: Modifier) {
     val context = LocalContext.current
     Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) { Text("Back to Partners & Sponsors") }
+        TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) { Text("←  Back to Partners & Sponsors") }
         if (partner != null) {
             Icon(PhosphorIcons.Duotone.Storefront, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
             Text(partner.name, style = MaterialTheme.typography.headlineMedium)

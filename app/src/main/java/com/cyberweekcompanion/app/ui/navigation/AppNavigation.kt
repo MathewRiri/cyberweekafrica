@@ -35,10 +35,12 @@ import com.adamglin.phosphoricons.duotone.CalendarBlank
 import com.adamglin.phosphoricons.duotone.ChatCircleText
 import com.adamglin.phosphoricons.duotone.House
 import com.adamglin.phosphoricons.duotone.UsersThree
+import com.adamglin.phosphoricons.duotone.Image
 import com.adamglin.phosphoricons.regular.CalendarBlank
 import com.adamglin.phosphoricons.regular.ChatCircleText
 import com.adamglin.phosphoricons.regular.House
 import com.adamglin.phosphoricons.regular.UsersThree
+import com.adamglin.phosphoricons.regular.Image
 import com.cyberweekcompanion.app.ui.theme.CyberWeekPalette
 import com.cyberweekcompanion.app.ui.theme.CyberWeekSpacing
 
@@ -50,7 +52,8 @@ enum class AppDestination(
     HOME("Home", PhosphorIcons.Regular.House, PhosphorIcons.Duotone.House),
     AGENDA("Agenda", PhosphorIcons.Regular.CalendarBlank, PhosphorIcons.Duotone.CalendarBlank),
     QUESTIONS("Questions", PhosphorIcons.Regular.ChatCircleText, PhosphorIcons.Duotone.ChatCircleText),
-    SOCIAL("Social", PhosphorIcons.Regular.UsersThree, PhosphorIcons.Duotone.UsersThree)
+    SOCIAL("Social", PhosphorIcons.Regular.UsersThree, PhosphorIcons.Duotone.UsersThree),
+    GALLERY("Gallery", PhosphorIcons.Regular.Image, PhosphorIcons.Duotone.Image)
 }
 
 @Composable

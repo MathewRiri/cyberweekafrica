@@ -46,3 +46,7 @@ Completed: Questions is the single FAQ destination; Home uses the verified partn
 ## Phase 15 status
 
 Completed: shared button radius token, name-only Home partner entries, user-supplied 2027 dates and `ROI` identity, removal of the redundant session CTA, and full-width labeled navigation. The brochure-derived 2026 Agenda rows remain unchanged and are called out in the app and Phase 15 docs. See `PHASE15_IMPLEMENTATION.md` and `PHASE15_VALIDATION.md`.
+
+## Phase 16 status
+
+Completed: supplied splash photo, shared menu/back controls, and Gallery links to the supplied day-grouped Google Photos collections. See `PHASE16_IMPLEMENTATION.md` and `PHASE16_VALIDATION.md` for the implementation and validation record. Stop for review after this phase.
