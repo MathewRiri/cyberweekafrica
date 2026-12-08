@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "353256427186",
+    "project_id": "cyberweekcompanion",
+    "storage_bucket": "cyberweekcompanion.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:353256427186:android:aaf0d905d83a405bfcc3ab",
+        "android_client_info": {
+          "package_name": "com.cyberweekcompanion.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCvDmjTaE4ACRTYfJgwUlift_pDeUllCow"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

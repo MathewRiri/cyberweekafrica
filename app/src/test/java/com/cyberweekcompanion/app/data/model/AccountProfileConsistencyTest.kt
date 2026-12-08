@@ -15,7 +15,8 @@ class AccountProfileConsistencyTest {
             introduction = "Working on safer digital services.",
             email = "njeri@example.org",
             website = "https://example.org/njeri",
-            publicFields = setOf("fullName", "professionalTitle", "organisation")
+            publicFields = setOf("fullName", "professionalTitle", "organisation"),
+            socialLinks = listOf("https://example.org/njeri", "https://social.example.org/njeri")
         )
         assertEquals(edited.copy(publicFields = edited.publicFields + "fullName"), edited.toEntity().toModel())
     }
@@ -50,5 +51,26 @@ class AccountProfileConsistencyTest {
         assertTrue(shared.contains("Saved role"))
         assertFalse(shared.contains("Saved organisation"))
         assertFalse(shared.contains("private@example.test"))
+    }
+
+    @Test fun existingWebsiteIsKeptWhenPresentedAsEditableSocialLink() {
+        val legacyProfile = NetworkingProfile(
+            fullName = "Saved local profile",
+            website = "https://saved.example/profile",
+            publicFields = setOf("fullName", "website")
+        ).toEntity()
+        assertEquals(listOf("https://saved.example/profile"), legacyProfile.socialLinksForEditing())
+        assertEquals("https://saved.example/profile", legacyProfile.website)
+    }
+
+    @Test fun legacyConsentAndNewMasterChoiceSurviveTheLocalProfileMapping() {
+        val legacy = NetworkingProfile("Legacy attendee", organisation = "Approved", publicFields = setOf("fullName", "organisation"))
+            .toEntity().toModel()
+        assertEquals(null, legacy.shareAllFieldsInQr)
+        assertEquals(setOf("fullName", "organisation"), legacy.publicFields)
+        val optedIn = legacy.copy(shareAllFieldsInQr = true).toEntity().toModel()
+        assertEquals(true, optedIn.shareAllFieldsInQr)
+        val optedOut = optedIn.copy(shareAllFieldsInQr = false).toEntity().toModel()
+        assertEquals(false, optedOut.shareAllFieldsInQr)
     }
 }

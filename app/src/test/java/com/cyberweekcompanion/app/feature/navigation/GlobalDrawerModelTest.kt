@@ -1,6 +1,7 @@
 package com.cyberweekcompanion.app.feature.navigation
 
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
+import com.cyberweekcompanion.app.ui.navigation.bottomNavigationDestinations
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -13,9 +14,10 @@ class GlobalDrawerModelTest {
         assertEquals(11, entries.size)
         assertEquals(entries.size, entries.map { it.destination }.distinct().size)
         assertEquals(listOf("ACCOUNT", "ACCOUNT", "EXPLORE THE EVENT", "EXPLORE THE EVENT", "EXPLORE THE EVENT", "EXPLORE THE EVENT", "EXPLORE THE EVENT", "EXPLORE THE EVENT", "APP", "APP", "APP"), entries.map { it.section })
-        assertTrue(entries.none { it.label in AppDestination.entries.filter { destination -> destination != AppDestination.GALLERY }.map(AppDestination::label) })
+        assertTrue(entries.none { it.label in bottomNavigationDestinations.map(AppDestination::label) })
         assertEquals("Gallery", entries.single { it.destination == DrawerDestination.GALLERY }.label)
-        assertEquals("Chat Room", entries.single { it.destination == DrawerDestination.CHAT_ROOM }.label)
+        assertEquals("KICC Amphitheatre map", entries.single { it.destination == DrawerDestination.VENUE_MAP }.label)
+        assertTrue(entries.none { it.label == "Chat Room" || it.label == "Chat" })
         assertEquals("FAQ & Event Information", entries.single { it.destination == DrawerDestination.FAQ }.label)
     }
 

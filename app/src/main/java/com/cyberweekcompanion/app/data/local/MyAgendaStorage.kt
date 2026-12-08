@@ -35,7 +35,9 @@ data class NetworkingProfileEntity(
     val introduction: String = "",
     val email: String = "",
     val website: String = "",
-    val publicFields: String = "fullName"
+    @ColumnInfo(defaultValue = "''") val socialLinks: String = "",
+    val publicFields: String = "fullName",
+    @ColumnInfo(defaultValue = "NULL") val shareAllFieldsInQr: Boolean? = null
 )
 
 @Entity(tableName = "networking_connections")
@@ -48,6 +50,7 @@ data class ConnectionEntity(
     val introduction: String = "",
     val email: String = "",
     val website: String = "",
+    @ColumnInfo(defaultValue = "''") val socialLinks: String = "",
     val connectedAt: Long
 )
 
@@ -160,7 +163,7 @@ interface MyAgendaDao {
     suspend fun remove(sessionId: String)
 }
 
-@Database(entities = [SavedAgendaSession::class, NetworkingProfileEntity::class, ConnectionEntity::class, ExhibitorEntity::class, ExhibitionStampEntity::class, CollectedStampEntity::class], version = 3, exportSchema = false)
+@Database(entities = [SavedAgendaSession::class, NetworkingProfileEntity::class, ConnectionEntity::class, ExhibitorEntity::class, ExhibitionStampEntity::class, CollectedStampEntity::class], version = 5, exportSchema = false)
 abstract class MyAgendaDatabase : RoomDatabase() {
     abstract fun savedSessions(): MyAgendaDao
     abstract fun networking(): NetworkingDao
@@ -172,6 +175,8 @@ abstract class MyAgendaDatabase : RoomDatabase() {
             instance ?: Room.databaseBuilder(context.applicationContext, MyAgendaDatabase::class.java, "my-agenda.db")
                 .addMigrations(MIGRATION_1_2)
                 .addMigrations(MIGRATION_2_3)
+                .addMigrations(MIGRATION_3_4)
+                .addMigrations(MIGRATION_4_5)
                 .build().also { instance = it }
         }
 
@@ -187,6 +192,20 @@ abstract class MyAgendaDatabase : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS exhibitors (exhibitorId TEXT NOT NULL PRIMARY KEY, organisationName TEXT NOT NULL, description TEXT, category TEXT, boothNumber TEXT, location TEXT, website TEXT)")
                 db.execSQL("CREATE TABLE IF NOT EXISTS exhibition_stamp_notes (stampId TEXT NOT NULL PRIMARY KEY, label TEXT NOT NULL, createdAt INTEGER NOT NULL)")
                 db.execSQL("CREATE TABLE IF NOT EXISTS collected_exhibition_stamps (stampId TEXT NOT NULL PRIMARY KEY, collectedAt INTEGER NOT NULL)")
+            }
+        }
+
+        internal val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE networking_profile ADD COLUMN socialLinks TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE networking_connections ADD COLUMN socialLinks TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
+        internal val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // NULL preserves the previously explicit per-field QR consent until the user changes it.
+                db.execSQL("ALTER TABLE networking_profile ADD COLUMN shareAllFieldsInQr INTEGER DEFAULT NULL")
             }
         }
     }

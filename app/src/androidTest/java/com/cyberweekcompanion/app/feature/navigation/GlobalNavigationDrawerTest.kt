@@ -3,6 +3,7 @@ package com.cyberweekcompanion.app.feature.navigation
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
@@ -50,7 +51,7 @@ class GlobalNavigationDrawerTest {
         composeRule.onNodeWithText("Current destination").assertIsDisplayed()
     }
 
-    @Test fun galleryAndChatRoomAreAvailableFromDrawerExactlyOnce() {
+    @Test fun galleryRemainsAvailableFromDrawerExactlyOnce() {
         val selected = mutableListOf<DrawerDestination>()
         composeRule.setContent {
             CyberweekCompanionTheme {
@@ -64,8 +65,7 @@ class GlobalNavigationDrawerTest {
         composeRule.onNodeWithText("Gallery").performClick()
         assertEquals(listOf(DrawerDestination.GALLERY), selected)
         composeRule.onNodeWithText("Open drawer").performClick()
-        composeRule.onNodeWithText("Chat Room").assertIsDisplayed()
-        composeRule.onNodeWithText("Chat Room").performClick()
-        assertEquals(listOf(DrawerDestination.GALLERY, DrawerDestination.CHAT_ROOM), selected)
+        composeRule.onAllNodesWithText("Chat Room").assertCountEquals(0)
+        assertEquals(listOf(DrawerDestination.GALLERY), selected)
     }
 }

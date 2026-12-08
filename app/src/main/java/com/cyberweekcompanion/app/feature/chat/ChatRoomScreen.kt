@@ -22,7 +22,7 @@ fun ChatRoomScreen(modifier: Modifier = Modifier) {
         Text("Messages", style = MaterialTheme.typography.headlineMedium)
         EmptyState(
             title = "Chat is not connected yet",
-            message = "There is no messaging service connected to this app. No attendee messages or conversations are available.",
+            message = "This app has no verified sign-in and secure messaging setup, so messages cannot be sent to attendees yet.",
             modifier = Modifier
         )
     }

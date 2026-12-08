@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.cyberweekcompanion.app.R
 import com.cyberweekcompanion.app.data.model.CyberWeekEventIdentity
+import com.cyberweekcompanion.app.data.model.formatAppVersion
 import com.cyberweekcompanion.app.ui.components.PrimaryButton
 
 @Composable
@@ -49,9 +50,7 @@ fun OnboardingScreen(onFinish: () -> Unit, modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(1.dp))
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
-                Image(painterResource(R.drawable.cyberweek_africa_logo), contentDescription = "CyberWeek Africa logo", modifier = Modifier.padding(8.dp).size(176.dp))
-            }
+            Image(painterResource(R.drawable.cyberweek_africa_logo), contentDescription = "CyberWeek Africa logo", modifier = Modifier.size(192.dp))
             Button(
                 onClick = onFinish,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("splash-get-started"),
@@ -103,7 +102,7 @@ fun AboutCyberWeekScreen(appVersion: String, onBack: () -> Unit, modifier: Modif
         Text("A local event companion for browsing published event information, planning sessions and connecting with attendees by choice.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("CYBERWEEK AFRICA ${CyberWeekEventIdentity.YEAR}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         Text("${CyberWeekEventIdentity.DATES} · Theme: ${CyberWeekEventIdentity.THEME}", style = MaterialTheme.typography.bodyMedium)
-        Text("App version $appVersion", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("App version ${formatAppVersion(appVersion)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("No privacy policy or terms link has been supplied for this app. The app has no account backend; attendee profile and connection data are stored locally on this device.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

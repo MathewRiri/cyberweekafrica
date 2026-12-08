@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
+import com.cyberweekcompanion.app.ui.navigation.bottomNavigationDestinations
 import com.cyberweekcompanion.app.data.model.PartnerCatalog
 import com.cyberweekcompanion.app.data.model.PartnerRecord
 import com.cyberweekcompanion.app.ui.theme.CyberweekCompanionTheme
@@ -101,7 +102,7 @@ class HomeScreenTest {
         composeRule.onAllNodesWithText("Browse speakers").assertCountEquals(0)
         composeRule.onAllNodesWithText("Speakers", useUnmergedTree = true).assertCountEquals(0)
         composeRule.onAllNodesWithText("A quick way around").assertCountEquals(0)
-        assertEquals(listOf("Home", "Agenda", "Questions", "Social", "Gallery"), AppDestination.entries.map { it.label })
+        assertEquals(listOf("Home", "Agenda", "Questions", "Social", "Chat"), bottomNavigationDestinations.map { it.label })
     }
 
     @Test

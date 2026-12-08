@@ -99,7 +99,7 @@ class MyAgendaStorageTest {
                 db.execSQL("CREATE TABLE networking_profile (profileKey TEXT NOT NULL PRIMARY KEY, fullName TEXT NOT NULL, professionalTitle TEXT NOT NULL, organisation TEXT NOT NULL, interests TEXT NOT NULL, introduction TEXT NOT NULL, email TEXT NOT NULL, website TEXT NOT NULL, publicFields TEXT NOT NULL)")
                 db.execSQL("CREATE TABLE networking_connections (connectionId TEXT NOT NULL PRIMARY KEY, fullName TEXT NOT NULL, professionalTitle TEXT NOT NULL, organisation TEXT NOT NULL, interests TEXT NOT NULL, introduction TEXT NOT NULL, email TEXT NOT NULL, website TEXT NOT NULL, connectedAt INTEGER NOT NULL)")
                 db.execSQL("INSERT INTO saved_agenda_sessions VALUES ('saved-1', 1, '2026-10-27', '09:00', '09:30', 'Existing session')")
-                db.execSQL("INSERT INTO networking_profile VALUES ('local_profile', 'Existing profile', '', '', '', '', '', '', 'fullName')")
+                db.execSQL("INSERT INTO networking_profile VALUES ('local_profile', 'Existing profile', '', '', '', '', '', 'https://saved.example/profile', 'fullName,website')")
                 db.execSQL("INSERT INTO networking_connections VALUES ('connection-1', 'Existing connection', '', '', '', '', '', '', 123)")
             }
             override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
@@ -114,6 +114,13 @@ class MyAgendaStorageTest {
             assertEquals("Existing profile", db.query("SELECT fullName FROM networking_profile WHERE profileKey = 'local_profile'").use { it.moveToFirst(); it.getString(0) })
             assertEquals("Existing connection", db.query("SELECT fullName FROM networking_connections WHERE connectionId = 'connection-1'").use { it.moveToFirst(); it.getString(0) })
             assertEquals(1, db.query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'exhibition_stamp_notes'").use { it.moveToFirst(); it.getInt(0) })
+            MyAgendaDatabase.MIGRATION_3_4.migrate(db)
+            assertEquals("", db.query("SELECT socialLinks FROM networking_profile WHERE profileKey = 'local_profile'").use { it.moveToFirst(); it.getString(0) })
+            assertEquals("fullName,website", db.query("SELECT publicFields FROM networking_profile WHERE profileKey = 'local_profile'").use { it.moveToFirst(); it.getString(0) })
+            assertEquals("https://saved.example/profile", db.query("SELECT website FROM networking_profile WHERE profileKey = 'local_profile'").use { it.moveToFirst(); it.getString(0) })
+            assertEquals("", db.query("SELECT socialLinks FROM networking_connections WHERE connectionId = 'connection-1'").use { it.moveToFirst(); it.getString(0) })
+            MyAgendaDatabase.MIGRATION_4_5.migrate(db)
+            assertEquals(1, db.query("SELECT shareAllFieldsInQr IS NULL FROM networking_profile WHERE profileKey = 'local_profile'").use { it.moveToFirst(); it.getInt(0) })
             helper.close()
         } finally {
             helper.close()

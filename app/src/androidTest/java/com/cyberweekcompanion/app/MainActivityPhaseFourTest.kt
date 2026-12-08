@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import com.cyberweekcompanion.app.ui.navigation.AppDestination
+import com.cyberweekcompanion.app.ui.navigation.bottomNavigationDestinations
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -29,6 +30,6 @@ class MainActivityPhaseFourTest {
     fun questionsRemainsAccessibleWithoutAssistantDestination() {
         composeRule.onNodeWithContentDescription("Questions").performClick()
         composeRule.onNodeWithText("Event questions").assertIsDisplayed()
-        assertEquals(listOf("Home", "Agenda", "Questions", "Social", "Gallery"), AppDestination.entries.map { it.label })
+        assertEquals(listOf("Home", "Agenda", "Questions", "Social", "Chat"), bottomNavigationDestinations.map { it.label })
     }
 }

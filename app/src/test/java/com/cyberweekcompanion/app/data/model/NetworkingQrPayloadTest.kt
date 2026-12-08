@@ -19,12 +19,82 @@ class NetworkingQrPayloadTest {
         assertEquals("", NetworkingQrPayload.decode(encoded).email)
     }
 
+    @Test fun sharesOnlyApprovedSocialLinksAndKeepsOtherProfileFieldsPrivate() {
+        val profile = NetworkingProfile(
+            fullName = "Saved profile",
+            email = "private@example.test",
+            introduction = "Private bio",
+            socialLinks = listOf("https://example.test/profile", "https://example.test/site"),
+            publicFields = setOf("fullName", "socialLinks")
+        )
+        val payload = NetworkingQrPayload.encode(profile)
+        assertTrue(payload.contains("https://example.test/profile"))
+        assertFalse(payload.contains("private@example.test"))
+        assertFalse(payload.contains("Private bio"))
+        assertEquals(profile.socialLinks, NetworkingQrPayload.decode(payload).socialLinks)
+    }
+
+    @Test fun stillReadsExistingVersionOneWebsiteQrCodes() {
+        val legacy = """{"type":"cyberweek-networking","version":1,"profile":{"fullName":"Saved name","website":"https://example.test/old"}}"""
+        val decoded = NetworkingQrPayload.decode(legacy)
+        assertEquals("https://example.test/old", decoded.website)
+        assertEquals(listOf("https://example.test/old"), decoded.socialLinks)
+    }
+
     @Test fun qrGenerationUsesTheLatestEditedProfileAndItsPublicFieldSelection() {
         val saved = NetworkingProfile("Amina Njeri", organisation = "Old organisation", email = "private@example.org", publicFields = setOf("fullName", "organisation"))
         val latestSaved = saved.copy(fullName = "Amina Wanjiku", organisation = "New organisation")
         val decoded = NetworkingQrPayload.decode(NetworkingQrPayload.encode(latestSaved))
         assertEquals("Amina Wanjiku", decoded.fullName)
         assertEquals("New organisation", decoded.organisation)
+        assertEquals("", decoded.email)
+    }
+
+    @Test fun masterSwitchOffKeepsOnlyRequiredNameEvenForPreviouslyApprovedFields() {
+        val profile = NetworkingProfile(
+            fullName = "Saved profile",
+            organisation = "Previously approved organisation",
+            email = "private@example.test",
+            publicFields = setOf("fullName", "organisation", "email"),
+            shareAllFieldsInQr = false
+        )
+        val decoded = NetworkingQrPayload.decode(NetworkingQrPayload.encode(profile))
+        assertEquals("Saved profile", decoded.fullName)
+        assertEquals("", decoded.organisation)
+        assertEquals("", decoded.email)
+    }
+
+    @Test fun masterSwitchOnSharesOnlyCompletedFieldsFromLatestSavedProfile() {
+        val profile = NetworkingProfile(
+            fullName = "Latest saved name",
+            organisation = "Current organisation",
+            email = "approved@example.test",
+            introduction = "Current bio",
+            website = "",
+            socialLinks = listOf("https://social.example/profile", ""),
+            publicFields = setOf("fullName"),
+            shareAllFieldsInQr = true
+        )
+        val payload = NetworkingQrPayload.encode(profile)
+        val decoded = NetworkingQrPayload.decode(payload)
+        assertEquals("Current organisation", decoded.organisation)
+        assertEquals("approved@example.test", decoded.email)
+        assertEquals("Current bio", decoded.introduction)
+        assertEquals(listOf("https://social.example/profile"), decoded.socialLinks)
+        assertFalse(payload.contains("website\":\"\""))
+        assertFalse(payload.contains("\"interests\":\"\""))
+    }
+
+    @Test fun legacyNullMasterChoiceRetainsOnlyExistingPerFieldApprovals() {
+        val legacy = NetworkingProfile(
+            fullName = "Legacy name",
+            organisation = "Approved organisation",
+            email = "private@example.test",
+            publicFields = setOf("fullName", "organisation"),
+            shareAllFieldsInQr = null
+        )
+        val decoded = NetworkingQrPayload.decode(NetworkingQrPayload.encode(legacy))
+        assertEquals("Approved organisation", decoded.organisation)
         assertEquals("", decoded.email)
     }
 

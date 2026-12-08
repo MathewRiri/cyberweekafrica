@@ -21,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -151,39 +153,121 @@ internal fun ProfileEditor(existing: NetworkingProfileEntity?, onBack: () -> Uni
     BackHandler(enabled = !allowBack) { }
     var confirmDelete by remember { mutableStateOf(false) }
     var name by remember(existing) { mutableStateOf(existing?.fullName.orEmpty()) }
-    var title by remember(existing) { mutableStateOf(existing?.professionalTitle.orEmpty()) }
     var organisation by remember(existing) { mutableStateOf(existing?.organisation.orEmpty()) }
-    var interests by remember(existing) { mutableStateOf(existing?.interests.orEmpty()) }
-    var introduction by remember(existing) { mutableStateOf(existing?.introduction.orEmpty()) }
     var email by remember(existing) { mutableStateOf(existing?.email.orEmpty()) }
-    var website by remember(existing) { mutableStateOf(existing?.website.orEmpty()) }
-    val knownFields = listOf("fullName", "professionalTitle", "organisation", "interests", "introduction", "email", "website")
-    val labels = listOf("Name", "Professional title", "Organisation", "Professional interests", "Short introduction", "Professional email", "Website or LinkedIn URL")
-    val values = listOf(name, title, organisation, interests, introduction, email, website)
-    val setters: List<(String) -> Unit> = listOf({ name = it }, { title = it }, { organisation = it }, { interests = it }, { introduction = it }, { email = it }, { website = it })
-    val originalPublic = remember(existing) { existing?.publicFields?.split(',')?.toSet() ?: setOf("fullName") }
-    val publicFields = remember(existing) { mutableStateListOf<String>().apply { addAll(originalPublic) } }
+    var role by remember(existing) { mutableStateOf(existing?.professionalTitle.orEmpty()) }
+    var interests by remember(existing) { mutableStateOf(existing?.interests.orEmpty()) }
+    var bio by remember(existing) { mutableStateOf(existing?.introduction.orEmpty()) }
+    val socialLinks = remember(existing) {
+        mutableStateListOf<String>().apply {
+            addAll(existing?.socialLinksForEditing().orEmpty())
+        }
+    }
+    val originalPublic = remember(existing) {
+        (existing?.publicFields?.split(',')?.filter(String::isNotBlank)?.toSet() ?: setOf("fullName"))
+            .map { if (it == "website") "socialLinks" else it }
+            .toSet()
+    }
+    val legacyHasApprovedDetails = remember(existing) { existing?.let { legacyProfileHasApprovedDetails(it, originalPublic) } ?: false }
+    var shareAllFields by remember(existing) { mutableStateOf(existing?.shareAllFieldsInQr ?: legacyHasApprovedDetails) }
+    var sharingChanged by remember(existing) { mutableStateOf(false) }
+    var confirmBroaderSharing by remember { mutableStateOf(false) }
     val emailInvalid = email.isNotBlank() && !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
-    val urlInvalid = website.isNotBlank() && runCatching { java.net.URI(website).let { it.scheme !in setOf("http", "https") || it.host.isNullOrBlank() } }.getOrDefault(true)
+    val urlInvalid = socialLinks.any { link -> link.isNotBlank() && runCatching { java.net.URI(link).let { it.scheme !in setOf("http", "https") || it.host.isNullOrBlank() } }.getOrDefault(true) }
+    val textValues = listOf(name, organisation, email, role, interests, bio)
     Column(modifier.verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (allowBack) TextButton(onClick = onBack) { Text("←  Back to $backLabel") }
         Text(if (requiredForFirstUse) "Create your attendee profile" else if (existing == null) "Your networking profile" else "Edit your profile", style = MaterialTheme.typography.headlineMedium)
         if (requiredForFirstUse) Text("Create a local profile to continue. Only your name is required; this profile is stored on this device and is not a verified identity.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("Only the fields you mark as public are included in your QR code. Name is always shown.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        values.forEachIndexed { index, value ->
-            OutlinedTextField(value, setters[index], label = { Text(labels[index] + if (index == 0) " *" else "") }, modifier = Modifier.fillMaxWidth(), minLines = if (index == 4) 3 else 1, isError = (index == 5 && emailInvalid) || (index == 6 && urlInvalid) || value.length > 1000, supportingText = { if (value.length > 1000) Text("Keep this field to 1000 characters or fewer.") }, keyboardOptions = if (index == 5) KeyboardOptions(keyboardType = KeyboardType.Email) else if (index == 6) KeyboardOptions(keyboardType = KeyboardType.Uri) else KeyboardOptions.Default)
-            if ((index == 5 && emailInvalid) || (index == 6 && urlInvalid)) Text(if (index == 5) "Enter a valid email address." else "Use a complete http or https URL.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = knownFields[index] in publicFields, enabled = index != 0, onCheckedChange = { checked -> if (checked) publicFields.add(knownFields[index]) else publicFields.remove(knownFields[index]) })
-                Text(if (index == 0) "Public in QR (required)" else "Include in QR", style = MaterialTheme.typography.bodyMedium)
+        OutlinedTextField(name, { name = it }, label = { Text("Full names *") }, modifier = Modifier.fillMaxWidth(), isError = name.isBlank() || name.length > 120, supportingText = { if (name.length > 120) Text("Keep full names to 120 characters or fewer.") })
+        OutlinedTextField(organisation, { organisation = it }, label = { Text("Organization name") }, modifier = Modifier.fillMaxWidth(), isError = organisation.length > 1000)
+        OutlinedTextField(email, { email = it }, label = { Text("Email") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), isError = emailInvalid || email.length > 1000)
+        if (emailInvalid) Text("Enter a valid email address.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        OutlinedTextField(role, { role = it }, label = { Text("Role") }, modifier = Modifier.fillMaxWidth(), isError = role.length > 1000)
+        OutlinedTextField(interests, { interests = it }, label = { Text("Professional interests") }, modifier = Modifier.fillMaxWidth(), isError = interests.length > 1000)
+        OutlinedTextField(bio, { bio = it }, label = { Text("Bio") }, modifier = Modifier.fillMaxWidth(), minLines = 3, isError = bio.length > 1000)
+        Text("Connect socials", style = MaterialTheme.typography.titleMedium)
+        Text("Add a website or social profile link. Links stay private until you choose to share them.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        socialLinks.forEachIndexed { index, link ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = link,
+                    onValueChange = { socialLinks[index] = it },
+                    label = { Text("Social link ${index + 1}") },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                    isError = link.isNotBlank() && runCatching { java.net.URI(link).let { it.scheme !in setOf("http", "https") || it.host.isNullOrBlank() } }.getOrDefault(true) || link.length > 1000
+                )
+                TextButton(onClick = { socialLinks.removeAt(index) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Remove") }
             }
         }
-        PrimaryButton("Save profile", { if (name.isNotBlank() && name.length <= 120 && values.none { it.length > 1000 } && !emailInvalid && !urlInvalid) onSave(NetworkingProfile(name, title, organisation, interests, introduction, email, website, publicFields.toSet())) }, modifier = Modifier.fillMaxWidth(), enabled = name.isNotBlank() && name.length <= 120 && values.none { it.length > 1000 } && !emailInvalid && !urlInvalid)
+        TextButton(onClick = { if (socialLinks.size < 10) socialLinks.add("") }, enabled = socialLinks.size < 10, modifier = Modifier.heightIn(min = 48.dp)) { Text("Add link") }
+        Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(20.dp), tonalElevation = 1.dp) {
+            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("QR SHARING", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    if (legacyHasApprovedDetails && existing?.shareAllFieldsInQr == null && !sharingChanged)
+                        "Previously approved QR fields remain shared. Turn this off to stop optional sharing; opt in again to share all completed details."
+                    else "Full names are always included. Turn this on to include all completed profile details in your networking QR.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text("Full names · Always included", style = MaterialTheme.typography.bodyMedium)
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Share completed profile details", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Switch(checked = shareAllFields, onCheckedChange = { checked ->
+                        if (checked && !shareAllFields && legacyHasApprovedDetails && existing?.shareAllFieldsInQr == null) {
+                            confirmBroaderSharing = true
+                        } else {
+                            shareAllFields = checked
+                            sharingChanged = true
+                        }
+                    }, modifier = Modifier.testTag("share-all-qr").semantics { contentDescription = "Share completed profile details in networking QR" })
+                }
+            }
+        }
+        val canSave = name.isNotBlank() && name.length <= 120 && textValues.all { it.length <= 1000 } && !emailInvalid && !urlInvalid && socialLinks.all { it.length <= 1000 }
+        PrimaryButton(
+            "Save profile",
+            {
+                if (canSave) onSave(
+                    NetworkingProfile(
+                        fullName = name,
+                        professionalTitle = role,
+                        organisation = organisation,
+                        interests = interests,
+                        introduction = bio,
+                        email = email,
+                        website = socialLinks.firstOrNull(String::isNotBlank).orEmpty(),
+                        publicFields = originalPublic,
+                        socialLinks = socialLinks.filter(String::isNotBlank),
+                        shareAllFieldsInQr = if (existing != null && !sharingChanged && existing.shareAllFieldsInQr == null) null else shareAllFields
+                    )
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = canSave
+        )
         if (existing != null && allowDelete) TextButton(onClick = { confirmDelete = true }) { Text("Delete profile and all local connections", color = MaterialTheme.colorScheme.error) }
-        Text("Optional fields stay private unless you select them. Sharing is your choice.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+    if (confirmBroaderSharing) AlertDialog(
+        onDismissRequest = { confirmBroaderSharing = false },
+        title = { Text("Share all completed details?") },
+        text = { Text("This includes every completed profile field, including email, bio, and social links. Empty fields and sign-in information are never included.") },
+        confirmButton = { TextButton(onClick = { shareAllFields = true; sharingChanged = true; confirmBroaderSharing = false }) { Text("Share all details") } },
+        dismissButton = { TextButton(onClick = { confirmBroaderSharing = false }) { Text("Cancel") } }
+    )
     if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, title = { Text("Delete your profile?") }, text = { Text("Your local profile and all saved connections will be removed from this device.") }, confirmButton = { TextButton(onClick = onDelete) { Text("Delete", color = MaterialTheme.colorScheme.error) } }, dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } })
 }
+
+private fun legacyProfileHasApprovedDetails(profile: NetworkingProfileEntity, approvedFields: Set<String>): Boolean =
+    ("organisation" in approvedFields && profile.organisation.isNotBlank()) ||
+        ("email" in approvedFields && profile.email.isNotBlank()) ||
+        ("professionalTitle" in approvedFields && profile.professionalTitle.isNotBlank()) ||
+        ("interests" in approvedFields && profile.interests.isNotBlank()) ||
+        ("introduction" in approvedFields && profile.introduction.isNotBlank()) ||
+        (("website" in approvedFields || "socialLinks" in approvedFields) && (profile.website.isNotBlank() || profile.socialLinks.isNotBlank()))
 
 @Composable
 internal fun MyQrScreen(profile: NetworkingProfile?, context: Context, onBack: () -> Unit, onEdit: () -> Unit, modifier: Modifier, backLabel: String = "Networking") {
@@ -195,7 +279,7 @@ internal fun MyQrScreen(profile: NetworkingProfile?, context: Context, onBack: (
             Text("Create a profile before making a QR code.")
             PrimaryButton("Create profile", onEdit)
         } else {
-            Text("Let another attendee scan this code. It contains only the profile fields you marked as public.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Let another attendee scan this code. Full names are always included; other details follow your saved sharing choice.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
                 androidx.compose.foundation.Image(bitmap.asImageBitmap(), contentDescription = "Networking profile QR code", modifier = Modifier.padding(18.dp).size(260.dp))
             }
@@ -282,9 +366,13 @@ private fun ConnectionDetail(connection: ConnectionEntity?, onBack: () -> Unit, 
         TextButton(onClick = onBack) { Text("←  Back to My connections") }
         if (connection != null) {
             Text(connection.fullName, style = MaterialTheme.typography.headlineMedium)
-            listOf("Professional title" to connection.professionalTitle, "Organisation" to connection.organisation, "Interests" to connection.interests, "Introduction" to connection.introduction, "Email" to connection.email, "Website" to connection.website).filter { it.second.isNotBlank() }.forEach { (label, value) ->
+            listOf("Role" to connection.professionalTitle, "Organization" to connection.organisation, "Interests" to connection.interests, "Bio" to connection.introduction, "Email" to connection.email).filter { it.second.isNotBlank() }.forEach { (label, value) ->
                 Text(label.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text(value, style = MaterialTheme.typography.bodyLarge)
+            }
+            (parseSocialLinks(connection.socialLinks) + connection.website).filter(String::isNotBlank).distinct().forEach { link ->
+                Text("SOCIAL LINK", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text(link, style = MaterialTheme.typography.bodyLarge)
             }
             Text("Connected ${java.text.SimpleDateFormat("d MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(connection.connectedAt))}", style = MaterialTheme.typography.bodySmall)
             TextButton(onClick = { onRemove(connection.connectionId) }) { Text("Remove connection", color = MaterialTheme.colorScheme.error) }
@@ -300,7 +388,9 @@ private fun ConnectionConfirmation(profile: SharedNetworkingProfile?, duplicate:
         Text("Nothing is saved until you confirm.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (profile != null) {
             Text(profile.fullName, style = MaterialTheme.typography.titleLarge)
-            listOf(profile.professionalTitle, profile.organisation, profile.interests, profile.introduction, profile.email, profile.website).filter(String::isNotBlank).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            listOf(profile.professionalTitle, profile.organisation, profile.interests, profile.introduction, profile.email).filter(String::isNotBlank).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            profile.socialLinks.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            if (profile.website.isNotBlank() && profile.website !in profile.socialLinks) Text(profile.website, style = MaterialTheme.typography.bodyLarge)
             if (duplicate) Text("This profile is already in your connections.", color = MaterialTheme.colorScheme.error)
             PrimaryButton(if (duplicate) "Already connected" else "Save connection", { onConfirm(profile) }, modifier = Modifier.fillMaxWidth(), enabled = !duplicate)
         }

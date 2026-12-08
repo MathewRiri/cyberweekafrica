@@ -292,3 +292,28 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 - Moved My connections search behind an accessible title-row toggle with clear and close behavior; local filtering and newest-first ordering remain.
 - Added a drawer Chat Room destination with an explicit no-messaging-service empty state. No conversations, attendee data, message controls, backend or dependency were added.
 - Added navigation, profile privacy, Connections search, and Chat Room coverage. See `PHASE17_IMPLEMENTATION.md` and `PHASE17_VALIDATION.md`.
+
+## Phase 18 — Chat navigation and profile refinements
+
+- Added Chat after Social in the five-item bottom navigation and routed it directly to the existing truthful Chat Room empty state. Gallery remains in the drawer; Chat is no longer duplicated in the drawer.
+- Removed the Profile Visibility block from Account & Profile and moved appearance, notification access/history, preference reset, and onboarding controls into App Settings. The drawer still opens App Settings directly.
+- Reworked profile creation/editing labels and retained the existing mapped data, including Professional interests. Added multiple social-link rows with Add link and remove actions.
+- Added a separate QR sharing section below profile fields and links. Optional fields remain private until selected, Full names are always included, and the QR screen uses the latest saved values.
+- Added Room v4 social-link columns with a non-destructive 3-to-4 migration. Existing website values and consent are preserved and shown in the editable links list. QR format v2 carries consented social links while version 1 codes remain readable.
+- No messaging backend is configured; Chat explains that sending is not connected and has no send controls or fabricated conversations. Phase 18 implementation and validation are documented in `PHASE18_IMPLEMENTATION.md` and `PHASE18_VALIDATION.md`.
+
+## Firebase SDK foundation
+
+- Added the Google Services Gradle plugin 4.6.0 and Firebase Auth/Firestore main modules through the version catalog. Used BoM 34.19.0 because BoM 35.2.0 selected Auth 25.0.0 compiled with Kotlin metadata 2.4.0, incompatible with the project's pinned Kotlin 2.2.10; Kotlin was not upgraded.
+- Verified `app/google-services.json` is valid and its registered package matches the app ID without exposing its contents.
+- Added a Firebase data-layer repository for future user-scoped connection-request and private-conversation collections, plus typed error mapping. It does not sign users in or transfer Room data.
+- No local Firebase rules or CLI project files were present. Console state and deployed rules remain unverified; no cloud resources or rules were changed. See `FIREBASE_FOUNDATION.md`.
+
+## Phase 19 — Chat foundation, profile sharing and venue map
+
+- Retained the existing transparent logo and removed only its opaque splash backing surface; kept the supplied splash photo unchanged.
+- Replaced profile-field QR controls with a single master switch. Added nullable Room v5 migration state so legacy per-field consent remains intact until edited; broadening legacy partial consent asks for confirmation. Empty values and credentials are never shared.
+- Chat continues as a clearly unavailable no-send screen because Firebase sign-in provider, Firestore database/rules, and DM operations are not verified. No attendee or local profile data is uploaded.
+- Added the KICC Amphitheatre map screen to the global drawer. The Maps search uses the KICC-published venue name and Harambee Avenue address; no embedded Maps SDK, coordinates, or unverified directions were added.
+- Bumped Android version to 1.1.16 / versionCode 2 and formats user-visible version labels with `V`.
+- Phase 19 implementation and validation are documented in `PHASE19_IMPLEMENTATION.md` and `PHASE19_VALIDATION.md`.

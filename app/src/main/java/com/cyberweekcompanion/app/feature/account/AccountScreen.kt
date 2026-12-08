@@ -32,6 +32,7 @@ import com.cyberweekcompanion.app.data.local.NotificationRepository
 import com.cyberweekcompanion.app.data.local.ThemePreferenceRepository
 import com.cyberweekcompanion.app.data.local.NetworkingProfileEntity
 import com.cyberweekcompanion.app.data.model.NotificationSettings
+import com.cyberweekcompanion.app.data.model.formatAppVersion
 import com.cyberweekcompanion.app.data.model.toModel
 import com.cyberweekcompanion.app.data.model.toEntity
 import com.cyberweekcompanion.app.feature.networking.MyQrScreen
@@ -61,7 +62,7 @@ fun AccountScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val appVersion = remember(context) { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "Unavailable" }.getOrDefault("Unavailable") }
+    val appVersion = remember(context) { formatAppVersion(runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()) }
     val dao = database.networking()
     val profile by dao.observeProfile().collectAsState(initial = null)
     val connections by dao.observeConnections().collectAsState(initial = emptyList())
@@ -105,7 +106,6 @@ fun AccountScreen(
             onOpenAgenda = onOpenAgenda,
             onOpenQuestions = onOpenQuestions,
             onOpenNetworking = onOpenNetworking,
-            onOpenSettings = { page = AccountPage.SETTINGS },
             onReplayOnboarding = onReplayOnboarding,
             onConfirmation = { confirmation = it },
             appVersion = appVersion,
@@ -162,7 +162,6 @@ internal fun AccountOverview(
     onOpenAgenda: () -> Unit,
     onOpenQuestions: () -> Unit,
     onOpenNetworking: () -> Unit,
-    onOpenSettings: () -> Unit,
     onReplayOnboarding: () -> Unit,
     onConfirmation: (AccountDataAction) -> Unit,
     appVersion: String,
@@ -181,58 +180,42 @@ internal fun AccountOverview(
         if (!settingsOnly) PrimaryButton(if (profile == null) "Create profile" else "Edit profile", onEditProfile, modifier = Modifier.fillMaxWidth())
         if (!settingsOnly && profile != null) {
             SecondaryButton("My networking QR", onOpenQr, modifier = Modifier.fillMaxWidth())
-            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(CyberWeekCorners.large.dp)) {
-                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("PROFILE VISIBILITY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    Text("Only your name and the details checked as public are included when you share your QR. The QR uses the latest saved profile. No profile is hosted online.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    val public = profile.publicFields.split(',').filter(String::isNotBlank).toSet()
-                    val fields = listOf("professionalTitle" to "Professional title", "organisation" to "Organisation", "interests" to "Professional interests", "introduction" to "Introduction", "email" to "Professional email", "website" to "Website or LinkedIn")
-                    Text("Shared: " + (listOf("Name") + fields.filter { it.first in public }.map { it.second }).joinToString(", "), style = MaterialTheme.typography.bodySmall)
-                    val privateLabels = fields.filter { it.first !in public && profileFieldValue(profile, it.first).isNotBlank() }.map { it.second }
-                    if (privateLabels.isNotEmpty()) Text("Kept private: ${privateLabels.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
         }
 
-        Text("PERSONALISATION", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-        Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(CyberWeekCorners.large.dp)) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Appearance", style = MaterialTheme.typography.titleMedium)
-                Text("Choose how the app looks.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                listOf(ThemeMode.SYSTEM to "System default", ThemeMode.LIGHT to "Light", ThemeMode.DARK to "Dark").forEach { (option, label) ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = theme == option, onClick = { onThemeChanged(option) })
-                        Text(label, style = MaterialTheme.typography.bodyMedium)
+        if (settingsOnly) {
+            Text("PERSONALISATION", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(CyberWeekCorners.large.dp)) {
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Appearance", style = MaterialTheme.typography.titleMedium)
+                    Text("Choose how the app looks.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    listOf(ThemeMode.SYSTEM to "System default", ThemeMode.LIGHT to "Light", ThemeMode.DARK to "Dark").forEach { (option, label) ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = theme == option, onClick = { onThemeChanged(option) })
+                            Text(label, style = MaterialTheme.typography.bodyMedium)
+                        }
                     }
                 }
             }
-        }
-
-        EventCard(title = "Notifications${if (unreadCount > 0) " · $unreadCount unread" else ""}", description = "Manage local alerts, saved-session reminders and notification history.", onClick = onOpenNotifications)
-        EventCard(title = "My Agenda", description = "$savedSessionCount saved ${if (savedSessionCount == 1) "session" else "sessions"} · review your saved programme", onClick = onOpenAgenda)
-        EventCard(title = "Questions & help", description = "Browse event information and answers in Questions.", onClick = onOpenQuestions)
-        if (!settingsOnly) {
+            EventCard(title = "Notifications${if (unreadCount > 0) " · $unreadCount unread" else ""}", description = "Manage local alerts, saved-session reminders and notification history.", onClick = onOpenNotifications)
+        } else {
+            EventCard(title = "My Agenda", description = "$savedSessionCount saved ${if (savedSessionCount == 1) "session" else "sessions"} · review your saved programme", onClick = onOpenAgenda)
+            EventCard(title = "Questions & help", description = "Browse event information and answers in Questions.", onClick = onOpenQuestions)
             EventCard(title = "Networking", description = "$connectionCount locally saved ${if (connectionCount == 1) "connection" else "connections"} · QR sharing is always your choice", onClick = onOpenNetworking)
-            EventCard(title = "App Settings", description = "Appearance, notification and local data preferences.", onClick = onOpenSettings)
         }
 
-        Text("LOCAL DATA", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-        Text("Clearing one item below does not clear other local data or official event content.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SecondaryButton("Clear notification history ($notificationCount)", { onConfirmation(AccountDataAction.CLEAR_NOTIFICATION_HISTORY) }, modifier = Modifier.fillMaxWidth(), enabled = notificationCount > 0)
-        TextButton(onClick = { onConfirmation(AccountDataAction.RESET_PREFERENCES) }, modifier = Modifier.align(Alignment.Start)) { Text("Reset appearance and notification preferences") }
-        TextButton(onClick = { onConfirmation(AccountDataAction.CLEAR_NETWORKING) }, modifier = Modifier.align(Alignment.Start)) { Text("Clear profile and saved connections", color = MaterialTheme.colorScheme.error) }
-        TextButton(onClick = onReplayOnboarding, modifier = Modifier.align(Alignment.Start)) { Text("Replay the introduction") }
-        Text("Your profile, connections, saved sessions, and notification history stay on this device and are not synced. Questions are not retained after you leave that screen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("App version $appVersion", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (settingsOnly) {
+            Text("LOCAL DATA", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text("Clearing one item below does not clear other local data or official event content.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SecondaryButton("Clear notification history ($notificationCount)", { onConfirmation(AccountDataAction.CLEAR_NOTIFICATION_HISTORY) }, modifier = Modifier.fillMaxWidth(), enabled = notificationCount > 0)
+            TextButton(onClick = { onConfirmation(AccountDataAction.RESET_PREFERENCES) }, modifier = Modifier.align(Alignment.Start)) { Text("Reset appearance and notification preferences") }
+            TextButton(onClick = onReplayOnboarding, modifier = Modifier.align(Alignment.Start)) { Text("Replay the introduction") }
+            Text("Your notification settings and history stay on this device.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("App version $appVersion", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            Text("LOCAL PROFILE", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text("Your profile and connections stay on this device and are not synced. QR sharing includes only the details you approve in the profile editor.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = { onConfirmation(AccountDataAction.CLEAR_NETWORKING) }, modifier = Modifier.align(Alignment.Start)) { Text("Clear profile and saved connections", color = MaterialTheme.colorScheme.error) }
+            Text("App version $appVersion", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
-}
-
-private fun profileFieldValue(profile: NetworkingProfileEntity, field: String): String = when (field) {
-    "professionalTitle" -> profile.professionalTitle
-    "organisation" -> profile.organisation
-    "interests" -> profile.interests
-    "introduction" -> profile.introduction
-    "email" -> profile.email
-    "website" -> profile.website
-    else -> ""
 }

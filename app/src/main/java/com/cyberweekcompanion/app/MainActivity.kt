@@ -2,6 +2,7 @@ package com.cyberweekcompanion.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -41,6 +42,8 @@ import com.adamglin.phosphoricons.regular.ArrowLeft
 import com.adamglin.phosphoricons.regular.List
 import com.cyberweekcompanion.app.feature.home.HomeScreen
 import com.cyberweekcompanion.app.feature.chat.ChatRoomScreen
+import com.cyberweekcompanion.app.feature.venue.KiccVenueMap
+import com.cyberweekcompanion.app.feature.venue.VenueMapScreen
 import com.cyberweekcompanion.app.feature.agenda.AgendaScreen
 import com.cyberweekcompanion.app.feature.networking.NetworkingScreen
 import com.cyberweekcompanion.app.feature.exhibition.ExhibitionCentreFlow
@@ -198,8 +201,9 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
     var openAccount by rememberSaveable { mutableStateOf(false) }
     var openAccountSettings by rememberSaveable { mutableStateOf(false) }
     var openAbout by rememberSaveable { mutableStateOf(false) }
-    var openChatRoom by rememberSaveable { mutableStateOf(false) }
+    var openVenueMap by rememberSaveable { mutableStateOf(false) }
     var notificationEntryConsumed by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = openVenueMap) { openVenueMap = false }
     val destination = AppDestination.entries.firstOrNull { it.name == selectedDestination } ?: AppDestination.QUESTIONS
     LaunchedEffect(selectedDestination) {
         if (AppDestination.entries.none { it.name == selectedDestination }) selectedDestination = AppDestination.QUESTIONS.name
@@ -230,7 +234,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
             openAccount = false
             openAccountSettings = false
             openAbout = false
-            openChatRoom = false
+            openVenueMap = false
             openSpeakerDirectory = false
             pendingAgendaSessionId = null
             pendingSpeakerId = null
@@ -242,7 +246,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                 DrawerDestination.EXHIBITION -> { selectedDestination = AppDestination.HOME.name; openExhibition = true }
                 DrawerDestination.NETWORKING -> selectedDestination = AppDestination.SOCIAL.name
                 DrawerDestination.GALLERY -> selectedDestination = AppDestination.GALLERY.name
-                DrawerDestination.CHAT_ROOM -> openChatRoom = true
+                DrawerDestination.VENUE_MAP -> { selectedDestination = AppDestination.HOME.name; openVenueMap = true }
                 DrawerDestination.FAQ -> selectedDestination = AppDestination.QUESTIONS.name
                 DrawerDestination.APP_SETTINGS -> { selectedDestination = AppDestination.HOME.name; openAccount = true; openAccountSettings = true }
                 DrawerDestination.ABOUT -> { selectedDestination = AppDestination.HOME.name; openAbout = true }
@@ -257,7 +261,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                     AppShellTopBar(
                         title = when {
                             openAbout -> "About CyberWeek Africa"
-                            openChatRoom -> "Chat Room"
+                            openVenueMap -> "KICC Amphitheatre map"
                             openAccountSettings -> "App settings"
                             openAccount -> "Account & Profile"
                             openNotifications -> "Notifications"
@@ -270,7 +274,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                         onBack = {
                             when {
                                 openAbout -> openAbout = false
-                                openChatRoom -> openChatRoom = false
+                                openVenueMap -> openVenueMap = false
                                 openAccount || openAccountSettings -> { openAccount = false; openAccountSettings = false }
                                 openNotifications -> openNotifications = false
                                 openPartners -> openPartners = false
@@ -278,7 +282,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                                 openSpeakerDirectory -> { openSpeakerDirectory = false; pendingSpeakerId = null }
                             }
                         },
-                        showBack = openAbout || openChatRoom || openAccount || openAccountSettings || openNotifications || openPartners || openExhibition || openSpeakerDirectory
+                        showBack = openAbout || openVenueMap || openAccount || openAccountSettings || openNotifications || openPartners || openExhibition || openSpeakerDirectory
                     )
             },
             bottomBar = {
@@ -292,7 +296,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                         openAccount = false
                         openAccountSettings = false
                         openAbout = false
-                        openChatRoom = false
+                        openVenueMap = false
                         openSpeakerDirectory = false
                         pendingSpeakerId = null
                         pendingAgendaSessionId = null
@@ -300,8 +304,16 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                 )
             }
         ) { contentPadding ->
-        if (openChatRoom) {
-            ChatRoomScreen(Modifier.fillMaxSize().padding(contentPadding))
+        if (openVenueMap && destination == AppDestination.HOME) {
+            VenueMapScreen(
+                onOpenMaps = {
+                    try { context.startActivity(KiccVenueMap.intent()) }
+                    catch (_: android.content.ActivityNotFoundException) {
+                        coroutineScope.launch { snackbarHostState.showSnackbar("No Maps app or browser is available to open this venue.") }
+                    }
+                },
+                modifier = Modifier.fillMaxSize().padding(contentPadding)
+            )
         } else if (openAbout && destination == AppDestination.HOME) {
             AboutCyberWeekScreen(installInfo.versionName ?: "Unavailable", onBack = { openAbout = false }, modifier = Modifier.fillMaxSize().padding(contentPadding))
         } else if (openAccount && destination == AppDestination.HOME) {
@@ -386,6 +398,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                 },
                 modifier = Modifier.fillMaxSize().padding(contentPadding)
             )
+            AppDestination.CHAT -> ChatRoomScreen(Modifier.fillMaxSize().padding(contentPadding))
             AppDestination.QUESTIONS -> QuestionsScreen(database = database, onAction = { action ->
                 when (action.type) {
                     AssistantActionType.OPEN_AGENDA -> selectedDestination = AppDestination.AGENDA.name

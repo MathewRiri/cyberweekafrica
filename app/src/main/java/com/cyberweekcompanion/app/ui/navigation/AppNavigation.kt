@@ -53,10 +53,11 @@ enum class AppDestination(
     AGENDA("Agenda", PhosphorIcons.Regular.CalendarBlank, PhosphorIcons.Duotone.CalendarBlank),
     QUESTIONS("Questions", PhosphorIcons.Regular.ChatCircleText, PhosphorIcons.Duotone.ChatCircleText),
     SOCIAL("Social", PhosphorIcons.Regular.UsersThree, PhosphorIcons.Duotone.UsersThree),
+    CHAT("Chat", PhosphorIcons.Regular.ChatCircleText, PhosphorIcons.Duotone.ChatCircleText),
     GALLERY("Gallery", PhosphorIcons.Regular.Image, PhosphorIcons.Duotone.Image)
 }
 
-val bottomNavigationDestinations = listOf(AppDestination.HOME, AppDestination.AGENDA, AppDestination.QUESTIONS, AppDestination.SOCIAL)
+val bottomNavigationDestinations = listOf(AppDestination.HOME, AppDestination.AGENDA, AppDestination.QUESTIONS, AppDestination.SOCIAL, AppDestination.CHAT)
 
 @Composable
 fun AppBottomNavigation(
