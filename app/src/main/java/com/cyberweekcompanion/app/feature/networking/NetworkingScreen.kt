@@ -19,6 +19,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -32,6 +33,8 @@ import com.adamglin.phosphoricons.regular.Share
 import com.adamglin.phosphoricons.regular.Copy
 import com.adamglin.phosphoricons.regular.PencilSimple
 import com.adamglin.phosphoricons.regular.QrCode
+import com.adamglin.phosphoricons.regular.MagnifyingGlass
+import com.adamglin.phosphoricons.regular.X
 import com.cyberweekcompanion.app.data.local.ConnectionEntity
 import com.cyberweekcompanion.app.data.local.MyAgendaDatabase
 import com.cyberweekcompanion.app.data.local.NetworkingProfileEntity
@@ -70,7 +73,7 @@ fun NetworkingScreen(database: MyAgendaDatabase, modifier: Modifier = Modifier) 
             onBack = { page = NetworkPage.SCAN }, onConfirm = { shared ->
                 scope.launch { dao.addConnection(shared.toEntity()); pendingProfile = null; page = NetworkPage.CONNECTIONS }
             }, modifier = modifier)
-        NetworkPage.CONNECTIONS -> ConnectionsScreen(connections, profile?.fullName, onBack = { page = NetworkPage.HOME }, onSelect = { selectedConnection = it; page = NetworkPage.DETAIL }, onRemove = { id -> scope.launch { dao.removeConnection(id) } }, modifier = modifier)
+        NetworkPage.CONNECTIONS -> ConnectionsScreen(connections, onBack = { page = NetworkPage.HOME }, onSelect = { selectedConnection = it; page = NetworkPage.DETAIL }, onRemove = { id -> scope.launch { dao.removeConnection(id) } }, modifier = modifier)
         NetworkPage.DETAIL -> ConnectionDetail(selectedConnection, onBack = { page = NetworkPage.CONNECTIONS }, onRemove = { id -> scope.launch { dao.removeConnection(id); page = NetworkPage.CONNECTIONS } }, modifier = modifier)
     }
 }
@@ -81,12 +84,6 @@ private fun NetworkingHome(profile: NetworkingProfileEntity?, connections: List<
     val savedProfile = remember(profile) { profile?.toModel() }
     val qrBitmap = remember(savedProfile) { savedProfile?.let { runCatching { makeQr(NetworkingQrPayload.encode(it), CyberWeekPalette.Primary.toArgb()) }.getOrNull() } }
     Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("SOCIAL · CYBERWEEK AFRICA", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Icon(PhosphorIcons.Duotone.UsersThree, contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
-            Text("Your network, at your pace.", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
-            Text("Your profile and connections stay on this device. They are not verified or synced to another device or server.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
         ContextualGuidance("networking", "Your profile stays on this device. Review which fields are public before sharing your QR.")
         Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, tonalElevation = 1.dp) {
             Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -255,13 +252,23 @@ private fun ConnectionRow(connection: ConnectionEntity, onClick: () -> Unit, onR
 }
 
 @Composable
-private fun ConnectionsScreen(connections: List<ConnectionEntity>, ownName: String?, onBack: () -> Unit, onSelect: (ConnectionEntity) -> Unit, onRemove: (String) -> Unit, modifier: Modifier) {
+internal fun ConnectionsScreen(connections: List<ConnectionEntity>, onBack: () -> Unit, onSelect: (ConnectionEntity) -> Unit, onRemove: (String) -> Unit, modifier: Modifier) {
     var query by remember { mutableStateOf("") }
+    var searchExpanded by remember { mutableStateOf(false) }
     Column(modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
         TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) { Text("←  Back to Networking") }
-        Text("My connections", style = MaterialTheme.typography.headlineMedium)
-        Text(listOfNotNull(ownName, "${connections.size} saved on this device").joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        SearchField(query, { query = it }, placeholder = "Search name, organisation or interest", modifier = Modifier.padding(vertical = 12.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("My connections", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+            IconButton(
+                imageVector = if (searchExpanded) PhosphorIcons.Regular.X else PhosphorIcons.Regular.MagnifyingGlass,
+                contentDescription = if (searchExpanded) "Close search" else "Search connections",
+                onClick = {
+                    searchExpanded = !searchExpanded
+                    if (!searchExpanded) query = ""
+                }
+            )
+        }
+        if (searchExpanded) SearchField(query, { query = it }, placeholder = "Search name, title, organisation or interest", modifier = Modifier.padding(vertical = 8.dp).testTag("connections-search-field"), leadingIcon = PhosphorIcons.Regular.MagnifyingGlass, trailingIcon = if (query.isNotEmpty()) PhosphorIcons.Regular.X else null, onTrailingIconClick = { query = "" })
         val filtered = filterAndSortConnections(connections, query)
         if (filtered.isEmpty()) EmptyState(if (connections.isEmpty()) "No connections yet" else "No matching connections", if (connections.isEmpty()) "Scan an attendee's networking QR and confirm before saving. Connections stay on this device." else "Try another name, title, organisation or interest.", modifier = Modifier.weight(1f))
         else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 20.dp)) {

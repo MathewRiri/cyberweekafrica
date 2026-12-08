@@ -2,7 +2,7 @@
 
 ## Project shape
 
-The project remains a single Android application module using the existing `com.cyberweekcompanion.app` namespace and application ID. The app uses Kotlin, Jetpack Compose, Material 3, Kotlin DSL, and the existing Inter / warm-paper / near-black ink design system. No backend, authentication, or remote event data layer is present.
+The project remains a single Android application module using the existing `com.cyberweekcompanion.app` namespace and application ID. The app uses Kotlin, Jetpack Compose, Material 3, Kotlin DSL, and the existing Inter / warm-paper / near-black ink design system. No backend, authentication, messaging service, or remote event data layer is present.
 
 ```text
 app/src/main/
@@ -124,3 +124,7 @@ Questions remains backed by this local content matcher. Source labels/page citat
 ## Phase 13 implementation update
 
 The Social landing screen builds its QR from the latest observed Room profile, through `NetworkingProfile.toModel()` and `NetworkingQrPayload.encode()`. Only the approved `publicFields` and required name enter the payload; share-image and clipboard actions use the same current encoded profile. QR ink uses the shared near-black primary token on a warm-paper background. My Connections shows the local profile name and count, searchable saved details ordered newest first, connection date, initials derived from the saved name, and the existing local remove operation. No Networking programme rows are read from Agenda, and Agenda records remain in the same v3 Room schema. Light primary uses near-black ink; dark primary uses warm light ink against the dark surfaces for contrast. No migration or backend was added. See Phase 13 implementation and validation documents.
+
+## Phase 17 implementation update
+
+The bottom navigation renders Home, Agenda, Questions, and Social in its established order. Gallery remains one route and is linked from the global drawer. Account & Profile continues to use the local Room profile, existing consent controls and QR actions, notification/theme preferences, and Agenda data; Questions/help and installed package version are surfaced in the hub. The Social heading block was removed. My Connections keeps newest-first local data behavior and filters behind an accessible title-row search toggle. Chat Room is a drawer destination with a no-backend empty state; there is no chat data or messaging infrastructure. No schema migration, backend, credentials, or dependencies were added. See Phase 17 implementation and validation documents.

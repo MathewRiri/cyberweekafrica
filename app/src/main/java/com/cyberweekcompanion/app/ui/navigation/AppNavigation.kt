@@ -34,13 +34,13 @@ import com.adamglin.phosphoricons.Regular
 import com.adamglin.phosphoricons.duotone.CalendarBlank
 import com.adamglin.phosphoricons.duotone.ChatCircleText
 import com.adamglin.phosphoricons.duotone.House
-import com.adamglin.phosphoricons.duotone.UsersThree
 import com.adamglin.phosphoricons.duotone.Image
+import com.adamglin.phosphoricons.duotone.UsersThree
 import com.adamglin.phosphoricons.regular.CalendarBlank
 import com.adamglin.phosphoricons.regular.ChatCircleText
 import com.adamglin.phosphoricons.regular.House
-import com.adamglin.phosphoricons.regular.UsersThree
 import com.adamglin.phosphoricons.regular.Image
+import com.adamglin.phosphoricons.regular.UsersThree
 import com.cyberweekcompanion.app.ui.theme.CyberWeekPalette
 import com.cyberweekcompanion.app.ui.theme.CyberWeekSpacing
 
@@ -55,6 +55,8 @@ enum class AppDestination(
     SOCIAL("Social", PhosphorIcons.Regular.UsersThree, PhosphorIcons.Duotone.UsersThree),
     GALLERY("Gallery", PhosphorIcons.Regular.Image, PhosphorIcons.Duotone.Image)
 }
+
+val bottomNavigationDestinations = listOf(AppDestination.HOME, AppDestination.AGENDA, AppDestination.QUESTIONS, AppDestination.SOCIAL)
 
 @Composable
 fun AppBottomNavigation(
@@ -79,7 +81,7 @@ fun AppBottomNavigation(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                AppDestination.entries.forEach { destination ->
+                bottomNavigationDestinations.forEach { destination ->
                     BottomNavigationItem(
                         destination = destination,
                         selected = destination == selectedDestination,

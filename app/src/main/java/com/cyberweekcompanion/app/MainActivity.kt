@@ -40,6 +40,7 @@ import com.adamglin.phosphoricons.Regular
 import com.adamglin.phosphoricons.regular.ArrowLeft
 import com.adamglin.phosphoricons.regular.List
 import com.cyberweekcompanion.app.feature.home.HomeScreen
+import com.cyberweekcompanion.app.feature.chat.ChatRoomScreen
 import com.cyberweekcompanion.app.feature.agenda.AgendaScreen
 import com.cyberweekcompanion.app.feature.networking.NetworkingScreen
 import com.cyberweekcompanion.app.feature.exhibition.ExhibitionCentreFlow
@@ -197,6 +198,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
     var openAccount by rememberSaveable { mutableStateOf(false) }
     var openAccountSettings by rememberSaveable { mutableStateOf(false) }
     var openAbout by rememberSaveable { mutableStateOf(false) }
+    var openChatRoom by rememberSaveable { mutableStateOf(false) }
     var notificationEntryConsumed by rememberSaveable { mutableStateOf(false) }
     val destination = AppDestination.entries.firstOrNull { it.name == selectedDestination } ?: AppDestination.QUESTIONS
     LaunchedEffect(selectedDestination) {
@@ -228,6 +230,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
             openAccount = false
             openAccountSettings = false
             openAbout = false
+            openChatRoom = false
             openSpeakerDirectory = false
             pendingAgendaSessionId = null
             pendingSpeakerId = null
@@ -238,6 +241,8 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                 DrawerDestination.PARTNERS -> { selectedDestination = AppDestination.HOME.name; openPartners = true }
                 DrawerDestination.EXHIBITION -> { selectedDestination = AppDestination.HOME.name; openExhibition = true }
                 DrawerDestination.NETWORKING -> selectedDestination = AppDestination.SOCIAL.name
+                DrawerDestination.GALLERY -> selectedDestination = AppDestination.GALLERY.name
+                DrawerDestination.CHAT_ROOM -> openChatRoom = true
                 DrawerDestination.FAQ -> selectedDestination = AppDestination.QUESTIONS.name
                 DrawerDestination.APP_SETTINGS -> { selectedDestination = AppDestination.HOME.name; openAccount = true; openAccountSettings = true }
                 DrawerDestination.ABOUT -> { selectedDestination = AppDestination.HOME.name; openAbout = true }
@@ -252,6 +257,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                     AppShellTopBar(
                         title = when {
                             openAbout -> "About CyberWeek Africa"
+                            openChatRoom -> "Chat Room"
                             openAccountSettings -> "App settings"
                             openAccount -> "Account & Profile"
                             openNotifications -> "Notifications"
@@ -264,6 +270,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                         onBack = {
                             when {
                                 openAbout -> openAbout = false
+                                openChatRoom -> openChatRoom = false
                                 openAccount || openAccountSettings -> { openAccount = false; openAccountSettings = false }
                                 openNotifications -> openNotifications = false
                                 openPartners -> openPartners = false
@@ -271,7 +278,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                                 openSpeakerDirectory -> { openSpeakerDirectory = false; pendingSpeakerId = null }
                             }
                         },
-                        showBack = openAbout || openAccount || openAccountSettings || openNotifications || openPartners || openExhibition || openSpeakerDirectory
+                        showBack = openAbout || openChatRoom || openAccount || openAccountSettings || openNotifications || openPartners || openExhibition || openSpeakerDirectory
                     )
             },
             bottomBar = {
@@ -285,6 +292,7 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                         openAccount = false
                         openAccountSettings = false
                         openAbout = false
+                        openChatRoom = false
                         openSpeakerDirectory = false
                         pendingSpeakerId = null
                         pendingAgendaSessionId = null
@@ -292,7 +300,9 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                 )
             }
         ) { contentPadding ->
-        if (openAbout && destination == AppDestination.HOME) {
+        if (openChatRoom) {
+            ChatRoomScreen(Modifier.fillMaxSize().padding(contentPadding))
+        } else if (openAbout && destination == AppDestination.HOME) {
             AboutCyberWeekScreen(installInfo.versionName ?: "Unavailable", onBack = { openAbout = false }, modifier = Modifier.fillMaxSize().padding(contentPadding))
         } else if (openAccount && destination == AppDestination.HOME) {
             AccountScreen(
@@ -301,6 +311,8 @@ private fun CyberWeekAppFoundation(themePreferences: ThemePreferenceRepository, 
                 notificationRepository = notificationRepository,
                 onClose = { openAccount = false; openAccountSettings = false },
                 onOpenAgenda = { openAccount = false; openAccountSettings = false; selectedDestination = AppDestination.AGENDA.name },
+                onOpenQuestions = { openAccount = false; openAccountSettings = false; selectedDestination = AppDestination.QUESTIONS.name },
+                onOpenNetworking = { openAccount = false; openAccountSettings = false; selectedDestination = AppDestination.SOCIAL.name },
                 onReplayOnboarding = { onboardingRepository.replayOnboarding(); openAccount = false; openAccountSettings = false },
                 startAtSettings = openAccountSettings,
                 modifier = Modifier.fillMaxSize().padding(contentPadding)

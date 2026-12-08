@@ -54,11 +54,14 @@ fun AccountScreen(
     notificationRepository: NotificationRepository,
     onClose: () -> Unit,
     onOpenAgenda: () -> Unit,
+    onOpenQuestions: () -> Unit,
+    onOpenNetworking: () -> Unit,
     onReplayOnboarding: () -> Unit,
     startAtSettings: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val appVersion = remember(context) { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "Unavailable" }.getOrDefault("Unavailable") }
     val dao = database.networking()
     val profile by dao.observeProfile().collectAsState(initial = null)
     val connections by dao.observeConnections().collectAsState(initial = emptyList())
@@ -100,9 +103,12 @@ fun AccountScreen(
             onOpenNotifications = { page = AccountPage.NOTIFICATIONS },
             onThemeChanged = themePreferences::set,
             onOpenAgenda = onOpenAgenda,
+            onOpenQuestions = onOpenQuestions,
+            onOpenNetworking = onOpenNetworking,
             onOpenSettings = { page = AccountPage.SETTINGS },
             onReplayOnboarding = onReplayOnboarding,
             onConfirmation = { confirmation = it },
+            appVersion = appVersion,
             modifier = modifier
         )
     }
@@ -140,7 +146,7 @@ fun AccountScreen(
 }
 
 @Composable
-private fun AccountOverview(
+internal fun AccountOverview(
     profile: NetworkingProfileEntity?,
     connectionCount: Int,
     savedSessionCount: Int,
@@ -154,9 +160,12 @@ private fun AccountOverview(
     onOpenNotifications: () -> Unit,
     onThemeChanged: (ThemeMode) -> Unit,
     onOpenAgenda: () -> Unit,
+    onOpenQuestions: () -> Unit,
+    onOpenNetworking: () -> Unit,
     onOpenSettings: () -> Unit,
     onReplayOnboarding: () -> Unit,
     onConfirmation: (AccountDataAction) -> Unit,
+    appVersion: String,
     modifier: Modifier
 ) {
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -201,8 +210,9 @@ private fun AccountOverview(
 
         EventCard(title = "Notifications${if (unreadCount > 0) " · $unreadCount unread" else ""}", description = "Manage local alerts, saved-session reminders and notification history.", onClick = onOpenNotifications)
         EventCard(title = "My Agenda", description = "$savedSessionCount saved ${if (savedSessionCount == 1) "session" else "sessions"} · review your saved programme", onClick = onOpenAgenda)
+        EventCard(title = "Questions & help", description = "Browse event information and answers in Questions.", onClick = onOpenQuestions)
         if (!settingsOnly) {
-            EventCard(title = "Networking", description = "$connectionCount locally saved ${if (connectionCount == 1) "connection" else "connections"} · QR sharing is always your choice")
+            EventCard(title = "Networking", description = "$connectionCount locally saved ${if (connectionCount == 1) "connection" else "connections"} · QR sharing is always your choice", onClick = onOpenNetworking)
             EventCard(title = "App Settings", description = "Appearance, notification and local data preferences.", onClick = onOpenSettings)
         }
 
@@ -213,6 +223,7 @@ private fun AccountOverview(
         TextButton(onClick = { onConfirmation(AccountDataAction.CLEAR_NETWORKING) }, modifier = Modifier.align(Alignment.Start)) { Text("Clear profile and saved connections", color = MaterialTheme.colorScheme.error) }
         TextButton(onClick = onReplayOnboarding, modifier = Modifier.align(Alignment.Start)) { Text("Replay the introduction") }
         Text("Your profile, connections, saved sessions, and notification history stay on this device and are not synced. Questions are not retained after you leave that screen.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("App version $appVersion", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

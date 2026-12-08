@@ -49,4 +49,23 @@ class GlobalNavigationDrawerTest {
         assertEquals(0, composeRule.onAllNodesWithText("Account & Profile").fetchSemanticsNodes().size)
         composeRule.onNodeWithText("Current destination").assertIsDisplayed()
     }
+
+    @Test fun galleryAndChatRoomAreAvailableFromDrawerExactlyOnce() {
+        val selected = mutableListOf<DrawerDestination>()
+        composeRule.setContent {
+            CyberweekCompanionTheme {
+                GlobalNavigationDrawer(unreadCount = 0, onDestinationSelected = { selected += it }) { openDrawer ->
+                    TextButton(onClick = openDrawer) { Text("Open drawer") }
+                }
+            }
+        }
+        composeRule.onNodeWithText("Open drawer").performClick()
+        composeRule.onNodeWithText("Gallery").assertIsDisplayed()
+        composeRule.onNodeWithText("Gallery").performClick()
+        assertEquals(listOf(DrawerDestination.GALLERY), selected)
+        composeRule.onNodeWithText("Open drawer").performClick()
+        composeRule.onNodeWithText("Chat Room").assertIsDisplayed()
+        composeRule.onNodeWithText("Chat Room").performClick()
+        assertEquals(listOf(DrawerDestination.GALLERY, DrawerDestination.CHAT_ROOM), selected)
+    }
 }

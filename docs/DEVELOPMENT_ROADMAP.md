@@ -1,11 +1,11 @@
 # Development roadmap
 
-This roadmap reflects implementation through Phase 15, completed on 7 December 2026. It distinguishes implemented app behavior from work that still needs product or source-owner input.
+This roadmap reflects implementation through Phase 17, completed on 8 December 2026. It distinguishes implemented app behavior from work that still needs product or source-owner input.
 
 ## Current status
 
 - **Project and design foundation:** single Android module, Jetpack Compose / Material 3, Inter, warm-paper / near-black primary ink tokens, explicit light and dark themes, reusable components, and Phosphor icons.
-- **Navigation:** four destinations (Home, Agenda, Questions, Social). Questions is the single event FAQ and information experience. A Material 3 global side drawer links Account, Notifications, Speakers, Partners, Exhibition, Networking, Questions, App Settings and About.
+- **Navigation:** four bottom destinations (Home, Agenda, Questions, Social). Gallery and Chat Room are available from the Material 3 global side drawer alongside Account, Notifications, Speakers, Partners, Exhibition, Networking, Questions, App Settings and About. Chat Room explains that messaging is not connected.
 - **Home:** implemented with verified-content empty states, navigation actions, and a source-backed featured Day 1 session card.
 - **Agenda:** implemented using the supplied CyberWeek Africa 2026 source transcription. It has four day selectors, a chronological list, all-days search, combined day/theme/type filtering, session detail sheets, and a saved-only My Agenda view. The supplied 2027 identity details are October 26–29, 2027 and `ROI`; session rows remain dated and themed as printed in the 2026 brochure because no 2027 programme was supplied.
 - **Programme content:** 74 rows from the four detailed day tables are included in the bundled local programme asset (19, 22, 23, and 10 rows by day). Day-level themes and explicit title classifications are used. Unclear speaker-directory mappings and per-session pillar relationships are not guessed.
@@ -16,10 +16,10 @@ This roadmap reflects implementation through Phase 15, completed on 7 December 2
 - **Partners & Sponsors:** Home section and quick access open a searchable directory and organisation details from one shared bundled catalog. Nine source-verified organisations are listed as partners; no sponsors, tiers, categories beyond Partner, or verified official links were published. No Room changes are needed.
 - **Notifications:** The global drawer opens local notification history and preferences and shows its live unread count. Agenda reminders use user-selected saved sessions and configurable local alarms; read state and settings persist locally. Notifications require runtime permission on Android 13+. No live announcements/networking feed or backend exists. Exact alarm delivery and device behavior need on-device review.
 - **Questions:** a local keyword/phrase matcher uses existing agenda, speaker, partner and exhibition records plus verified brochure facts. Answers carry source labels/pages, confidence and in-app actions. Questions are not retained after leaving the screen. No generative AI, network calls, or backend is used.
-- **Account & personalisation:** Home opens an Account hub backed by the existing Networking profile and QR consent fields, existing notification preference repository, existing My Agenda records, and persisted System/Light/Dark appearance selection. Local data actions have separate confirmations. There is no authentication, remote profile, or cross-device sync.
+- **Account & personalisation:** Home opens an Account & Profile hub backed by the existing Networking profile and QR consent fields, notification preferences, My Agenda records, and persisted System/Light/Dark appearance selection. It links to Questions/help and reports the installed app version. Local data actions have separate confirmations. There is no authentication, remote profile, or cross-device sync.
 - **Onboarding & app guidance:** Fresh installs receive a persisted branded welcome, optional profile and notification education, and dismissible feature-specific contextual guidance. Existing installations skip onboarding on upgrade; users can replay it from Account. About uses verified brochure facts and the supplied CyberWeek Africa logo. Legal/contact links were not supplied.
 - **Reference source:** the official brochure PDF and supplied Markdown transcription and extraction note are under `docs/source/`.
-- **Backend/authentication:** none.
+- **Backend/authentication/messaging:** none.
 
 ## Recommended next steps
 

@@ -36,4 +36,19 @@ class AccountProfileConsistencyTest {
         assertFalse(payload.contains("private@example.org"))
         assertFalse(payload.contains("Private introduction"))
     }
+
+    @Test fun profilePresentationUsesOnlySavedFieldsAndKeepsUnselectedValuesPrivate() {
+        val saved = NetworkingProfile(
+            fullName = "Saved attendee",
+            professionalTitle = "Saved role",
+            organisation = "Saved organisation",
+            email = "private@example.test",
+            publicFields = setOf("fullName", "professionalTitle")
+        ).toEntity().toModel()
+        val shared = NetworkingQrPayload.encode(saved)
+        assertTrue(shared.contains("Saved attendee"))
+        assertTrue(shared.contains("Saved role"))
+        assertFalse(shared.contains("Saved organisation"))
+        assertFalse(shared.contains("private@example.test"))
+    }
 }

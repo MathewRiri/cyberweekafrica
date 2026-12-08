@@ -1,7 +1,7 @@
 package com.cyberweekcompanion.app.feature.navigation
 
 enum class DrawerDestination {
-    ACCOUNT, NOTIFICATIONS, SPEAKERS, PARTNERS, EXHIBITION, NETWORKING, FAQ, APP_SETTINGS, ABOUT
+    ACCOUNT, NOTIFICATIONS, SPEAKERS, PARTNERS, EXHIBITION, NETWORKING, GALLERY, CHAT_ROOM, FAQ, APP_SETTINGS, ABOUT
 }
 
 data class DrawerMenuEntry(val section: String, val label: String, val destination: DrawerDestination)
@@ -13,6 +13,8 @@ fun drawerMenuEntries(): List<DrawerMenuEntry> = listOf(
     DrawerMenuEntry("EXPLORE THE EVENT", "Partners & Sponsors", DrawerDestination.PARTNERS),
     DrawerMenuEntry("EXPLORE THE EVENT", "Exhibition Centre", DrawerDestination.EXHIBITION),
     DrawerMenuEntry("EXPLORE THE EVENT", "Networking Programme", DrawerDestination.NETWORKING),
+    DrawerMenuEntry("EXPLORE THE EVENT", "Gallery", DrawerDestination.GALLERY),
+    DrawerMenuEntry("EXPLORE THE EVENT", "Chat Room", DrawerDestination.CHAT_ROOM),
     DrawerMenuEntry("APP", "FAQ & Event Information", DrawerDestination.FAQ),
     DrawerMenuEntry("APP", "App Settings", DrawerDestination.APP_SETTINGS),
     DrawerMenuEntry("APP", "About CyberWeek Africa", DrawerDestination.ABOUT)

@@ -283,3 +283,12 @@ Applied `docs/DESIGN_RULES.md`, copied from the user-provided `DESIGN (2).md`, a
 - Added Gallery as the fifth bottom destination, with one external Google Photos action for each of the four supplied day links. No thumbnails or collection details are fabricated.
 - Kept existing Inter typography, Phosphor icons, Material 3 styling and dependencies.
 - Validation outcomes are recorded in `PHASE16_VALIDATION.md`.
+
+## Phase 17 — Profile, navigation and Chat Room
+
+- Moved Gallery from the bottom bar to the global drawer while keeping Home, Agenda, Questions and Social in their existing relative order and using the same Gallery route.
+- Updated Account & Profile with Questions/help and the installed app version; existing saved local profile values, QR consent, notification preferences, theme, Agenda links and local data controls remain. Accounts, password changes, authentication and logout were not introduced.
+- Removed the Social/CyberWeek heading block from Networking. Kept local QR actions, consent, scanning, profile editing, and connection management.
+- Moved My connections search behind an accessible title-row toggle with clear and close behavior; local filtering and newest-first ordering remain.
+- Added a drawer Chat Room destination with an explicit no-messaging-service empty state. No conversations, attendee data, message controls, backend or dependency were added.
+- Added navigation, profile privacy, Connections search, and Chat Room coverage. See `PHASE17_IMPLEMENTATION.md` and `PHASE17_VALIDATION.md`.

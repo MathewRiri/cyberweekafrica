@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -24,8 +25,8 @@ class AppBottomNavigationTest {
     @Test
     fun fillsAvailableWidthShowsLabelsAndPreservesNavigationBehavior() {
         assertEquals(
-            listOf("Home", "Agenda", "Questions", "Social", "Gallery"),
-            AppDestination.entries.map { it.label }
+            listOf("Home", "Agenda", "Questions", "Social"),
+            bottomNavigationDestinations.map { it.label }
         )
         var selectedDestination = AppDestination.HOME
         composeRule.setContent {
@@ -39,7 +40,8 @@ class AppBottomNavigationTest {
             }
         }
         composeRule.onNodeWithTag("bottom-navigation-bar").assertWidthIsEqualTo(344.dp)
-        listOf("Home", "Agenda", "Questions", "Social", "Gallery").forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+        listOf("Home", "Agenda", "Questions", "Social").forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+        assertEquals(0, composeRule.onAllNodesWithText("Gallery").fetchSemanticsNodes().size)
         composeRule.onNodeWithContentDescription("Home").assertIsSelected()
 
         composeRule.onNodeWithContentDescription("Agenda").performClick()
@@ -49,7 +51,5 @@ class AppBottomNavigationTest {
         assertEquals(AppDestination.QUESTIONS, selectedDestination)
         composeRule.onNodeWithContentDescription("Social").performClick()
         assertEquals(AppDestination.SOCIAL, selectedDestination)
-        composeRule.onNodeWithContentDescription("Gallery").performClick()
-        assertEquals(AppDestination.GALLERY, selectedDestination)
     }
 }
